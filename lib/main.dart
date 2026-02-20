@@ -1,26 +1,25 @@
 import 'package:flutter/material.dart';
+import 'screens/welcome_screen.dart';
+import 'screens/login_screen.dart';
+import 'screens/verify_email_screen.dart';
 
 void main() {
-  runApp(const IPresentApp());
+  runApp(IPresentApp());
 }
 
 class IPresentApp extends StatelessWidget {
-  const IPresentApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'iPresent',
-      theme: ThemeData(
-        useMaterial3: true,
-      ),
-      home: const Scaffold(
-        body: Center(
-          child: Text('iPresent App Started'),
-        ),
-      ),
+      theme: ThemeData(useMaterial3: true),
+      initialRoute: '/',
+      routes: {
+        '/': (context) => WelcomeScreen(),
+        '/login': (context) => LoginScreen(),
+        '/verify': (context) => VerifyEmailScreen(),
+      },
     );
   }
 }
-
