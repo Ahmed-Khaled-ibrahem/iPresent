@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'verify_email_screen.dart';
+import 'home_screen.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -82,10 +82,11 @@ class LoginScreen extends StatelessWidget {
 
                 GestureDetector(
                   onTap: () {
-                    Navigator.push(
+                    // الانتقال للـ HomeScreen بعد تسجيل الدخول
+                    Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const VerifyEmailScreen(),
+                        builder: (context) => const HomeScreen(),
                       ),
                     );
                   },
