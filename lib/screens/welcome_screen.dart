@@ -1,8 +1,30 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'login_screen.dart';
+import 'role_selection_screen.dart';
 
-class WelcomeScreen extends StatelessWidget {
+class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
+
+  @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends State<WelcomeScreen> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    // الانتقال بعد 5 ثواني
+    Timer(const Duration(seconds: 5), () {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const RoleSelectionScreen(),
+        ),
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -12,72 +34,51 @@ class WelcomeScreen extends StatelessWidget {
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              Color(0xFF4E5AE8),
-              Color(0xFF6A5AE0),
+              Color(0xFF5864D8),
+              Color(0xFF4C4FB2),
             ],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+
+            /// Logo Circle
             Container(
-              padding: const EdgeInsets.all(25),
+              padding: const EdgeInsets.all(30),
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
-                Icons.check_circle,
-                size: 60,
-                color: Color(0xFF6A5AE0),
+              child: Image.asset(
+                'lib/assests/logo.png',
+                width: 70,
+                height: 70,
+                fit: BoxFit.contain,
               ),
             ),
-            const SizedBox(height: 25),
+
+            const SizedBox(height: 30),
+
             const Text(
               "iPresent",
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 28,
+                fontSize: 30,
                 fontWeight: FontWeight.bold,
-                letterSpacing: 1.5,
+                letterSpacing: 3,
               ),
             ),
+
             const SizedBox(height: 8),
+
             const Text(
               "Princess Nourah University",
               style: TextStyle(
                 color: Colors.white70,
-                fontSize: 14,
-              ),
-            ),
-            const SizedBox(height: 40),
-            GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const LoginScreen(),
-                  ),
-                );
-              },
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(30),
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFF3A7BFF),
-                      Color(0xFF56C6FF),
-                    ],
-                  ),
-                ),
-                child: const Text(
-                  "Get Started",
-                  style: TextStyle(color: Colors.white),
-                ),
+                fontSize: 15,
               ),
             ),
           ],

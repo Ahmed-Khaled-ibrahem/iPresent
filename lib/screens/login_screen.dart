@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'home_screen.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -35,7 +34,8 @@ class LoginScreen extends StatelessWidget {
                   child: Text(
                     "Sign In",
                     style: TextStyle(
-                        fontSize: 20, fontWeight: FontWeight.bold),
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -43,19 +43,6 @@ class LoginScreen extends StatelessWidget {
                 const TextField(
                   decoration: InputDecoration(
                     hintText: "Enter your ID",
-                    filled: true,
-                    fillColor: Color(0xFFF2F2F2),
-                    border: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.all(Radius.circular(12)),
-                        borderSide: BorderSide.none),
-                  ),
-                ),
-                const SizedBox(height: 15),
-
-                const TextField(
-                  decoration: InputDecoration(
-                    hintText: "Enter your Email",
                     filled: true,
                     fillColor: Color(0xFFF2F2F2),
                     border: OutlineInputBorder(
@@ -82,19 +69,16 @@ class LoginScreen extends StatelessWidget {
 
                 GestureDetector(
                   onTap: () {
-                    // الانتقال للـ HomeScreen بعد تسجيل الدخول
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const HomeScreen(),
-                      ),
-                    );
+                    Navigator.pushReplacementNamed(
+                        context, '/relink');
                   },
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(25),
+                      borderRadius:
+                          BorderRadius.circular(25),
                       gradient: const LinearGradient(
                         colors: [
                           Color(0xFF3A7BFF),
@@ -105,7 +89,8 @@ class LoginScreen extends StatelessWidget {
                     child: const Center(
                       child: Text(
                         "Sign In",
-                        style: TextStyle(color: Colors.white),
+                        style:
+                            TextStyle(color: Colors.white),
                       ),
                     ),
                   ),
