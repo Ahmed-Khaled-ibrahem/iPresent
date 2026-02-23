@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'home_screen.dart';
 
 class RelinkDeviceVerificationScreen extends StatefulWidget {
   const RelinkDeviceVerificationScreen({super.key});
@@ -10,18 +11,15 @@ class RelinkDeviceVerificationScreen extends StatefulWidget {
 
 class _RelinkDeviceVerificationScreenState
     extends State<RelinkDeviceVerificationScreen> {
-  // OTP controllers (4 digits)
-  final List<TextEditingController> _controllers = List.generate(
-    4,
-    (_) => TextEditingController(),
-  );
 
-  // Focus nodes to auto-move between boxes
-  final List<FocusNode> _focusNodes = List.generate(4, (_) => FocusNode());
+  final List<TextEditingController> _controllers =
+      List.generate(4, (_) => TextEditingController());
+
+  final List<FocusNode> _focusNodes =
+      List.generate(4, (_) => FocusNode());
 
   @override
   void dispose() {
-    // Dispose controllers and focus nodes
     for (final c in _controllers) {
       c.dispose();
     }
@@ -37,12 +35,10 @@ class _RelinkDeviceVerificationScreenState
       _controllers.every((c) => c.text.trim().isNotEmpty);
 
   void _onOtpChanged(String value, int index) {
-    // Move to next box when user enters a digit
     if (value.length == 1 && index < _focusNodes.length - 1) {
       _focusNodes[index + 1].requestFocus();
     }
 
-    // If user clears, move back
     if (value.isEmpty && index > 0) {
       _focusNodes[index - 1].requestFocus();
     }
@@ -51,28 +47,27 @@ class _RelinkDeviceVerificationScreenState
   }
 
   void _onVerify() {
-    // Example: print OTP for now
-    final code = _otp;
-    debugPrint("OTP: $code");
+    if (!_isOtpComplete) return;
 
-    // TODO: connect verification API / Firebase here
-    ScaffoldMessenger.of(
+    Navigator.pushAndRemoveUntil(
       context,
-    ).showSnackBar(SnackBar(content: Text("Verifying code: $code")));
+      MaterialPageRoute(
+        builder: (context) => const HomeScreen(),
+      ),
+      (route) => false,
+    );
   }
 
   void _onResend() {
-    // TODO: resend OTP logic here
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text("OTP resent")));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("OTP resent")),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        // Background gradient
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -82,11 +77,9 @@ class _RelinkDeviceVerificationScreenState
         ),
         child: SafeArea(
           child: Padding(
-            // Controls the whole content top position
             padding: const EdgeInsets.only(top: 60),
             child: Column(
               children: [
-                // Top logo circle
                 Container(
                   width: 80,
                   height: 80,
@@ -106,7 +99,6 @@ class _RelinkDeviceVerificationScreenState
                 ),
                 const SizedBox(height: 12),
 
-                // App name
                 const Text(
                   "iPresent",
                   style: TextStyle(
@@ -118,7 +110,6 @@ class _RelinkDeviceVerificationScreenState
 
                 const SizedBox(height: 4),
 
-                // University subtitle
                 const Text(
                   "Princess Nourah University",
                   style: TextStyle(fontSize: 13, color: Colors.white70),
@@ -126,7 +117,6 @@ class _RelinkDeviceVerificationScreenState
 
                 const SizedBox(height: 26),
 
-                // White card container
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 28),
                   child: Container(
@@ -139,7 +129,7 @@ class _RelinkDeviceVerificationScreenState
                       borderRadius: BorderRadius.circular(22),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.10),
+                          color: Colors.black.withOpacity(0.10),
                           blurRadius: 18,
                           offset: const Offset(0, 10),
                         ),
@@ -148,7 +138,7 @@ class _RelinkDeviceVerificationScreenState
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Top row with back arrow + title
+
                         Row(
                           children: [
                             InkWell(
@@ -173,14 +163,12 @@ class _RelinkDeviceVerificationScreenState
                               ),
                             ),
                             const Spacer(),
-                            // Dummy spacer to balance the row
                             const SizedBox(width: 28),
                           ],
                         ),
 
                         const SizedBox(height: 14),
 
-                        // Message
                         const Text(
                           "We have sent a verification code to",
                           textAlign: TextAlign.center,
@@ -204,7 +192,6 @@ class _RelinkDeviceVerificationScreenState
 
                         const SizedBox(height: 18),
 
-                        // OTP boxes
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: List.generate(4, (i) {
@@ -241,7 +228,6 @@ class _RelinkDeviceVerificationScreenState
 
                         const SizedBox(height: 18),
 
-                        // Gradient button
                         SizedBox(
                           width: double.infinity,
                           height: 46,
@@ -277,14 +263,13 @@ class _RelinkDeviceVerificationScreenState
 
                         const SizedBox(height: 12),
 
-                        // Resend OTP
                         InkWell(
                           onTap: _onResend,
                           child: Text(
                             "Resend OTP",
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.black.withValues(alpha: 0.35),
+                              color: Colors.black.withOpacity(0.35),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
