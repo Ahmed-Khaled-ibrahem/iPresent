@@ -18,3 +18,7 @@
 - fix remember me button
 - fix password field to show and hide the password
 
+# v 0.0.4
+- fix role page 
+- add profiles managment page
+

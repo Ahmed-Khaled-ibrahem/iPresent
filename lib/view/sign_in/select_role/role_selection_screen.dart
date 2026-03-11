@@ -1,12 +1,8 @@
-import 'dart:io';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
-
 import '../login/login_screen.dart';
 
 class RoleSelectionScreen extends StatefulWidget {
   const RoleSelectionScreen({super.key});
-
   @override
   State<RoleSelectionScreen> createState() => _RoleSelectionScreenState();
 }
@@ -44,10 +40,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
 
     _fadeController.forward();
     _slideController.forward();
-
   }
-
-
 
   @override
   void dispose() {
@@ -104,41 +97,15 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
                     bottom: Radius.circular(40),
                   ),
                 ),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.15),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.account_circle_outlined,
-                        color: Colors.white,
-                        size: 30,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      "Who are you?",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      "Select your role to get started",
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.75),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  "Select your role to get started",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                  ),
                 ),
               ),
 
@@ -154,25 +121,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
                     child: Column(
                       children: [
                         _RoleCard(
-                          title: "Student",
-                          subtitle: "Access courses & track your progress",
-                          icon: Icons.person,
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF3D5AFE), Color(0xFF7C4DFF)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          accentColor: const Color(0xFF6470E5),
-                          badgeLabel: "Learner",
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const LoginScreen(),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        _RoleCard(
                           title: "Instructor",
                           subtitle: "Manage classes & engage your students",
                           icon: Icons.school,
@@ -183,6 +131,25 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
                           ),
                           accentColor: const Color(0xFF3D5AFE),
                           badgeLabel: "Educator",
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const LoginScreen(),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        _RoleCard(
+                          title: "Student",
+                          subtitle: "Access courses & track your progress",
+                          icon: Icons.person,
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF3D5AFE), Color(0xFF7C4DFF)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          accentColor: const Color(0xFF6470E5),
+                          badgeLabel: "Learner",
                           onTap: () => Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -220,8 +187,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
       ),
     );
   }
-
-
 }
 
 class _RoleCard extends StatefulWidget {

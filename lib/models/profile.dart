@@ -15,6 +15,7 @@ class Profile {
   String? phoneId;
   String? phoneModel;
   DateTime? lastTimeReLinked;
+  String? levelCode;
 
   Profile({
     required this.id,
@@ -29,6 +30,7 @@ class Profile {
     this.phoneId,
     this.phoneModel,
     this.lastTimeReLinked,
+    this.levelCode,
   });
 
   Map<String, dynamic> toFirebase() {
@@ -47,6 +49,7 @@ class Profile {
       'lastTimeReLinked': lastTimeReLinked == null
           ? null
           : Timestamp.fromDate(lastTimeReLinked!),
+      'levelCode': levelCode,
     };
   }
 
@@ -70,6 +73,7 @@ class Profile {
       lastTimeReLinked: map['lastTimeReLinked'] == null
           ? null
           : (map['lastTimeReLinked'] as Timestamp).toDate(),
+      levelCode: map['levelCode'],
     );
   }
 }
