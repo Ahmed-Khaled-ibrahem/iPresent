@@ -42,7 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: Image.asset(
-                  'lib/assests/logo.png',
+                  'assets/logo.png',
                   width: 70,
                   height: 70,
                 ),

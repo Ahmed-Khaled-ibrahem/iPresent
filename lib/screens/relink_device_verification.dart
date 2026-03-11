@@ -90,7 +90,7 @@ class _RelinkDeviceVerificationScreenState
                   alignment: Alignment.center,
                   child: ClipOval(
                     child: Image.asset(
-                      'lib/assests/logo.png',
+                      'assets/logo.png',
                       width: 80,
                       height: 80,
                       fit: BoxFit.cover,

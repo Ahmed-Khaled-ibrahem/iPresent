@@ -4,7 +4,6 @@ import 'role_selection_screen.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
-
   @override
   State<WelcomeScreen> createState() => _WelcomeScreenState();
 }
@@ -14,7 +13,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   void initState() {
     super.initState();
-
     // الانتقال بعد 5 ثواني
     Timer(const Duration(seconds: 5), () {
       Navigator.pushReplacement(
@@ -53,7 +51,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 shape: BoxShape.circle,
               ),
               child: Image.asset(
-                'lib/assests/logo.png',
+                'assets/logo.png',
                 width: 70,
                 height: 70,
                 fit: BoxFit.contain,

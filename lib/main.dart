@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'screens/welcome_screen.dart';
 import 'screens/role_selection_screen.dart';
 import 'screens/login_screen.dart';
@@ -20,18 +19,14 @@ class IPresentApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'iPresent',
-      theme: ThemeData(
-        useMaterial3: true,
-        fontFamily: 'Roboto',
-      ),
+      theme: ThemeData(useMaterial3: true, fontFamily: 'Roboto'),
       initialRoute: '/',
       routes: {
         '/': (context) => const WelcomeScreen(),
         '/role': (context) => const RoleSelectionScreen(),
         '/login': (context) => const LoginScreen(),
         '/relink': (context) => const RelinkDeviceScreen(),
-        '/relink_verify': (context) =>
-            const RelinkDeviceVerificationScreen(),
+        '/relink_verify': (context) => const RelinkDeviceVerificationScreen(),
         '/home': (context) => const HomeScreen(),
         '/live': (context) => const LiveAttendanceScreen(),
       },
