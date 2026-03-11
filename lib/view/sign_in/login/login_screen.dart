@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -21,130 +20,99 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool loading = false;
+  bool _obscurePassword = true;
   final _emailController = TextEditingController();
   final _idController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  void login() async {
+  Future<void> login() async {
+    if (!checkInputs()) return;
+
+    setState(() => loading = true);
+
     try {
-      if (!checkInputs()) {
-        return;
-      }
-      setState(() => loading = true);
-
-      final String? email = await getUserEmail();
+      final email = await getUserEmail();
       if (email == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('User not found'),
-            backgroundColor: Colors.red,
-          ),
-        );
-        setState(() => loading = false);
+        _showError('User not found');
         return;
       }
-      final User? user = await signIn(email, _passwordController.text.trim());
 
+      final user = await signIn(email, _passwordController.text.trim());
       if (user == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Invalid credentials'),
-            backgroundColor: Colors.red,
-          ),
-        );
-        setState(() => loading = false);
+        _showError('Invalid credentials');
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Logged in successfully'),
-          backgroundColor: Colors.green,
-        ),
-      );
-      final Profile? profile = await readProfileFromFirebase(user.uid);
+      final profile = await readProfileFromFirebase(user.uid);
       if (profile == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('not completed profile\nask admin to complete it'),
-            backgroundColor: Colors.red,
-          ),
-        );
-        setState(() => loading = false);
+        _showError('Profile not completed\nAsk admin to complete it');
         return;
       }
+
       ref.read(profileProvider.notifier).setProfile(profile);
 
       final phoneId = await readPhoneId();
       final phoneModel = await readPhoneModel();
 
       if (phoneId == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Phone ID not found\nyou can no use the app on this device',
-            ),
-            backgroundColor: Colors.red,
-          ),
-        );
-        setState(() => loading = false);
+        _showError('Phone ID not found\nYou cannot use the app on this device');
         return;
       }
 
-      if (phoneId != profile.phoneId && profile.phoneId != null) {
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(
-            builder: (_) => RelinkPhoneScreen(
-              oldPhoneModel: profile.phoneModel ?? '',
-              lastTimeLinked: profile.lastTimeReLinked ?? DateTime.now(),
-              currentPhoneModel: phoneModel ?? '',
-              onConfirmRelink: () async {
-                uploadPhoneDataToFirebase(user.uid, phoneId, phoneModel);
-              }
-            ),
-          ),
-          (route) => false,
-        );
+      // Phone relink check
+      if (profile.phoneId != null && phoneId != profile.phoneId) {
+        _navigateToRelink(profile, user.uid, phoneId, phoneModel);
         return;
       }
 
       if (profile.phoneId == null) {
-        uploadPhoneDataToFirebase(user.uid, phoneId, phoneModel);
+        await uploadPhoneDataToFirebase(user.uid, phoneId, phoneModel);
       }
 
-      if (profile.role == UserRole.student) {
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
-          (route) => false,
-        );
-      }
-      if (profile.role == UserRole.admin) {
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
-          (route) => false,
-        );
-      }
-      if (profile.role == UserRole.instructor) {
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
-          (route) => false,
-        );
-      }
+      _goToHome(profile.role);
     } on FirebaseAuthException catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message ?? ''), backgroundColor: Colors.red),
-      );
-      setState(() => loading = false);
+      _showError(e.message ?? 'Authentication error');
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
-      );
-      setState(() => loading = false);
+      _showError(e.toString());
+    } finally {
+      if (mounted) setState(() => loading = false);
     }
+  }
+
+  void _navigateToRelink(
+    Profile profile,
+    String uid,
+    String phoneId,
+    String? phoneModel,
+  ) {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RelinkPhoneScreen(
+          oldPhoneModel: profile.phoneModel ?? '',
+          lastTimeLinked: profile.lastTimeReLinked ?? DateTime.now(),
+          currentPhoneModel: phoneModel ?? '',
+          onConfirmRelink: () async {
+            await uploadPhoneDataToFirebase(uid, phoneId, phoneModel);
+          },
+        ),
+      ),
+      (route) => false,
+    );
+  }
+
+  void _goToHome(UserRole role) {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
+      (route) => false,
+    );
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: Colors.red),
+    );
   }
 
   Future<String?> readPhoneId() async {
@@ -249,11 +217,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Profile.fromFirebase(doc);
   }
 
-  void uploadPhoneDataToFirebase(
+  Future uploadPhoneDataToFirebase(
     String uid,
     String phoneId,
     String? phoneModel,
-  ) {
+  ) async {
     FirebaseFirestore.instance.collection('profiles').doc(uid).update({
       'phoneId': phoneId,
       'phoneModel': phoneModel,
@@ -371,7 +339,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 _buildInput(
                                   "Enter your password",
                                   _passwordController,
-                                  obscure: true,
+                                  obscure: _obscurePassword,
+                                  suffixIcon: IconButton(
+                                    icon: Icon(
+                                      _obscurePassword
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
+                                      color: Colors.grey,
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        _obscurePassword = !_obscurePassword;
+                                      });
+                                    },
+                                  ),
                                 ),
                                 const SizedBox(height: 10),
 
@@ -467,6 +448,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     String hint,
     TextEditingController? controller, {
     bool obscure = false,
+    Widget? suffixIcon,
   }) {
     return TextField(
       controller: controller,
@@ -483,6 +465,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
+        suffixIcon: suffixIcon,
       ),
     );
   }

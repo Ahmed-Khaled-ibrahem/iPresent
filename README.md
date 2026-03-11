@@ -13,4 +13,8 @@
 - link account to phone
 - auto login
 
+# v 0.0.3
+- send forget password mail
+- fix remember me button
+- fix password field to show and hide the password
 

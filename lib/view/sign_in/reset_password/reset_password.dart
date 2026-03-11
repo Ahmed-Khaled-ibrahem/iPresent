@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
@@ -25,6 +26,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   void _sendResetMail() {
     if (_formKey.currentState!.validate()) {
+      final email = _emailController.text.trim();
+      FirebaseAuth.instance.sendPasswordResetEmail(email: email);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Password reset email sent!'),

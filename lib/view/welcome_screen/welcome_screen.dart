@@ -8,6 +8,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/profile.dart';
 import '../../providers/profile.dart';
+import '../../providers/remeber_me.dart';
 import '../admin/home/admin_home_screen.dart';
 import '../sign_in/select_role/role_selection_screen.dart';
 
@@ -38,59 +39,57 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     return Profile.fromFirebase(doc);
   }
 
-  Future checkLoginStatus() async {
-    final User? currentUser = FirebaseAuth.instance.currentUser;
-    if (currentUser == null) {
-      Timer(const Duration(seconds: 3), () {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
-        );
-      });
-      return;
-    }
+  Future<void> checkLoginStatus() async {
+    await Future.delayed(const Duration(seconds: 3));
+
     try {
-      final Profile? profile = await readProfileFromFirebase(currentUser.uid);
+      final rememberMe = await ref.read(rememberMeProvider.future);
+
+      if (!rememberMe) {
+        _goToRoleSelection();
+        return;
+      }
+
+      final user = FirebaseAuth.instance.currentUser;
+
+      if (user == null) {
+        _goToRoleSelection();
+        return;
+      }
+
+      final profile = await readProfileFromFirebase(user.uid);
+
       if (profile == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('not completed profile\nask admin to complete it'),
+            content: Text('Profile not completed\nAsk admin to complete it'),
             backgroundColor: Colors.red,
           ),
         );
         return;
       }
+
       ref.read(profileProvider.notifier).setProfile(profile);
 
-      if (profile.role == UserRole.student) {
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
-              (route) => false,
-        );
-      }
-      if (profile.role == UserRole.admin) {
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
-              (route) => false,
-        );
-      }
-      if (profile.role == UserRole.instructor) {
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
-              (route) => false,
-        );
-      }
+      _goToHome(profile.role);
     } catch (e) {
-      Timer(const Duration(seconds: 2), () {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
-        );
-      });
+      _goToRoleSelection();
     }
+  }
+
+  void _goToRoleSelection() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
+    );
+  }
+
+  void _goToHome(UserRole role) {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
+      (route) => false,
+    );
   }
 
   Future<String?> readPhoneId() async {
@@ -132,54 +131,53 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
           ),
         ),
         child:
-        Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            /// Logo Circle
-            Container(
-              padding: const EdgeInsets.all(30),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-              ),
-              child: Image.asset(
-                'assets/logo.png',
-                width: 100,
-                height: 100,
-                fit: BoxFit.contain,
-              ),
-            ),
+            Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    /// Logo Circle
+                    Container(
+                      padding: const EdgeInsets.all(30),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Image.asset(
+                        'assets/logo.png',
+                        width: 100,
+                        height: 100,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
 
-            const SizedBox(height: 30),
+                    const SizedBox(height: 30),
 
-            const Text(
-              "iPresent",
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 30,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 3,
-              ),
-            ),
+                    const Text(
+                      "iPresent",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 3,
+                      ),
+                    ),
 
-            const SizedBox(height: 8),
+                    const SizedBox(height: 8),
 
-            const Text(
-              "Princess Nourah University",
-              style: TextStyle(color: Colors.white70, fontSize: 15),
-            ),
-          ],
-        )
-            .animate()
-            .slideY(
-          duration: Duration(seconds: 1),
-          begin: 0.2,
-          end: 0,
-          curve: Curves.easeInOut,
-        )
-            .fadeIn(duration: Duration(seconds: 2)),
+                    const Text(
+                      "Princess Nourah University",
+                      style: TextStyle(color: Colors.white70, fontSize: 15),
+                    ),
+                  ],
+                )
+                .animate()
+                .slideY(
+                  duration: Duration(seconds: 1),
+                  begin: 0.2,
+                  end: 0,
+                  curve: Curves.easeInOut,
+                )
+                .fadeIn(duration: Duration(seconds: 2)),
       ),
     );
   }
 }
-
