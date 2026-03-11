@@ -1,14 +1,43 @@
+import 'dart:async';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'screens/welcome_screen.dart';
-import 'screens/role_selection_screen.dart';
-import 'screens/login_screen.dart';
-import 'screens/relink_device.dart';
-import 'screens/relink_device_verification.dart';
-import 'screens/home_screen.dart';
-import 'screens/live_attendance_screen.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ipresent/view/welcome_screen/welcome_screen.dart';
+import 'core/helpers/logs/log_app.dart';
+import 'core/shared/app_error_widget.dart';
+import 'firebase_options.dart';
 
 void main() {
-  runApp(const IPresentApp());
+  runZonedGuarded(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
+
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      // setting orientation
+      await SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+      ]);
+      // Crashlytics
+      FlutterError.onError = (FlutterErrorDetails details) {
+        FlutterError.dumpErrorToConsole(details);
+      };
+
+      ErrorWidget.builder = (FlutterErrorDetails details) {
+        return const AppErrorWidget();
+      };
+
+      runApp(ProviderScope(child: IPresentApp()));
+    },
+
+    (error, stack) {
+      logApp('@@@ Uncaught async error: $error');
+      logApp(stack.toString());
+    },
+  );
 }
 
 class IPresentApp extends StatelessWidget {
@@ -21,15 +50,7 @@ class IPresentApp extends StatelessWidget {
       title: 'iPresent',
       theme: ThemeData(useMaterial3: true, fontFamily: 'Roboto'),
       initialRoute: '/',
-      routes: {
-        '/': (context) => const WelcomeScreen(),
-        '/role': (context) => const RoleSelectionScreen(),
-        '/login': (context) => const LoginScreen(),
-        '/relink': (context) => const RelinkDeviceScreen(),
-        '/relink_verify': (context) => const RelinkDeviceVerificationScreen(),
-        '/home': (context) => const HomeScreen(),
-        '/live': (context) => const LiveAttendanceScreen(),
-      },
+      routes: {'/': (context) => const WelcomeScreen()},
     );
   }
 }

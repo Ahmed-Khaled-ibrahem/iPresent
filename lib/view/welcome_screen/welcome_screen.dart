@@ -1,0 +1,185 @@
+import 'dart:async';
+import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../models/profile.dart';
+import '../../providers/profile.dart';
+import '../admin/home/admin_home_screen.dart';
+import '../sign_in/select_role/role_selection_screen.dart';
+
+class WelcomeScreen extends ConsumerStatefulWidget {
+  const WelcomeScreen({super.key});
+
+  @override
+  ConsumerState createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    checkLoginStatus();
+  }
+
+  Future<Profile?> readProfileFromFirebase(String uid) async {
+    final doc = await FirebaseFirestore.instance
+        .collection('profiles')
+        .doc(uid)
+        .get();
+
+    if (!doc.exists) {
+      return null;
+    }
+
+    return Profile.fromFirebase(doc);
+  }
+
+  Future checkLoginStatus() async {
+    final User? currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) {
+      Timer(const Duration(seconds: 3), () {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
+        );
+      });
+      return;
+    }
+    try {
+      final Profile? profile = await readProfileFromFirebase(currentUser.uid);
+      if (profile == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('not completed profile\nask admin to complete it'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+      ref.read(profileProvider.notifier).setProfile(profile);
+
+      if (profile.role == UserRole.student) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
+              (route) => false,
+        );
+      }
+      if (profile.role == UserRole.admin) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
+              (route) => false,
+        );
+      }
+      if (profile.role == UserRole.instructor) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
+              (route) => false,
+        );
+      }
+    } catch (e) {
+      Timer(const Duration(seconds: 2), () {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
+        );
+      });
+    }
+  }
+
+  Future<String?> readPhoneId() async {
+    DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+    if (Platform.isIOS) {
+      IosDeviceInfo iosInfo = await deviceInfo.iosInfo;
+      return iosInfo.identifierForVendor;
+    }
+    if (Platform.isAndroid) {
+      AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+      return androidInfo.id;
+    }
+    return null;
+  }
+
+  Future<String?> readPhoneModel() async {
+    DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+    if (Platform.isIOS) {
+      IosDeviceInfo iosInfo = await deviceInfo.iosInfo;
+      return iosInfo.model;
+    }
+    if (Platform.isAndroid) {
+      AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+      return "${androidInfo.brand} - ${androidInfo.model}";
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF5864D8), Color(0xFF4C4FB2)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child:
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            /// Logo Circle
+            Container(
+              padding: const EdgeInsets.all(30),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: Image.asset(
+                'assets/logo.png',
+                width: 100,
+                height: 100,
+                fit: BoxFit.contain,
+              ),
+            ),
+
+            const SizedBox(height: 30),
+
+            const Text(
+              "iPresent",
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 30,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 3,
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            const Text(
+              "Princess Nourah University",
+              style: TextStyle(color: Colors.white70, fontSize: 15),
+            ),
+          ],
+        )
+            .animate()
+            .slideY(
+          duration: Duration(seconds: 1),
+          begin: 0.2,
+          end: 0,
+          curve: Curves.easeInOut,
+        )
+            .fadeIn(duration: Duration(seconds: 2)),
+      ),
+    );
+  }
+}
+

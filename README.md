@@ -1,4 +1,16 @@
 # ipresent
 
-# V1
+# V 0.0.1
 - added logo to app
+
+# v 0.0.2
+- add welcome screen animation
+- edit select role cards design and add admin role
+- add reset password screen
+- firebase linked to the app
+- login using id or email
+- detect phone id and model
+- link account to phone
+- auto login
+
+
