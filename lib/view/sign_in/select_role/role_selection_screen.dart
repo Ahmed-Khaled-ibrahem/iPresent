@@ -3,6 +3,7 @@ import '../login/login_screen.dart';
 
 class RoleSelectionScreen extends StatefulWidget {
   const RoleSelectionScreen({super.key});
+
   @override
   State<RoleSelectionScreen> createState() => _RoleSelectionScreenState();
 }
@@ -97,15 +98,29 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
                     bottom: Radius.circular(40),
                   ),
                 ),
-                child: Text(
-                  "Select your role to get started",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                  ),
+                child: Column(
+                  children: [
+
+                    const SizedBox(height: 16),
+                    const Text(
+                      "Get started",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      "Select your role to continue",
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.75),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
@@ -158,6 +173,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
                           ),
                         ),
                         const SizedBox(height: 20),
+
                         _RoleCard(
                           title: "Admin",
                           subtitle: "Manage courses & students",

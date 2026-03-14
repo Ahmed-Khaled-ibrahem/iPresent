@@ -22,3 +22,6 @@
 - fix role page 
 - add profiles managment page
 
+# v 0.0.5
+- admin dashboard
+- manage database (classes - universities - programmes)

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ipresent/providers/users_provider.dart';
 import '../../../models/profile.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../providers/university_provider.dart';
 
 class AddUserScreen extends ConsumerStatefulWidget {
   const AddUserScreen({super.key});
@@ -597,17 +598,24 @@ class _ProfileStep extends StatelessWidget {
   }
 }
 
-class _DetailsStep extends StatelessWidget {
-  final TextEditingController levelCodeCtrl;
-  final TextEditingController phoneIdCtrl;
-  final TextEditingController phoneModelCtrl;
-
+class _DetailsStep extends ConsumerStatefulWidget {
   const _DetailsStep({
     required this.levelCodeCtrl,
     required this.phoneIdCtrl,
     required this.phoneModelCtrl,
   });
 
+  final TextEditingController phoneIdCtrl;
+
+  final TextEditingController phoneModelCtrl;
+
+  final TextEditingController levelCodeCtrl;
+
+  @override
+  _DetailsStepState createState() => _DetailsStepState();
+}
+
+class _DetailsStepState extends ConsumerState<_DetailsStep> {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -616,11 +624,37 @@ class _DetailsStep extends StatelessWidget {
         const SectionHeader('Academic Details'),
         Container(
           decoration: kGlassCard(),
-          padding: const EdgeInsets.all(16),
-          child: AppTextField(
-            label: 'Level Code (e.g. ci/it/l1)',
-            controller: levelCodeCtrl,
-            prefixIcon: Icons.layers_rounded,
+          padding: const EdgeInsets.only(
+            left: 16,
+            right: 9,
+            top: 16,
+            bottom: 16,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: AppTextField(
+                  label: 'Level Code',
+                  controller: widget.levelCodeCtrl,
+                  prefixIcon: Icons.layers_rounded,
+                ),
+              ),
+              TextButton(
+                onPressed: () async {
+                  final List<String> codes = await ref.read(
+                    allLevelCodesProvider.future,
+                  );
+                  final selectedCode = await showSelectionDialog(
+                    context,
+                    codes,
+                  );
+                  setState(() {
+                    widget.levelCodeCtrl.text = selectedCode ?? '';
+                  });
+                },
+                child: const Text('Select'),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 20),
@@ -632,13 +666,13 @@ class _DetailsStep extends StatelessWidget {
             children: [
               AppTextField(
                 label: 'Phone Model',
-                controller: phoneModelCtrl,
+                controller: widget.phoneModelCtrl,
                 prefixIcon: Icons.phone_android_rounded,
               ),
               const SizedBox(height: 14),
               AppTextField(
                 label: 'Phone ID',
-                controller: phoneIdCtrl,
+                controller: widget.phoneIdCtrl,
                 prefixIcon: Icons.fingerprint_rounded,
               ),
             ],
@@ -671,6 +705,64 @@ class _DetailsStep extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Future<String?> showSelectionDialog(
+    BuildContext context,
+    List<String> items,
+  ) {
+    return showDialog<String>(
+      context: context,
+      builder: (context) {
+        final uni = ref.watch(universitiesProvider);
+        return uni.when(
+          data: (data) {
+            return AlertDialog(
+              title: const Text("Pick Level"),
+              content: SizedBox(
+                width: 600,
+                height: 400,
+                child: ListView.builder(
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    final uniLevel = getLevelInfo(item, data);
+                    return ListTile(
+                      title: Text(
+                        uniLevel['university'] ?? '',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      subtitle: Text(
+                        '${uniLevel['programme']} - ${uniLevel['level']}',
+                        style: TextStyle(color: kTextSecondary, fontSize: 12),
+                      ),
+                      onTap: () {
+                        Navigator.pop(context, item); // return value
+                      },
+                    );
+                  },
+                ),
+              ),
+            );
+          },
+          error: (e, s) {
+            return AlertDialog(
+              title: const Text("Error"),
+              content: Text(e.toString()),
+            );
+          },
+          loading: () {
+            return const AlertDialog(
+              title: Text("Loading"),
+              content: Text("Please wait..."),
+            );
+          },
+        );
+      },
     );
   }
 }

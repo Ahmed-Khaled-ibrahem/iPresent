@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-
 import '../../../core/theme/app_theme.dart';
 import '../../../models/profile.dart';
 import '../../../providers/users_provider.dart';
@@ -597,10 +596,7 @@ class _InfoRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label,
-                  style: const TextStyle( fontSize: 11),
-                ),
+                Text(label, style: const TextStyle(fontSize: 11)),
                 const SizedBox(height: 2),
                 Text(
                   value,

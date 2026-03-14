@@ -17,6 +17,7 @@ const kStudentColor = Color(0xff2eba87);
 const kInstructorColor = Color(0xffcc9000);
 const kAdminColor = Color(0xffF87171);
 
+
 // ─── Gradients ────────────────────────────────────────────────────────────────
 const kPrimaryGradient = LinearGradient(
   colors: [kPrimary, kPrimaryLight],

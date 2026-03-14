@@ -238,33 +238,39 @@ class _StatCard extends StatelessWidget {
       ),
       child: isRow
           ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icon, color: color, size: 20),
-                const SizedBox(width: 8),
-                value == null
-                    ? SizedBox(
-                        height: 20,
-                        width: 40,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Color(0xFFE0E0E0),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                        ),
-                      )
-                    : _AnimatedCount(value: value!, color: color),
-                const SizedBox(width: 2),
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: color.withOpacity(0.8),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            )
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: 8),
+
+          value == null
+              ? SizedBox(
+            height: 20,
+            width: 40,
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFE0E0E0),
+                borderRadius: BorderRadius.circular(6),
+              ),
+            ),
+          )
+              : _AnimatedCount(value: value!, color: color),
+
+          const SizedBox(width: 4),
+
+          Expanded(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color.withOpacity(0.8),
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
