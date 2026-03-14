@@ -11,6 +11,9 @@ import '../../providers/profile.dart';
 import '../../providers/remeber_me.dart';
 import '../admin/home/admin_home_screen.dart';
 import '../sign_in/select_role/role_selection_screen.dart';
+import '../student/home/presentation/screens/home_screen.dart';
+import '../student/navigation.dart';
+import '../teacher/teacher_home_screen/teacher_home_screen.dart';
 
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
@@ -85,11 +88,27 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   }
 
   void _goToHome(UserRole role) {
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
-      (route) => false,
-    );
+    if (role == UserRole.student) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const StudentNavigation()),
+        (route) => false,
+      );
+    }
+    if (role == UserRole.instructor) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const TeacherHomeScreen()),
+        (route) => false,
+      );
+    }
+    if (role == UserRole.admin) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
+        (route) => false,
+      );
+    }
   }
 
   Future<String?> readPhoneId() async {

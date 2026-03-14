@@ -25,3 +25,8 @@
 # v 0.0.5
 - admin dashboard
 - manage database (classes - universities - programmes)
+
+# v 0.0.6
+- navigate to student home page
+- initial screens designs with navigation
+- profile screen finished

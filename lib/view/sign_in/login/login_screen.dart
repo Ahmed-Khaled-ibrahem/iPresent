@@ -8,6 +8,9 @@ import 'package:ipresent/models/profile.dart';
 import '../../../providers/profile.dart';
 import '../../../providers/remeber_me.dart';
 import '../../admin/home/admin_home_screen.dart';
+import '../../student/home/presentation/screens/home_screen.dart';
+import '../../student/navigation.dart';
+import '../../teacher/teacher_home_screen/teacher_home_screen.dart';
 import '../re_link/relink_phone_screen.dart';
 import '../reset_password/reset_password.dart';
 
@@ -102,11 +105,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _goToHome(UserRole role) {
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
-      (route) => false,
-    );
+    if (role == UserRole.student) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const StudentNavigation()),
+        (route) => false,
+      );
+    }
+    if (role == UserRole.instructor) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const TeacherHomeScreen()),
+            (route) => false,
+      );
+    }
+    if (role == UserRole.admin) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
+            (route) => false,
+      );
+    }
+
   }
 
   void _showError(String message) {
