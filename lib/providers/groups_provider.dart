@@ -2,21 +2,31 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/university_data_model.dart';
 
-final groupsStreamProvider =
-    StreamProvider<List<UniversityDataModel>>((ref) {
+final groupsStreamProvider = StreamProvider<List<UniversityDataModel>>((ref) {
   final firestore = FirebaseFirestore.instance;
 
   return firestore
       .collection('groups')
       .snapshots()
       .map(
-        (snap) => snap.docs
-            .map((d) =>
-                UniversityDataModel.fromFirebase(d))
-            .toList(),
+        (snap) =>
+            snap.docs.map((d) => UniversityDataModel.fromFirebase(d)).toList(),
       );
 });
 
+final groupStreamProvider = StreamProvider.family<UniversityDataModel?, String>(
+  (ref, groupId) {
+    final firestore = FirebaseFirestore.instance;
+
+    return firestore
+        .collection('groups')
+        .doc(groupId)
+        .snapshots()
+        .map(
+          (doc) => doc.exists ? UniversityDataModel.fromFirebase(doc) : null,
+        );
+  },
+);
 final groupsRepositoryProvider = Provider<GroupsRepository>((ref) {
   return GroupsRepository(FirebaseFirestore.instance);
 });
@@ -50,9 +60,7 @@ class GroupsRepository {
     return docRef.id;
   }
 
-  Future<void> updateGroup({
-    required UniversityDataModel group,
-  }) async {
+  Future<void> updateGroup({required UniversityDataModel group}) async {
     await _groupsRef
         .doc(group.id)
         .set(group.toFirebase(), SetOptions(merge: true));
@@ -62,4 +70,3 @@ class GroupsRepository {
     await _groupsRef.doc(groupId).delete();
   }
 }
-

@@ -8,6 +8,7 @@ import 'package:ipresent/providers/auto_attendance.dart';
 import 'package:ipresent/providers/profile.dart';
 import 'package:ipresent/view/welcome_screen/welcome_screen.dart';
 import 'package:ipresent/view/student/widgets/student_widgets.dart';
+import 'package:ipresent/providers/groups_provider.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -35,7 +36,7 @@ class ProfileScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 24, 16, 40),
                 child: Column(
                   children: [
-                    // _buildAccountSection(context, profile, universities),
+                    _buildAccountSection(context, ref, profile),
                     const SizedBox(height: 20),
                     _buildSettingsSection(
                       context,
@@ -69,75 +70,83 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  // Widget _buildAccountSection(
-  //   BuildContext context,
-  //   Profile profile,
-  //   Future<List<University>> universities,
-  // ) {
-  //   return Column(
-  //     crossAxisAlignment: CrossAxisAlignment.start,
-  //     children: [
-  //       const LSectionHeader('Academic Details'),
-  //       const SizedBox(height: 8),
-  //       Container(
-  //         decoration: kLCard(radius: 20),
-  //         child: Column(
-  //           children: [
-  //             StudentInfoRow(
-  //               icon: Icons.email_rounded,
-  //               label: 'Email Address',
-  //               value: profile.email,
-  //             ),
-  //             FutureBuilder(
-  //               future: universities,
-  //               builder: (context, snapshot) {
-  //
-  //                 if (snapshot.connectionState == ConnectionState.waiting) {
-  //                   return const Padding(
-  //                     padding: EdgeInsets.all(20),
-  //                     child: CircularProgressIndicator(),
-  //                   );
-  //                 } else if (snapshot.hasError) {
-  //                   print(snapshot.error);
-  //                   print(snapshot.stackTrace);
-  //                   return const Text('Error loading academic info');
-  //                 } else {
-  //                   final universities = snapshot.data!;
-  //                   final uniInfo = getLevelInfo(
-  //                     profile.levelCode ?? '',
-  //                     universities,
-  //                   );
-  //                   return Column(
-  //                     children: [
-  //                       _divider,
-  //                       StudentInfoRow(
-  //                         icon: Icons.school_rounded,
-  //                         label: 'University',
-  //                         value: uniInfo['university'] ?? 'N/A',
-  //                       ),
-  //                       _divider,
-  //                       StudentInfoRow(
-  //                         icon: Icons.menu_book_rounded,
-  //                         label: 'Programme',
-  //                         value: uniInfo['programme'] ?? 'N/A',
-  //                       ),
-  //                       _divider,
-  //                       StudentInfoRow(
-  //                         icon: Icons.layers_rounded,
-  //                         label: 'Level',
-  //                         value: uniInfo['level'] ?? 'N/A',
-  //                       ),
-  //                     ],
-  //                   );
-  //                 }
-  //               },
-  //             ),
-  //           ],
-  //         ),
-  //       ),
-  //     ],
-  //   );
-  // }
+  Widget _buildAccountSection(
+    BuildContext context,
+    WidgetRef ref,
+    Profile profile,
+  ) {
+    if (profile.levelCode == null || profile.levelCode!.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final groupAsync = ref.watch(groupStreamProvider(profile.levelCode!));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const LSectionHeader('Academic Details'),
+        const SizedBox(height: 8),
+        Container(
+          decoration: kLCard(radius: 20),
+          child: Column(
+            children: [
+              StudentInfoRow(
+                icon: Icons.email_rounded,
+                label: 'Email Address',
+                value: profile.email,
+              ),
+              groupAsync.when(
+                data: (group) {
+                  if (group == null) {
+                    return const Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Text('Level data not found'),
+                    );
+                  }
+                  return Column(
+                    children: [
+                      _divider,
+                      StudentInfoRow(
+                        icon: Icons.school_rounded,
+                        label: 'University',
+                        value: group.universityName,
+                      ),
+                      _divider,
+                      StudentInfoRow(
+                        icon: Icons.menu_book_rounded,
+                        label: 'Programme',
+                        value: group.programme,
+                      ),
+                      _divider,
+                      StudentInfoRow(
+                        icon: Icons.layers_rounded,
+                        label: 'Level',
+                        value: group.level,
+                      ),
+                      _divider,
+                      StudentInfoRow(
+                        icon: Icons.workspace_premium_rounded,
+                        label: 'Degree',
+                        value: group.degree,
+                      ),
+                    ],
+                  );
+                },
+                loading: () => const Padding(
+                  padding: EdgeInsets.all(20),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                error: (e, _) => Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text('Error: $e'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _buildSettingsSection(
     BuildContext context,
