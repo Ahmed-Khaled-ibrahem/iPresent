@@ -1,101 +1,104 @@
 import 'package:flutter/material.dart';
-import '../../../../../../../models/models.dart';
-import '../../../../../core/theme/app_theme.dart';
-import '../../../widgets/shared_widgets.dart';
+import 'package:flutter/services.dart';
+import 'package:ipresent/core/theme/light_theme.dart';
+import 'package:ipresent/models/models.dart';
+import 'package:ipresent/models/course_model.dart';
+import 'package:ipresent/view/student/widgets/student_widgets.dart';
+import '../widgets/attendance_widgets.dart';
 
 class CourseDetailScreen extends StatelessWidget {
   const CourseDetailScreen({super.key, required this.course});
 
-  final CourseModel course;
+  final Course course;
 
-  BadgeStatus _sessionBadge(SessionStatus s) {
+  StudentBadgeStatus _sessionStatus(SessionStatus s) {
     switch (s) {
       case SessionStatus.present:
-        return BadgeStatus.present;
+        return StudentBadgeStatus.present;
       case SessionStatus.absent:
-        return BadgeStatus.absent;
+        return StudentBadgeStatus.absent;
       case SessionStatus.late:
-        return BadgeStatus.late;
+        return StudentBadgeStatus.late;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        children: [
-          _buildHeader(context),
-          Expanded(
-            child: Container(
-              color: AppColors.surface,
-              child: course.sessions.isEmpty
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: kLBg,
+        body: Column(
+          children: [
+            _buildAppBar(context),
+            AbsenceProgressCard(
+              courseCode: course.id,
+              absenceHours: 8,
+              maxHours: 8,
+            ),
+            Expanded(
+              child: course.classes.isEmpty
                   ? const Center(
                       child: Text(
                         'No sessions recorded.',
-                        style: TextStyle(color: AppColors.textHint),
+                        style: TextStyle(
+                          color: kLTextSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     )
                   : ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: course.sessions.length,
+                      padding: const EdgeInsets.fromLTRB(16, 24, 16, 40),
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: course.classes.length,
                       itemBuilder: (context, i) {
-                        final s = course.sessions[i];
-                        return SessionRow(
-                          date: s.date,
-                          time: s.timeRange,
-                          status: _sessionBadge(s.status),
-                          hasExcuse: s.hasExcuse,
-                        );
+                        final s = course.classes[i];
+                        // return StudentSessionRow(
+                        //   date: s.date,
+                        //   time: s.timeRange,
+                        //   status: _sessionStatus(s.status),
+                        //   hasExcuse: s.hasExcuse,
+                        // );
                       },
                     ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildAppBar(BuildContext context) {
     return Container(
-      color: AppColors.primary,
+      decoration: const BoxDecoration(gradient: kHeaderGradient),
       child: SafeArea(
         bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  Expanded(
-                    child: Text(
-                      course.code,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 48),
-                ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                onPressed: () => Navigator.pop(context),
               ),
-            ),
-            AbsenceProgressHeader(
-              courseCode: course.code,
-              absenceHours: course.absenceHours,
-              maxHours: course.maxAbsenceHours,
-            ),
-          ],
+              Expanded(
+                child: Text(
+                  course.name,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 48), // Spacer for balance
+            ],
+          ),
         ),
       ),
     );

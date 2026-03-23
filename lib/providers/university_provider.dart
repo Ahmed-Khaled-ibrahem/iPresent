@@ -1,6 +1,8 @@
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/levels_models.dart';
+import '../models/level_model.dart';
+import '../models/programe_model.dart';
+import '../models/university_model.dart';
 
 // ─── Provider ─────────────────────────────────────────────────────────────────
 final rtdbProvider = Provider<FirebaseDatabase>((ref) {
@@ -26,13 +28,15 @@ final universitiesProvider = FutureProvider<List<University>>((ref) async {
         final progCode = progEntry.key as String;
         final progData = Map<dynamic, dynamic>.from(progEntry.value);
 
-        final levelsData =
-            progData['levels'] as Map<dynamic, dynamic>? ?? {};
+        final levelsData = progData['levels'] as Map<dynamic, dynamic>? ?? {};
 
         final levels = levelsData.entries.map((lvlEntry) {
-          return UniversityLevel(
+          final List<String> courses =
+              (lvlEntry.value['courses'] as List? ?? []).cast<String>();
+          return Level(
             code: lvlEntry.key as String,
             name: lvlEntry.key as String,
+            courseIds: courses,
           );
         }).toList();
 
@@ -71,10 +75,7 @@ final allLevelCodesProvider = FutureProvider<List<String>>((ref) async {
   return codes;
 });
 
-Map<String, String?> getLevelInfo(
-    String code,
-    List<University> universities,
-    ) {
+Map<String, String?> getLevelInfo(String code, List<University> universities) {
   final parts = code.split('/');
   if (parts.length != 3) return {};
 

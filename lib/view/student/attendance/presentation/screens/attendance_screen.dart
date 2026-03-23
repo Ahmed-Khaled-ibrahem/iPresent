@@ -1,223 +1,133 @@
 import 'package:flutter/material.dart';
-import '../../../../../../../models/models.dart';
-import '../../../../../core/theme/app_theme.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ipresent/core/theme/light_theme.dart';
+import 'package:ipresent/providers/profile.dart';
+import 'package:ipresent/providers/university_provider.dart';
+import '../../../../../models/course_model.dart';
+import '../../../../../providers/rtdb_providers.dart';
+import '../widgets/attendance_widgets.dart';
 import 'course_detail_screen.dart';
 
-class AttendanceScreen extends StatelessWidget {
+class AttendanceScreen extends ConsumerWidget {
   const AttendanceScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: _AttendanceAppBar(),
-      body: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: 0,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, i) => _CourseCard(
-          course: CourseModel(
-            absenceHours: 0,
-            code: '',
-            name: '',
-            maxAbsenceHours: 0,
-            section: '',
-            sessions: [],
-          ),
-        ),
-      ),
-    );
-  }
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(profileProvider);
+    final universities = ref.watch(universitiesProvider);
+    final allClassesData = ref.watch(allCoursesProvider);
 
-class _AttendanceAppBar extends StatelessWidget implements PreferredSizeWidget {
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 44);
+    for (final c in allClassesData) {
+      print(c.name);
+      print(c.id);
+      print(c.classes);
+    }
 
-  @override
-  Widget build(BuildContext context) {
-    return AppBar(
-      backgroundColor: AppColors.primary,
-      title: const Text(
-        'My Attendance',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 17,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(44),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-          child: Row(
-            children: [
-              _HeaderChip(label: 'Level 6'),
-              const SizedBox(width: 8),
-              _HeaderChip(label: 'First Term 2025'),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HeaderChip extends StatelessWidget {
-  const _HeaderChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.2),
-        border: Border.all(color: Colors.white.withOpacity(0.3), width: 0.5),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(fontSize: 13, color: Colors.white),
-      ),
-    );
-  }
-}
-
-class _CourseCard extends StatelessWidget {
-  const _CourseCard({required this.course});
-
-  final CourseModel course;
-
-  Color get _progressColor {
-    final ratio = course.absenceHours / course.maxAbsenceHours;
-    if (ratio >= 0.9) return AppColors.red;
-    if (ratio >= 0.7) return AppColors.orange;
-    return AppColors.green;
-  }
-
-  Widget? get _statusIcon {
-    final ratio = course.absenceHours / course.maxAbsenceHours;
-    if (ratio == 0) return null;
-    if (ratio >= 0.9)
-      return const Icon(Icons.cancel_outlined, size: 16, color: AppColors.red);
-    if (ratio >= 0.7)
-      return const Icon(
-        Icons.warning_amber_rounded,
-        size: 16,
-        color: AppColors.orange,
-      );
-    return Icon(
-      Icons.info_outline_rounded,
-      size: 16,
-      color: AppColors.green.withOpacity(0.8),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final progress = course.absenceHours == 0
-        ? 0.0
-        : (course.absenceHours / course.maxAbsenceHours).clamp(0.0, 1.0);
-
-    return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => CourseDetailScreen(course: course)),
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: kLBg,
+        body: Column(
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    course.code,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    course.section,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textHint,
-                    ),
-                  ),
-                ],
-              ),
+            universities.when(
+              data: (data) {
+                final info = getLevelInfo(profile?.levelCode ?? '', data);
+                return AttendanceHeader(
+                  level: info['level'] ?? 'N/A',
+                  term: info['programme'] ?? 'N/A',
+                );
+              },
+              loading: () => const AttendanceHeader(level: '...', term: '...'),
+              error: (_, __) =>
+                  const AttendanceHeader(level: 'Error', term: 'Error'),
             ),
-            const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: universities.when(
+                data: (d) {
+                  List<String>? ids = getCoursesIdsByLevelCode(
+                    profile?.levelCode ?? '',
+                    d,
+                  );
+                  if (ids == null) {
+                    return const Center(child: Text('No Courses Found'));
+                  }
+
+                  print("###");
+                  print(ids);
+
+                  List<Course> classes = allClassesData
+                      .where((c) => ids.contains(c.id))
+                      .toList();
+
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 24, 16, 40),
+                    physics: const BouncingScrollPhysics(),
                     children: [
-                      Text(
-                        course.name,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        size: 18,
-                        color: AppColors.grey,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
-                          child: LinearProgressIndicator(
-                            value: progress,
-                            minHeight: 8,
-                            backgroundColor: AppColors.background,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              _progressColor,
-                            ),
+                      const Padding(
+                        padding: EdgeInsets.only(left: 4, bottom: 16),
+                        child: Text(
+                          'Enrolled Courses',
+                          style: TextStyle(
+                            color: kLTextPrimary,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 18,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '${course.absenceHours}h',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textHint,
-                        ),
-                      ),
-                      if (_statusIcon != null) ...[
-                        const SizedBox(width: 4),
-                        _statusIcon!,
-                      ],
+                      ...classes.map((course) {
+                        return AttendanceCourseCard(
+                          code: course.id,
+                          name: course.name,
+                          absenceHours: 4,
+                          maxHours: course.classes.length,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    CourseDetailScreen(course: course),
+                              ),
+                            );
+                          },
+                        );
+                      }),
                     ],
-                  ),
-                ],
+                  );
+                },
+                error: (e, s) {
+                  return Center(child: Text('Error'));
+                },
+                loading: () => const Center(child: CircularProgressIndicator()),
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  List<String>? getCoursesIdsByLevelCode(String code, universities) {
+    if (code.isEmpty) return null;
+    final parts = code.split('/');
+    if (parts.length != 3) return [];
+    final uniCode = parts[0];
+    final progCode = parts[1];
+    final levelCode = parts[2];
+
+    for (final u in universities) {
+      if (u.code == uniCode) {
+        for (final p in u.programmes) {
+          if (p.code == progCode) {
+            for (final l in p.levels) {
+              if (l.code == levelCode) {
+                return l.courseIds;
+              }
+            }
+          }
+        }
+      }
+    }
+    return null;
   }
 }

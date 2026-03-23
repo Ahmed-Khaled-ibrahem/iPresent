@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:ipresent/view/student/home/presentation/screens/home_screen.dart';
-import 'package:ipresent/view/student/profile/presentation/screens/profile_screen.dart';
+import 'package:flutter/services.dart';
+import '../../core/theme/light_theme.dart';
 import 'attendance/presentation/screens/attendance_screen.dart';
 import 'excuses/presentation/screens/excuses_screen.dart';
+import 'home/presentation/screens/home_screen.dart';
+import 'profile/presentation/screens/profile_screen.dart';
 
 class StudentNavigation extends StatefulWidget {
   const StudentNavigation({super.key});
@@ -23,66 +25,52 @@ class _StudentNavigationState extends State<StudentNavigation> {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      initialIndex: 0,
-      length: _screens.length,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         body: IndexedStack(index: _currentIndex, children: _screens),
-        bottomNavigationBar: Padding(
-          padding: const EdgeInsets.all(15),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: Container(
-              height: 70,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(22),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
-                    blurRadius: 15,
-                    offset: const Offset(0, 5),
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: kLSurface,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 20,
+                offset: const Offset(0, -5),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _NavItem(
+                    icon: Icons.home_rounded,
+                    label: 'Home',
+                    isSelected: _currentIndex == 0,
+                    onTap: () => setState(() => _currentIndex = 0),
+                  ),
+                  _NavItem(
+                    icon: Icons.bar_chart_rounded,
+                    label: 'Attendance',
+                    isSelected: _currentIndex == 1,
+                    onTap: () => setState(() => _currentIndex = 1),
+                  ),
+                  _NavItem(
+                    icon: Icons.assignment_rounded,
+                    label: 'Excuses',
+                    isSelected: _currentIndex == 2,
+                    onTap: () => setState(() => _currentIndex = 2),
+                  ),
+                  _NavItem(
+                    icon: Icons.person_rounded,
+                    label: 'Profile',
+                    isSelected: _currentIndex == 3,
+                    onTap: () => setState(() => _currentIndex = 3),
                   ),
                 ],
-              ),
-              child: SingleChildScrollView(
-                child: BottomNavigationBar(
-                  currentIndex: _currentIndex,
-                  type: BottomNavigationBarType.fixed,
-                  onTap: (i) => setState(() => _currentIndex = i),
-                  backgroundColor: Colors.transparent,
-                  elevation: 0,
-
-                  selectedItemColor: const Color(0xFF5864D8),
-                  unselectedItemColor: Colors.grey,
-
-                  showSelectedLabels: false,
-                  showUnselectedLabels: false,
-                  iconSize: 35,
-
-                  items: [
-                    BottomNavigationBarItem(
-                      icon: Icon(Icons.home_outlined),
-                      activeIcon: Icon(Icons.home_rounded),
-                      label: 'Home',
-                    ),
-                    BottomNavigationBarItem(
-                      icon: Icon(Icons.bar_chart_outlined),
-                      activeIcon: Icon(Icons.bar_chart_rounded),
-                      label: 'Attendance',
-                    ),
-                    BottomNavigationBarItem(
-                      icon: Icon(Icons.assignment_outlined),
-                      activeIcon: Icon(Icons.assignment_rounded),
-                      label: 'Excuses',
-                    ),
-                    BottomNavigationBarItem(
-                      icon: Icon(Icons.person_outline_rounded),
-                      activeIcon: Icon(Icons.person_rounded),
-                      label: 'Profile',
-                    ),
-                  ],
-                ),
               ),
             ),
           ),
@@ -92,15 +80,53 @@ class _StudentNavigationState extends State<StudentNavigation> {
   }
 }
 
-class _NavIcon extends StatelessWidget {
-  const _NavIcon({required this.icon, required this.activeIcon});
-
+class _NavItem extends StatelessWidget {
   final IconData icon;
-  final IconData activeIcon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final isActive = DefaultTabController.of(context) != null;
-    return Icon(isActive ? activeIcon : icon, size: 30);
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? kPrimaryGlow : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              color: isSelected ? kPrimary : kLTextSecondary,
+              size: 24,
+            ),
+            if (isSelected) ...[
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: kPrimary,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }

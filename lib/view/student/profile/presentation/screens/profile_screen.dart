@@ -1,14 +1,16 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ipresent/core/theme/light_theme.dart';
 import 'package:ipresent/models/profile.dart';
+import 'package:ipresent/providers/auto_attendance.dart';
+import 'package:ipresent/providers/profile.dart';
 import 'package:ipresent/providers/university_provider.dart';
-import '../../../../../core/theme/app_theme.dart';
-import '../../../../../models/levels_models.dart';
-import '../../../../../providers/auto_attendance.dart';
-import '../../../../../providers/profile.dart';
-import '../../../../welcome_screen/welcome_screen.dart';
-import '../../../widgets/shared_widgets.dart';
+import 'package:ipresent/view/welcome_screen/welcome_screen.dart';
+import 'package:ipresent/view/student/widgets/student_widgets.dart';
+
+import '../../../../../models/university_model.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -17,315 +19,329 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
     final autoAttendance = ref.watch(autoAttendanceProvider);
+    final universities = ref.watch(universitiesProvider.future);
 
-    return Scaffold(
-      body: Column(
-        children: [
-          Center(
-            child: Container(
-              height: 100,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(25),
-                  bottomRight: Radius.circular(25),
-                ),
-              ),
-              child: SafeArea(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+    if (profile == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: kLBg,
+        body: Column(
+          children: [
+            _ProfileHeader(profile: profile),
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 40),
+                child: Column(
                   children: [
+                    _buildAccountSection(context, profile, universities),
+                    const SizedBox(height: 20),
+                    _buildSettingsSection(
+                      context,
+                      ref,
+                      profile,
+                      autoAttendance,
+                    ),
+                    const SizedBox(height: 32),
+                    LGradientButton(
+                      label: 'Sign Out',
+                      icon: Icons.logout_rounded,
+                      onTap: () => _handleLogout(context),
+                      overrideColor: kDanger,
+                    ),
+                    const SizedBox(height: 12),
                     Text(
-                      'Profile',
-                      style: TextStyle(color: Colors.white, fontSize: 15),
+                      'App Version 1.0.0',
+                      style: TextStyle(
+                        color: kLTextSecondary.withOpacity(0.5),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  AppCard(
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            _Avatar(initials: profile!.firstName![0]),
-                            const SizedBox(width: 16),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  profile.firstName ?? '',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  profile.universityId ?? '',
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    color: AppColors.textHint,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        _infoRows(profile, ref),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  AppCard(
-                    child: GestureDetector(
-                      onTap: () {
-                        ref.read(autoAttendanceProvider.notifier).toggle();
-                      },
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.bluetooth_rounded,
-                                size: 18,
-                                color: AppColors.primary,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Bluetooth',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: AppColors.textHint,
-                                      ),
-                                    ),
-                                    const Text(
-                                      'Auto-attendance',
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Builder(
-                                builder: (context) {
-                                  return autoAttendance.when(
-                                    data: (data) {
-                                      if (data) {
-                                        return const StatusBadge(
-                                          status: BadgeStatus.active,
-                                        );
-                                      }
-                                      return StatusBadge(
-                                        status: BadgeStatus.notActive,
-                                      );
-                                    },
-                                    loading: () =>
-                                        const CircularProgressIndicator(),
-                                    error: (error, stackTrace) =>
-                                        const SizedBox(),
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          const Divider(height: 1, color: AppColors.divider),
-                          const SizedBox(height: 14),
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.phone_android_rounded,
-                                size: 18,
-                                color: AppColors.textHint,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Device Model',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: AppColors.textHint,
-                                      ),
-                                    ),
-                                    Text(
-                                      profile.phoneModel ?? 'Unknown Device',
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          const Divider(height: 1, color: AppColors.divider),
-                          const SizedBox(height: 14),
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.timelapse,
-                                size: 18,
-                                color: AppColors.textHint,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Last Time Linked',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: AppColors.textHint,
-                                      ),
-                                    ),
-                                    Text(
-                                      profile.lastTimeReLinked
-                                              ?.toIso8601String() ??
-                                          'Unknown Device',
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        _logout(context);
-                      },
-                      icon: const Icon(Icons.logout_rounded, size: 18),
-                      label: const Text('Sign Out'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.red,
-                        side: const BorderSide(color: AppColors.redBorder),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Future<void> _logout(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
+  Widget _buildAccountSection(
+    BuildContext context,
+    Profile profile,
+    Future<List<University>> universities,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const LSectionHeader('Academic Details'),
+        const SizedBox(height: 8),
+        Container(
+          decoration: kLCard(radius: 20),
+          child: Column(
+            children: [
+              StudentInfoRow(
+                icon: Icons.email_rounded,
+                label: 'Email Address',
+                value: profile.email,
+              ),
+              FutureBuilder(
+                future: universities,
+                builder: (context, snapshot) {
+
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Padding(
+                      padding: EdgeInsets.all(20),
+                      child: CircularProgressIndicator(),
+                    );
+                  } else if (snapshot.hasError) {
+                    print(snapshot.error);
+                    print(snapshot.stackTrace);
+                    return const Text('Error loading academic info');
+                  } else {
+                    final universities = snapshot.data!;
+                    final uniInfo = getLevelInfo(
+                      profile.levelCode ?? '',
+                      universities,
+                    );
+                    return Column(
+                      children: [
+                        _divider,
+                        StudentInfoRow(
+                          icon: Icons.school_rounded,
+                          label: 'University',
+                          value: uniInfo['university'] ?? 'N/A',
+                        ),
+                        _divider,
+                        StudentInfoRow(
+                          icon: Icons.menu_book_rounded,
+                          label: 'Programme',
+                          value: uniInfo['programme'] ?? 'N/A',
+                        ),
+                        _divider,
+                        StudentInfoRow(
+                          icon: Icons.layers_rounded,
+                          label: 'Level',
+                          value: uniInfo['level'] ?? 'N/A',
+                        ),
+                      ],
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSettingsSection(
+    BuildContext context,
+    WidgetRef ref,
+    Profile profile,
+    AsyncValue<bool> autoAttendance,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const LSectionHeader('Device & Attendance'),
+        const SizedBox(height: 8),
+        Container(
+          decoration: kLCard(radius: 20),
+          child: Column(
+            children: [
+              _SettingToggle(
+                icon: Icons.bluetooth_rounded,
+                title: 'Auto-Attendance',
+                subtitle: 'Enable background tracking',
+                value: autoAttendance.value ?? false,
+                onChanged: (_) =>
+                    ref.read(autoAttendanceProvider.notifier).toggle(),
+              ),
+              _divider,
+              StudentInfoRow(
+                icon: Icons.phone_android_rounded,
+                label: 'Linked Device',
+                value: profile.phoneModel ?? 'Not Linked',
+              ),
+              if (profile.lastTimeReLinked != null) ...[
+                _divider,
+                StudentInfoRow(
+                  icon: Icons.history_rounded,
+                  label: 'Last Synced',
+                  value: profile.lastTimeReLinked!.toString().split('.')[0],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget get _divider => Divider(
+    height: 1,
+    color: kLBorder.withOpacity(0.5),
+    indent: 56,
+    endIndent: 16,
+  );
+
+  void _handleLogout(BuildContext context) async {
+    final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => const _LogoutDialog(),
     );
-    if (confirmed != true) return;
-
-    await FirebaseAuth.instance.signOut();
-
-    Navigator.pushAndRemoveUntil(
-      context,
-      PageRouteBuilder(
-        pageBuilder: (_, anim, __) => const WelcomeScreen(),
-        transitionsBuilder: (_, anim, __, child) =>
-            FadeTransition(opacity: anim, child: child),
-        transitionDuration: const Duration(milliseconds: 400),
-      ),
-      (route) => false,
-    );
-  }
-
-  Widget _infoRows(Profile profile, WidgetRef ref) {
-    final universities = ref.watch(universitiesProvider);
-    return universities.when(
-      data: (data) {
-        final uniInfo = getLevelInfo(profile.levelCode ?? '', data);
-        final rows = [
-          (Icons.email_outlined, 'Email', profile.email),
-          (Icons.menu_book_outlined, 'Program', uniInfo['programme']),
-          (Icons.bookmark_outline_rounded, 'Level', uniInfo['level']),
-          (Icons.business_outlined, 'College', uniInfo['university']),
-        ];
-        return Column(
-          children: rows
-              .map(
-                (r) => Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: InfoRow(icon: r.$1, label: r.$2, value: r.$3 ?? ''),
-                ),
-              )
-              .toList(),
+    if (confirm == true) {
+      await FirebaseAuth.instance.signOut();
+      if (context.mounted) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+          (route) => false,
         );
-      },
-      error: (error, stackTrace) {
-        return const Text('Error');
-      },
-      loading: () {
-        return const CircularProgressIndicator();
-      },
-    );
+      }
+    }
   }
 }
 
-class _Avatar extends StatelessWidget {
-  const _Avatar({required this.initials});
+class _ProfileHeader extends StatelessWidget {
+  final Profile profile;
 
-  final String initials;
+  const _ProfileHeader({required this.profile});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 64,
-      height: 64,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF64D2F5), AppColors.primary],
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: kHeaderGradient,
+        borderRadius: const BorderRadius.only(
+          bottomLeft: Radius.circular(32),
+          bottomRight: Radius.circular(32),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: kPrimary.withOpacity(0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
-      child: Center(
-        child: Text(
-          initials,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 32),
+          child: Column(
+            children: [
+              Container(
+                width: 90,
+                height: 90,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.2),
+                    width: 4,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 20,
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: Text(
+                    (profile.firstName?[0] ?? '?').toUpperCase(),
+                    style: const TextStyle(
+                      color: kPrimary,
+                      fontSize: 36,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                '${profile.firstName} ${profile.lastName}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 22,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                profile.universityId ?? '',
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.7),
+                  fontWeight: FontWeight.w500,
+                  fontSize: 13,
+                ),
+              ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SettingToggle extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const _SettingToggle({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+      child: Row(
+        children: [
+          lIconBox(icon, kPrimary),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: kLTextPrimary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: const TextStyle(color: kLTextSecondary, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          Switch.adaptive(
+            value: value,
+            onChanged: onChanged,
+            activeColor: kPrimary,
+          ),
+        ],
       ),
     );
   }
@@ -337,70 +353,35 @@ class _LogoutDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: _surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: _dangerBg,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(Icons.logout_rounded, color: _danger, size: 20),
-          ),
-          const SizedBox(width: 12),
-          const Text(
-            'Sign Out',
-            style: TextStyle(
-              color: _textPrimary,
-              fontWeight: FontWeight.w800,
-              fontSize: 17,
-            ),
-          ),
-        ],
+      backgroundColor: kLSurface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      title: const Text(
+        'Sign Out',
+        style: TextStyle(color: kLTextPrimary, fontWeight: FontWeight.w800),
       ),
       content: const Text(
-        'Are you sure you want to sign out ?',
-        style: TextStyle(color: _textSecondary, fontSize: 14, height: 1.5),
+        'Are you sure you want to sign out from your account?',
+        style: TextStyle(color: kLTextSecondary),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel', style: TextStyle(color: _textSecondary)),
-        ),
-        Container(
-          decoration: BoxDecoration(
-            color: _dangerBg,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Sign Out',
-              style: TextStyle(color: _danger, fontWeight: FontWeight.w700),
+          child: const Text(
+            'Cancel',
+            style: TextStyle(
+              color: kLTextSecondary,
+              fontWeight: FontWeight.w700,
             ),
           ),
+        ),
+        LGradientButton(
+          label: 'Sign Out',
+          width: 120,
+          height: 40,
+          onTap: () => Navigator.pop(context, true),
+          overrideColor: kDanger,
         ),
       ],
     );
   }
 }
-
-// ─── Brand tokens (inline so this file is self-contained) ────────────────────
-const _primary = Color(0xff4C5BD4);
-const _primaryLight = Color(0xff6E7DE0);
-const _bg = Color(0xffF4F6FF);
-const _surface = Color(0xffFFFFFF);
-const _surface2 = Color(0xffEEF0FB);
-const _border = Color(0xffDDE0F5);
-const _textPrimary = Color(0xff1A1F3C);
-const _textSecondary = Color(0xff6B72A0);
-const _danger = Color(0xffDC2626);
-const _dangerBg = Color(0xffFEE2E2);
-
-const _grad = LinearGradient(
-  colors: [_primary, _primaryLight, Color(0xff8B97E8)],
-  begin: Alignment.topLeft,
-  end: Alignment.bottomRight,
-);

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../../../../../models/models.dart';
 import '../../../../../core/theme/app_theme.dart';
+import '../../../../../models/notifiaction_model.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});

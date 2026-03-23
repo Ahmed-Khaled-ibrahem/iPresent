@@ -16,7 +16,7 @@ const kLTextSecondary = Color(0xff6B72A0); // captions
 const kLTextHint = Color(0xffA8ADCC); // placeholders
 
 // ─── Semantic colors ──────────────────────────────────────────────────────────
-const kSuccess = Color(0xff16A34A);
+const kSuccess = Color(0xff24fb74);
 const kWarning = Color(0xffD97706);
 const kDanger = Color(0xffDC2626);
 const kSuccessBg = Color(0xffDCFCE7);
@@ -114,6 +114,7 @@ class LGradientButton extends StatelessWidget {
   final bool loading;
   final Color? overrideColor;
   final double height;
+  final double? width;
 
   const LGradientButton({
     super.key,
@@ -123,6 +124,7 @@ class LGradientButton extends StatelessWidget {
     this.loading = false,
     this.overrideColor,
     this.height = 50,
+    this.width,
   });
 
   @override
@@ -135,6 +137,7 @@ class LGradientButton extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         child: Container(
           height: height,
+          width: width,
           decoration: BoxDecoration(
             gradient: overrideColor != null
                 ? LinearGradient(
@@ -415,3 +418,46 @@ void showLSnack(BuildContext context, String msg, {bool isError = false}) {
     ),
   );
 }
+
+/// Role UI Helpers
+Color roleColor(String? role) {
+  switch (role?.toLowerCase()) {
+    case 'admin':
+      return const Color(0xffDC2626);
+    case 'instructor':
+      return const Color(0xff7C3AED);
+    default:
+      return kPrimary;
+  }
+}
+
+IconData roleIcon(String? role) {
+  switch (role?.toLowerCase()) {
+    case 'admin':
+      return Icons.admin_panel_settings_rounded;
+    case 'instructor':
+      return Icons.psychology_rounded;
+    default:
+      return Icons.school_rounded;
+  }
+}
+
+// /// RTDB Helpers
+// Map<String, String> getLevelInfo(String? code, List<University> unis) {
+//   if (code == null) return {};
+//   final uniCode = code.split('/')[0];
+//   final progCode = code.split('/')[1];
+//   final levelCode = code.split('/')[2];
+//
+//   final uni = unis.firstWhere((u) => u.code == uniCode);
+//   final prog = uni.programmes.firstWhere((p) => p.code == progCode);
+//   final level = prog.levels.firstWhere((l) => l.code == levelCode);
+//
+//   return {
+//     'university': uni.name,
+//     'programme': prog.name,
+//     'level': level.name,
+//   };
+//
+//   return {'university': 'Unknown', 'programme': 'Unknown', 'level': 'Unknown'};
+// }

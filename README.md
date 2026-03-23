@@ -30,3 +30,6 @@
 - navigate to student home page
 - initial screens designs with navigation
 - profile screen finished
+
+# v 0.0.7
+- home page edits, not completed yet

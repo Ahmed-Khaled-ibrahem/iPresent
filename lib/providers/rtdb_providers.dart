@@ -1,39 +1,84 @@
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ipresent/view/admin/manage_courses/rtdb_models.dart';
+import 'package:ipresent/models/course_model.dart';
+import '../models/university_model.dart';
 
 // ─── Database ref ─────────────────────────────────────────────────────────────
 final rtdbProvider = Provider<FirebaseDatabase>((_) {
-  return FirebaseDatabase.instanceFor(
-    app: FirebaseDatabase.instance.app,
-    databaseURL: 'https://ipresent-fb-default-rtdb.firebaseio.com/',
-  );
+  return FirebaseDatabase.instance;
 });
 
 // ─── Courses stream ───────────────────────────────────────────────────────────
-final coursesStreamProvider = StreamProvider<List<RtdbCourse>>((ref) {
+final coursesStreamProvider = StreamProvider<List<Course>>((ref) {
   final db = ref.watch(rtdbProvider);
   return db.ref('courses').onValue.map((event) {
     final data = event.snapshot.value as Map<dynamic, dynamic>?;
     if (data == null) return [];
     return data.entries
-        .map((e) => RtdbCourse.fromSnapshot(e.key.toString(), e.value))
+        .map((e) => Course.fromSnapshot(e.key.toString(), e.value))
         .toList()
       ..sort((a, b) => a.id.compareTo(b.id));
   });
 });
 
+final coursesByDayProvider = Provider.family<List<Course>, DateTime>((
+  ref,
+  date,
+) {
+  final coursesAsync = ref.watch(coursesStreamProvider);
+
+  return coursesAsync.when(
+    data: (courses) {
+      return courses.where((course) {
+        return course.classes.any((c) => _sameDay(c.dateTime, date));
+      }).toList();
+    },
+    loading: () => [],
+    error: (_, __) => [],
+  );
+});
+
+final allCoursesProvider = Provider<List<Course>>((ref) {
+  final coursesAsync = ref.watch(coursesStreamProvider);
+
+  return coursesAsync.when(
+    data: (courses) {
+      return courses.toList();
+    },
+    loading: () => [],
+    error: (_, __) => [],
+  );
+});
+
+bool _sameDay(DateTime a, DateTime b) {
+  return a.year == b.year && a.month == b.month && a.day == b.day;
+}
+
 // ─── Universities stream ──────────────────────────────────────────────────────
-final universitiesStreamProvider = StreamProvider<List<RtdbUniversity>>((ref) {
+final universitiesStreamProvider = StreamProvider<List<University>>((ref) {
   final db = ref.watch(rtdbProvider);
   return db.ref('universities').onValue.map((event) {
     final data = event.snapshot.value as Map<dynamic, dynamic>?;
     if (data == null) return [];
     return data.entries
-        .map((e) => RtdbUniversity.fromSnapshot(e.key.toString(), e.value))
+        .map((e) => University.fromSnapshot(e.key.toString(), e.value))
         .toList()
       ..sort((a, b) => a.code.compareTo(b.code));
   });
+});
+
+// ─── Level Codes (helper for registration) ───────────────────────────────────
+final allLevelCodesProvider = FutureProvider<List<String>>((ref) async {
+  final unis = await ref.watch(universitiesStreamProvider.future);
+  final Set<String> codes = {};
+  for (var u in unis) {
+    for (var p in u.programmes) {
+      for (var l in p.levels) {
+        codes.add(l.code);
+      }
+    }
+  }
+  return codes.toList()..sort();
 });
 
 // ─── RTDB Repository ──────────────────────────────────────────────────────────
@@ -51,7 +96,7 @@ class RtdbRepository {
   DatabaseReference get _unis => _db.ref('universities');
 
   // ── Courses ──────────────────────────────────────────────────────────────────
-  Future<void> saveCourse(RtdbCourse course) async {
+  Future<void> saveCourse(Course course) async {
     await _courses.child(course.id).set(course.toMap());
   }
 

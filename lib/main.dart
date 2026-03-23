@@ -23,10 +23,11 @@ void main() {
       ]);
       // Crashlytics
       FlutterError.onError = (FlutterErrorDetails details) {
-        FlutterError.dumpErrorToConsole(details);
+        // FlutterError.dumpErrorToConsole(details);
       };
 
       ErrorWidget.builder = (FlutterErrorDetails details) {
+        print(details);
         return const AppErrorWidget();
       };
 
