@@ -3,11 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../welcome_screen/welcome_screen.dart';
-import '../manage_courses/rtdb_editor_screen.dart';
-import '../../../providers/rtdb_providers.dart';
-import '../manage_profiles/users_management_screen.dart';
-import '../../../providers/users_provider.dart';
 import '../../../core/theme/light_theme.dart';
+import '../manage_profiles/users_management_screen.dart';
+import '../levels_management/levels_management_screen.dart';
+import '../courses_management/courses_management_screen.dart';
 import 'widgets/home_widgets.dart';
 
 class AdminHomeScreen extends ConsumerStatefulWidget {
@@ -101,10 +100,6 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen>
     final email = user?.email ?? 'Admin';
     final name = email.split('@').first;
 
-    final usersAsync = ref.watch(allUsersStreamProvider);
-    final coursesAsync = ref.watch(coursesStreamProvider);
-    final unisAsync = ref.watch(universitiesStreamProvider);
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
@@ -125,19 +120,19 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen>
                 ),
               ),
             ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-              sliver: SliverToBoxAdapter(
-                child: FadeTransition(
-                  opacity: _headerFade,
-                  child: AdminQuickStats(
-                    userCount: usersAsync.value?.length ?? 0,
-                    courseCount: coursesAsync.value?.length ?? 0,
-                    uniCount: unisAsync.value?.length ?? 0,
-                  ),
-                ),
-              ),
-            ),
+            // SliverPadding(
+            //   padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+            //   sliver: SliverToBoxAdapter(
+            //     child: FadeTransition(
+            //       opacity: _headerFade,
+            //       child: AdminQuickStats(
+            //         userCount: usersAsync.value?.length ?? 0,
+            //         courseCount: coursesAsync.value?.length ?? 0,
+            //         uniCount: unisAsync.value?.length ?? 0,
+            //       ),
+            //     ),
+            //   ),
+            // ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
               sliver: SliverToBoxAdapter(
@@ -191,15 +186,28 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen>
                   const SizedBox(height: 14),
                   AdminFeatureCard(
                     animCtrl: _cardsCtrl,
-                    delay: 120,
-                    icon: Icons.storage_rounded,
-                    iconGradient: const [Color(0xff7C3AED), Color(0xffA78BFA)],
-                    title: 'Manage Database',
+                    delay: 240,
+                    icon: Icons.layers_rounded,
+                    iconGradient: const [kPrimary, kPrimaryLight],
+                    title: 'Levels Management',
                     subtitle:
-                        'Edit universities, programmes, levels and courses. Manage timetables in the realtime database.',
-                    tags: const ['Courses', 'RTDB', 'Timetable'],
-                    tagColor: const Color(0xff7C3AED),
-                    onTap: () => _navigate(const RtdbEditorScreen()),
+                        'Add, edit and delete level/groups in realtime (Firestore).',
+                    tags: const ['Groups', 'CRUD', 'Realtime'],
+                    tagColor: kPrimary,
+                    onTap: () => _navigate(const LevelsManagementScreen()),
+                  ),
+                  const SizedBox(height: 14),
+                  AdminFeatureCard(
+                    animCtrl: _cardsCtrl,
+                    delay: 480,
+                    icon: Icons.book_rounded,
+                    iconGradient: const [kPrimary, kPrimaryLight],
+                    title: 'Courses Management',
+                    subtitle:
+                        'Create, update and manage academic courses. Assign categories and levels.',
+                    tags: const ['Courses', 'Curriculum', 'Admin'],
+                    tagColor: kPrimary,
+                    onTap: () => _navigate(const CoursesManagementScreen()),
                   ),
                   const SizedBox(height: 40),
                 ]),

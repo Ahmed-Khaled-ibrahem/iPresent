@@ -5,9 +5,7 @@ import 'package:ipresent/core/theme/light_theme.dart';
 import 'package:ipresent/providers/auto_attendance.dart';
 import 'package:ipresent/providers/profile.dart';
 import 'package:ipresent/view/student/notifications/presentation/screens/notifications_screen.dart';
-import '../../../../../providers/university_provider.dart';
 import '../../../../../models/course_model.dart';
-import '../../../../../providers/rtdb_providers.dart';
 import '../widgets/home_widgets.dart';
 
 class StudentHomeScreen extends ConsumerStatefulWidget {
@@ -24,7 +22,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
   Widget build(BuildContext context) {
     final profile = ref.watch(profileProvider);
     final autoAttendance = ref.watch(autoAttendanceProvider);
-    final unis = ref.watch(universitiesProvider.future);
+    // final unis = ref.watch(universitiesProvider.future);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -50,38 +48,38 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
-                child: FutureBuilder(
-                  future: unis,
-                  builder: (context, asyncSnapshot) {
-                    final todayClasses = ref.watch(
-                      coursesByDayProvider(_selectedDay),
-                    );
-
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        WeekDatePicker(
-                          selectedDay: _selectedDay,
-                          onDaySelected: (day) =>
-                              setState(() => _selectedDay = day),
-                        ),
-                        const SizedBox(height: 24),
-                        const Padding(
-                          padding: EdgeInsets.only(left: 4, bottom: 12),
-                          child: Text(
-                            'Classes Schedule',
-                            style: TextStyle(
-                              color: kLTextPrimary,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 18,
-                            ),
-                          ),
-                        ),
-                        _buildClasses(todayClasses),
-                      ],
-                    );
-                  },
-                ),
+                // child: FutureBuilder(
+                //   future: unis,
+                //   builder: (context, asyncSnapshot) {
+                //     final todayClasses = ref.watch(
+                //       coursesByDayProvider(_selectedDay),
+                //     );
+                //
+                //     return Column(
+                //       crossAxisAlignment: CrossAxisAlignment.start,
+                //       children: [
+                //         WeekDatePicker(
+                //           selectedDay: _selectedDay,
+                //           onDaySelected: (day) =>
+                //               setState(() => _selectedDay = day),
+                //         ),
+                //         const SizedBox(height: 24),
+                //         const Padding(
+                //           padding: EdgeInsets.only(left: 4, bottom: 12),
+                //           child: Text(
+                //             'Classes Schedule',
+                //             style: TextStyle(
+                //               color: kLTextPrimary,
+                //               fontWeight: FontWeight.w800,
+                //               fontSize: 18,
+                //             ),
+                //           ),
+                //         ),
+                //         _buildClasses(todayClasses),
+                //       ],
+                //     );
+                //   },
+                // ),
               ),
             ),
           ],
@@ -113,11 +111,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
           onTap: () {},
           name: course.name,
           room: 'room',
-          time: course.classes
-              .where((c) => c.dateTime.day == _selectedDay.day)
-              .first
-              .dateTime
-              .toString(),
+          time: '',
           isCanceled: false,
           isOnline: false,
         );

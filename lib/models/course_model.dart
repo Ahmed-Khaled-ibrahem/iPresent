@@ -1,43 +1,42 @@
-import 'course_class_model.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:ipresent/models/session.dart';
 
 class Course {
   final String id;
   final String name;
-  final List<CourseClass> classes;
+  final String levelCode;
+  final String? instructorId;
+  final List<Session> sessions;
 
-  Course({required this.id, required this.name, required this.classes});
+  Course({
+    required this.id,
+    required this.name,
+    required this.sessions,
+    required this.levelCode,
+    this.instructorId,
+  });
 
-  factory Course.fromSnapshot(String key, dynamic data) {
-    final map = data as Map<dynamic, dynamic>? ?? {};
-    final rawClasses = map['classes'];
-    List<CourseClass> classes = [];
-
-    if (rawClasses is Map) {
-      rawClasses.forEach((k, v) {
-        final idx = int.tryParse(k.toString()) ?? 0;
-        classes.add(CourseClass.fromEntry(idx, v));
-      });
-      classes.sort((a, b) => a.index.compareTo(b.index));
-    } else if (rawClasses is List) {
-      for (int i = 0; i < rawClasses.length; i++) {
-        if (rawClasses[i] != null) {
-          classes.add(CourseClass.fromEntry(i, rawClasses[i]));
-        }
-      }
-    }
-
-    return Course(
-      id: key,
-      name: map['name'] as String? ?? key,
-      classes: classes,
-    );
+  Map<String, dynamic> toFirebase() {
+    return {
+      'name': name,
+      'levelCode': levelCode,
+      'instructorId': instructorId,
+      'sessions': sessions.map((s) => s.toFirebase()).toList(),
+    };
   }
 
-  Map<String, dynamic> toMap() {
-    final classMap = <String, dynamic>{};
-    for (final c in classes) {
-      classMap[c.index.toString()] = c.toValue();
-    }
-    return {'name': name, 'classes': classMap};
+  factory Course.fromFirebase(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final map = doc.data() ?? <String, dynamic>{};
+    return Course(
+      id: doc.id,
+      name: (map['name'] as String?) ?? '',
+      levelCode: (map['levelCode'] as String?) ?? '',
+      instructorId: map['instructorId'] as String?,
+      sessions: (map['sessions'] as List?) != null
+          ? (map['sessions'] as List)
+              .map((s) => Session.fromMap(s as Map<String, dynamic>))
+              .toList()
+          : [],
+    );
   }
 }

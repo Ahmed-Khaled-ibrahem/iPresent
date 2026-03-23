@@ -6,11 +6,8 @@ import 'package:ipresent/core/theme/light_theme.dart';
 import 'package:ipresent/models/profile.dart';
 import 'package:ipresent/providers/auto_attendance.dart';
 import 'package:ipresent/providers/profile.dart';
-import 'package:ipresent/providers/university_provider.dart';
 import 'package:ipresent/view/welcome_screen/welcome_screen.dart';
 import 'package:ipresent/view/student/widgets/student_widgets.dart';
-
-import '../../../../../models/university_model.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -19,7 +16,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
     final autoAttendance = ref.watch(autoAttendanceProvider);
-    final universities = ref.watch(universitiesProvider.future);
+    // final universities = ref.watch(universitiesProvider.future);
 
     if (profile == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -38,7 +35,7 @@ class ProfileScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 24, 16, 40),
                 child: Column(
                   children: [
-                    _buildAccountSection(context, profile, universities),
+                    // _buildAccountSection(context, profile, universities),
                     const SizedBox(height: 20),
                     _buildSettingsSection(
                       context,
@@ -72,75 +69,75 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildAccountSection(
-    BuildContext context,
-    Profile profile,
-    Future<List<University>> universities,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const LSectionHeader('Academic Details'),
-        const SizedBox(height: 8),
-        Container(
-          decoration: kLCard(radius: 20),
-          child: Column(
-            children: [
-              StudentInfoRow(
-                icon: Icons.email_rounded,
-                label: 'Email Address',
-                value: profile.email,
-              ),
-              FutureBuilder(
-                future: universities,
-                builder: (context, snapshot) {
-
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Padding(
-                      padding: EdgeInsets.all(20),
-                      child: CircularProgressIndicator(),
-                    );
-                  } else if (snapshot.hasError) {
-                    print(snapshot.error);
-                    print(snapshot.stackTrace);
-                    return const Text('Error loading academic info');
-                  } else {
-                    final universities = snapshot.data!;
-                    final uniInfo = getLevelInfo(
-                      profile.levelCode ?? '',
-                      universities,
-                    );
-                    return Column(
-                      children: [
-                        _divider,
-                        StudentInfoRow(
-                          icon: Icons.school_rounded,
-                          label: 'University',
-                          value: uniInfo['university'] ?? 'N/A',
-                        ),
-                        _divider,
-                        StudentInfoRow(
-                          icon: Icons.menu_book_rounded,
-                          label: 'Programme',
-                          value: uniInfo['programme'] ?? 'N/A',
-                        ),
-                        _divider,
-                        StudentInfoRow(
-                          icon: Icons.layers_rounded,
-                          label: 'Level',
-                          value: uniInfo['level'] ?? 'N/A',
-                        ),
-                      ],
-                    );
-                  }
-                },
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  // Widget _buildAccountSection(
+  //   BuildContext context,
+  //   Profile profile,
+  //   Future<List<University>> universities,
+  // ) {
+  //   return Column(
+  //     crossAxisAlignment: CrossAxisAlignment.start,
+  //     children: [
+  //       const LSectionHeader('Academic Details'),
+  //       const SizedBox(height: 8),
+  //       Container(
+  //         decoration: kLCard(radius: 20),
+  //         child: Column(
+  //           children: [
+  //             StudentInfoRow(
+  //               icon: Icons.email_rounded,
+  //               label: 'Email Address',
+  //               value: profile.email,
+  //             ),
+  //             FutureBuilder(
+  //               future: universities,
+  //               builder: (context, snapshot) {
+  //
+  //                 if (snapshot.connectionState == ConnectionState.waiting) {
+  //                   return const Padding(
+  //                     padding: EdgeInsets.all(20),
+  //                     child: CircularProgressIndicator(),
+  //                   );
+  //                 } else if (snapshot.hasError) {
+  //                   print(snapshot.error);
+  //                   print(snapshot.stackTrace);
+  //                   return const Text('Error loading academic info');
+  //                 } else {
+  //                   final universities = snapshot.data!;
+  //                   final uniInfo = getLevelInfo(
+  //                     profile.levelCode ?? '',
+  //                     universities,
+  //                   );
+  //                   return Column(
+  //                     children: [
+  //                       _divider,
+  //                       StudentInfoRow(
+  //                         icon: Icons.school_rounded,
+  //                         label: 'University',
+  //                         value: uniInfo['university'] ?? 'N/A',
+  //                       ),
+  //                       _divider,
+  //                       StudentInfoRow(
+  //                         icon: Icons.menu_book_rounded,
+  //                         label: 'Programme',
+  //                         value: uniInfo['programme'] ?? 'N/A',
+  //                       ),
+  //                       _divider,
+  //                       StudentInfoRow(
+  //                         icon: Icons.layers_rounded,
+  //                         label: 'Level',
+  //                         value: uniInfo['level'] ?? 'N/A',
+  //                       ),
+  //                     ],
+  //                   );
+  //                 }
+  //               },
+  //             ),
+  //           ],
+  //         ),
+  //       ),
+  //     ],
+  //   );
+  // }
 
   Widget _buildSettingsSection(
     BuildContext context,

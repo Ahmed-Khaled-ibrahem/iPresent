@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/light_theme.dart';
 import '../../../../../core/widgets/widgets.dart';
-import '../../../../../models/university_model.dart';
-import '../../../../../providers/rtdb_providers.dart';
+import '../group_selector_bottom_sheet.dart';
 
 class DetailsStep extends ConsumerStatefulWidget {
   final TextEditingController phoneIdCtrl;
@@ -44,10 +43,14 @@ class _DetailsStepState extends ConsumerState<DetailsStep> {
               const SizedBox(width: 8),
               TextButton(
                 onPressed: () async {
-                  final codes = await ref.read(allLevelCodesProvider.future);
-                  final selected = await _showSelectionDialog(context, codes);
-                  if (selected != null) {
-                    setState(() => widget.levelCodeCtrl.text = selected);
+                  final selectedId = await showModalBottomSheet<String>(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => const GroupSelectorBottomSheet(),
+                  );
+                  if (selectedId != null) {
+                    setState(() => widget.levelCodeCtrl.text = selectedId);
                   }
                 },
                 style: TextButton.styleFrom(
@@ -116,89 +119,14 @@ class _DetailsStepState extends ConsumerState<DetailsStep> {
     );
   }
 
-  Future<String?> _showSelectionDialog(
-    BuildContext context,
-    List<String> items,
-  ) {
-    return showDialog<String>(
-      context: context,
-      builder: (context) {
-        final uni = ref.watch(universitiesStreamProvider);
-        return uni.when(
-          data: (data) {
-            return AlertDialog(
-              backgroundColor: kLSurface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              title: const Text(
-                'Pick Level',
-                style: TextStyle(
-                  color: kLTextPrimary,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              content: SizedBox(
-                width: 400,
-                height: 400,
-                child: items.isEmpty
-                    ? const Center(child: Text('No levels found'))
-                    : ListView.builder(
-                        itemCount: items.length,
-                        itemBuilder: (context, index) {
-                          final item = items[index];
-                          final uniLevel = getLevelInfo(item, data);
-                          return ListTile(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            title: Text(
-                              uniLevel['university'] ?? '',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
-                              ),
-                            ),
-                            subtitle: Text(
-                              '${uniLevel['programme']} • ${uniLevel['level']}',
-                              style: const TextStyle(
-                                color: kLTextSecondary,
-                                fontSize: 11,
-                              ),
-                            ),
-                            onTap: () => Navigator.pop(context, item),
-                          );
-                        },
-                      ),
-              ),
-            );
-          },
-          error: (e, _) => AlertDialog(
-            title: const Text('Error'),
-            content: Text(e.toString()),
-          ),
-          loading: () => const Center(child: CircularProgressIndicator()),
-        );
-      },
-    );
-  }
-  Map<String, String> getLevelInfo(String? code, List<University> unis) {
-    if (code == null) return {};
-    final uniCode = code.split('/')[0];
-    final progCode = code.split('/')[1];
-    final levelCode = code.split('/')[2];
-
-    final uni = unis.firstWhere((u) => u.code == uniCode);
-    final prog = uni.programmes.firstWhere((p) => p.code == progCode);
-    final level = prog.levels.firstWhere((l) => l.code == levelCode);
-
-    return {
-      'university': uni.name,
-      'programme': prog.name,
-      'level': level.name,
-    };
-
-    return {'university': 'Unknown', 'programme': 'Unknown', 'level': 'Unknown'};
-  }
-
+  // Future<String?> _showSelectionDialog(
+  //   BuildContext context,
+  // ) {
+  //   return showDialog<String>(
+  //     context: context,
+  //     builder: (context) {
+  //
+  //     },
+  //   );
+  // }
 }

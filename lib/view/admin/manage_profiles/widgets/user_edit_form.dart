@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/light_theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../models/profile.dart';
+import 'group_selector_bottom_sheet.dart';
 
 class UserEditForm extends StatelessWidget {
   final Profile profile;
@@ -84,10 +85,40 @@ class UserEditForm extends StatelessWidget {
                   prefixIcon: Icons.school_rounded,
                 ),
                 const SizedBox(height: 14),
-                AppTextField(
-                  label: 'Level Code',
-                  controller: levelCodeCtrl,
-                  prefixIcon: Icons.layers_rounded,
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppTextField(
+                        label: 'Level Code',
+                        controller: levelCodeCtrl,
+                        prefixIcon: Icons.layers_rounded,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton(
+                      onPressed: () async {
+                        final selectedId = await showModalBottomSheet<String>(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (context) => const GroupSelectorBottomSheet(),
+                        );
+                        if (selectedId != null) {
+                          levelCodeCtrl.text = selectedId;
+                        }
+                      },
+                      style: TextButton.styleFrom(
+                        foregroundColor: kPrimary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: const Text(
+                        'Select',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
