@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
 import 'package:ipresent/providers/profile.dart';
-import '../../../../../models/course_model.dart';
+import 'package:ipresent/providers/courses_provider.dart';
+import '../../../../../models/attendance_model.dart';
 import '../widgets/attendance_widgets.dart';
 import 'course_detail_screen.dart';
 
@@ -13,6 +14,9 @@ class AttendanceScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
+    final levelCode = profile?.levelCode ?? '';
+
+    final coursesAsync = ref.watch(coursesByLevelStreamProvider(levelCode));
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -20,104 +24,80 @@ class AttendanceScreen extends ConsumerWidget {
         backgroundColor: kLBg,
         body: Column(
           children: [
-            // universities.when(
-            //   data: (data) {
-            //     final info = getLevelInfo(profile?.levelCode ?? '', data);
-            //     return AttendanceHeader(
-            //       level: info['level'] ?? 'N/A',
-            //       term: info['programme'] ?? 'N/A',
-            //     );
-            //   },
-            //   loading: () => const AttendanceHeader(level: '...', term: '...'),
-            //   error: (_, __) =>
-            //       const AttendanceHeader(level: 'Error', term: 'Error'),
-            // ),
-            // Expanded(
-            //   child: universities.when(
-            //     data: (d) {
-            //       List<String>? ids = getCoursesIdsByLevelCode(
-            //         profile?.levelCode ?? '',
-            //         d,
-            //       );
-            //       if (ids == null) {
-            //         return const Center(child: Text('No Courses Found'));
-            //       }
-            //
-            //       print("###");
-            //       print(ids);
-            //
-            //       List<Course> classes = allClassesData
-            //           .where((c) => ids.contains(c.id))
-            //           .toList();
-            //
-            //       return ListView(
-            //         padding: const EdgeInsets.fromLTRB(16, 24, 16, 40),
-            //         physics: const BouncingScrollPhysics(),
-            //         children: [
-            //           const Padding(
-            //             padding: EdgeInsets.only(left: 4, bottom: 16),
-            //             child: Text(
-            //               'Enrolled Courses',
-            //               style: TextStyle(
-            //                 color: kLTextPrimary,
-            //                 fontWeight: FontWeight.w800,
-            //                 fontSize: 18,
-            //               ),
-            //             ),
-            //           ),
-            //           ...classes.map((course) {
-            //             return AttendanceCourseCard(
-            //               code: course.id,
-            //               name: course.name,
-            //               absenceHours: 4,
-            //               maxHours: course.classes.length,
-            //               onTap: () {
-            //                 Navigator.push(
-            //                   context,
-            //                   MaterialPageRoute(
-            //                     builder: (_) =>
-            //                         CourseDetailScreen(course: course),
-            //                   ),
-            //                 );
-            //               },
-            //             );
-            //           }),
-            //         ],
-            //       );
-            //     },
-            //     error: (e, s) {
-            //       return Center(child: Text('Error'));
-            //     },
-            //     loading: () => const Center(child: CircularProgressIndicator()),
-            //   ),
-            // ),
+            const AttendanceHeader(
+              level: 'Enrolled Courses',
+              term: 'Current Semester',
+            ),
+            Expanded(
+              child: coursesAsync.when(
+                data: (courses) {
+                  if (courses.isEmpty) {
+                    return const Center(
+                      child: Text(
+                        'No Courses Found',
+                        style: TextStyle(
+                          color: kLTextSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    );
+                  }
+
+                  return ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 24, 16, 40),
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: courses.length,
+                    itemBuilder: (context, index) {
+                      final course = courses[index];
+
+                      int absenceHours = 0;
+                      for (final session in course.sessions) {
+                        if (session.endTime.isBefore(DateTime.now())) {
+                          final records = session.attendance.where(
+                            (a) => a.userId == profile?.id,
+                          );
+                          final attendanceRecord = records.isEmpty
+                              ? null
+                              : records.first;
+
+                          if (attendanceRecord == null ||
+                              attendanceRecord.status ==
+                                  AttendanceStatus.absent) {
+                            absenceHours++;
+                          }
+                        }
+                      }
+
+                      return AttendanceCourseCard(
+                        code: course.id.substring(0, 5),
+                        name: course.name,
+                        absenceHours: absenceHours,
+                        maxHours: 10,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  CourseDetailScreen(course: course),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  );
+                },
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stack) => Center(
+                  child: Text(
+                    'Error: $error',
+                    style: const TextStyle(color: kDanger),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
-  }
-
-  List<String>? getCoursesIdsByLevelCode(String code, universities) {
-    if (code.isEmpty) return null;
-    final parts = code.split('/');
-    if (parts.length != 3) return [];
-    final uniCode = parts[0];
-    final progCode = parts[1];
-    final levelCode = parts[2];
-
-    for (final u in universities) {
-      if (u.code == uniCode) {
-        for (final p in u.programmes) {
-          if (p.code == progCode) {
-            for (final l in p.levels) {
-              if (l.code == levelCode) {
-                return l.courseIds;
-              }
-            }
-          }
-        }
-      }
-    }
-    return null;
   }
 }

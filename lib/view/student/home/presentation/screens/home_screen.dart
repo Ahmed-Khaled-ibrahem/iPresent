@@ -11,6 +11,7 @@ import 'package:ipresent/view/student/notifications/presentation/screens/notific
 import 'package:ipresent/view/student/attendance/presentation/screens/course_detail_screen.dart';
 import '../../../../../providers/notifications_provider.dart';
 import '../../../../../models/course_model.dart';
+import '../../../../teacher/notifications/presentation/screens/notifications_screen.dart';
 import '../widgets/home_widgets.dart';
 
 class StudentHomeScreen extends ConsumerStatefulWidget {
@@ -40,7 +41,9 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
               notificationCount: ref.watch(unreadNotificationsCountProvider),
               onNotificationsTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+                MaterialPageRoute(
+                  builder: (_) => const TeacherNotificationsScreen(),
+                ),
               ),
               bottom: autoAttendance.when(
                 data: (isConnected) => BleStatusCard(isConnected: isConnected),
@@ -151,10 +154,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
           courseCode: course.id,
           name: course.name,
           time: timeStr,
-          room: 'Hall A',
-          // Placeholder room
-          isOnline: session.status == SessionStatus.online,
-          isCanceled: session.status == SessionStatus.cancelled,
+          session: session,
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(

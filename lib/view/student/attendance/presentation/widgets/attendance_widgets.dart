@@ -34,7 +34,7 @@ class AttendanceHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Attendance Tracker',
+                'My Attendance',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 24,
@@ -269,7 +269,7 @@ class AbsenceProgressCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${absenceHours}h / ${maxHours}h',
+                '$absenceHours / $maxHours Sessions',
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 32,

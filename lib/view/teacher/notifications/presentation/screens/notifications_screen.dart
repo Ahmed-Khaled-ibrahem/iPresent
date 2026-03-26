@@ -19,26 +19,12 @@ class TeacherNotificationsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          notifCtrl.addNotification(
-            NotificationModel(
-              id: DateTime.now().millisecondsSinceEpoch.toString(),
-              userId: user!.uid,
-              title: 'my message',
-              message: 'new message',
-              time: DateTime.now(),
-              isRead: false,
-            ),
-          );
-        },
-      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Center(
             child: Container(
-              height: 100,
+              height: 120,
               width: double.infinity,
               decoration: const BoxDecoration(
                 color: AppColors.primary,
@@ -50,17 +36,21 @@ class TeacherNotificationsScreen extends ConsumerWidget {
               child: SafeArea(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     IconButton(
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(Icons.arrow_back, color: Colors.white),
                     ),
-                    const Text(
-                      'Teacher Notifications',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 0),
+                      child: const Text(
+                        'Notifications',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     if (user != null)

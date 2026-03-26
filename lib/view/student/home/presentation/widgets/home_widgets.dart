@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
 import 'package:ipresent/view/student/widgets/student_widgets.dart';
 
+import '../../../../../models/session.dart';
+
 class StudentHeader extends StatelessWidget {
   final String firstName;
   final String? universityId;
@@ -303,9 +305,7 @@ class StudentClassCard extends StatelessWidget {
   final String courseCode;
   final String name;
   final String time;
-  final String room;
-  final bool isOnline;
-  final bool isCanceled;
+  final Session session;
   final VoidCallback onTap;
 
   const StudentClassCard({
@@ -313,9 +313,7 @@ class StudentClassCard extends StatelessWidget {
     required this.courseCode,
     required this.name,
     required this.time,
-    required this.room,
-    this.isOnline = false,
-    this.isCanceled = false,
+    required this.session,
     required this.onTap,
   });
 
@@ -341,26 +339,28 @@ class StudentClassCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: isCanceled
+                      color: session.status == SessionStatus.cancelled
                           ? kDanger.withOpacity(0.1)
                           : kPrimaryGlow,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      courseCode,
+                      session.status == SessionStatus.offline
+                          ? 'On Campus'
+                          : session.status.name,
                       style: TextStyle(
-                        color: isCanceled ? kDanger : kPrimary,
+                        // color: isCanceled ? kDanger : kPrimary,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
-                  if (isCanceled)
-                    const StudentStatusBadge(status: StudentBadgeStatus.absent)
-                  else if (isOnline)
-                    const StudentStatusBadge(status: StudentBadgeStatus.active),
-                  // else
-                  //   const StudentStatusBadge(status: StudentBadgeStatus.safe),
+                  if (session.recordMethod == RecordMethod.auto)
+                    Icon(
+                      Icons.settings_bluetooth_outlined,
+                      size: 16,
+                      color: kLTextSecondary,
+                    ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -380,8 +380,6 @@ class StudentClassCard extends StatelessWidget {
                 child: Row(
                   children: [
                     _IconLabel(Icons.access_time_filled_rounded, time),
-                    const SizedBox(width: 16),
-                    _IconLabel(Icons.location_on_rounded, room),
                   ],
                 ),
               ),
@@ -389,9 +387,8 @@ class StudentClassCard extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: LGradientButton(
-                  label: isCanceled ? 'Class Canceled' : 'Check Attendance',
-                  onTap: isCanceled ? null : onTap,
-                  overrideColor: isCanceled ? kLTextHint : null,
+                  label: 'Check Attendance',
+                  onTap: onTap,
                   height: 44,
                 ),
               ),

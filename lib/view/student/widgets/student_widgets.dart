@@ -18,6 +18,7 @@ enum StudentBadgeStatus {
 
 class StudentStatusBadge extends StatelessWidget {
   final StudentBadgeStatus status;
+
   const StudentStatusBadge({super.key, required this.status});
 
   @override
@@ -26,7 +27,7 @@ class StudentStatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: config.color.withOpacity(0.12),
+        color: config.color.withOpacity(0.6),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: config.color.withOpacity(0.3), width: 1),
       ),
@@ -34,7 +35,7 @@ class StudentStatusBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (config.icon != null) ...[
-            Icon(config.icon, size: 12, color: config.color),
+            Icon(config.icon, size: 12, color: Colors.white),
             const SizedBox(width: 5),
           ],
           Text(
@@ -42,7 +43,7 @@ class StudentStatusBadge extends StatelessWidget {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: config.color,
+              color: Colors.white,
               letterSpacing: 0.3,
             ),
           ),
@@ -97,6 +98,7 @@ class _BadgeConfig {
   final String label;
   final Color color;
   final IconData? icon;
+
   const _BadgeConfig(this.label, this.color, this.icon);
 }
 

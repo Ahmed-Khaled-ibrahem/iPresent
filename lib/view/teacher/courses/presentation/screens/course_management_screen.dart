@@ -260,7 +260,10 @@ class _CourseManagementScreenState
             _buildExportButton(context, updatedCourse!, students),
             Expanded(
               child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 physics: const BouncingScrollPhysics(),
                 itemCount: students.length,
                 itemBuilder: (context, index) {
@@ -516,7 +519,11 @@ class _CourseManagementScreenState
     );
   }
 
-  Widget _buildExportButton(BuildContext context, Course course, List<Profile> students) {
+  Widget _buildExportButton(
+    BuildContext context,
+    Course course,
+    List<Profile> students,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: InkWell(
@@ -532,11 +539,7 @@ class _CourseManagementScreenState
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.file_download_outlined,
-                color: kPrimary,
-                size: 20,
-              ),
+              Icon(Icons.file_download_outlined, color: kPrimary, size: 20),
               const SizedBox(width: 8),
               Text(
                 'Export Excel Report',
@@ -553,14 +556,16 @@ class _CourseManagementScreenState
     );
   }
 
-  Future<void> _exportReport(BuildContext context, Course course, List<Profile> students) async {
+  Future<void> _exportReport(
+    BuildContext context,
+    Course course,
+    List<Profile> students,
+  ) async {
     try {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        builder: (context) => const Center(child: CircularProgressIndicator()),
       );
 
       final excel = Excel.createExcel();
@@ -569,7 +574,10 @@ class _CourseManagementScreenState
       // Title row
       sheet.merge(
         CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0),
-        CellIndex.indexByColumnRow(columnIndex: 3 + course.sessions.length, rowIndex: 0),
+        CellIndex.indexByColumnRow(
+          columnIndex: 3 + course.sessions.length,
+          rowIndex: 0,
+        ),
       );
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
         ..value = TextCellValue('Course: ${course.name}')
@@ -582,17 +590,26 @@ class _CourseManagementScreenState
       // Date row
       sheet.merge(
         CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1),
-        CellIndex.indexByColumnRow(columnIndex: 3 + course.sessions.length, rowIndex: 1),
+        CellIndex.indexByColumnRow(
+          columnIndex: 3 + course.sessions.length,
+          rowIndex: 1,
+        ),
       );
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        ..value = TextCellValue('Generated: ${DateFormat('yyyy-MM-dd HH:mm').format(DateTime.now())}')
+        ..value = TextCellValue(
+          'Generated: ${DateFormat('yyyy-MM-dd HH:mm').format(DateTime.now())}',
+        )
         ..cellStyle = CellStyle(
           fontSize: 10,
           horizontalAlign: HorizontalAlign.Center,
         );
 
       // Empty row
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 2)).value = TextCellValue('');
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 2))
+          .value = TextCellValue(
+        '',
+      );
 
       // Header row
       final headers = ['Student ID', 'First Name', 'Last Name'];
@@ -625,7 +642,12 @@ class _CourseManagementScreenState
       }
 
       // Total column
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3 + sortedSessions.length, rowIndex: 3))
+      sheet.cell(
+          CellIndex.indexByColumnRow(
+            columnIndex: 3 + sortedSessions.length,
+            rowIndex: 3,
+          ),
+        )
         ..value = TextCellValue('Present')
         ..cellStyle = CellStyle(
           bold: true,
@@ -634,7 +656,12 @@ class _CourseManagementScreenState
           horizontalAlign: HorizontalAlign.Center,
         );
 
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4 + sortedSessions.length, rowIndex: 3))
+      sheet.cell(
+          CellIndex.indexByColumnRow(
+            columnIndex: 4 + sortedSessions.length,
+            rowIndex: 3,
+          ),
+        )
         ..value = TextCellValue('Absent')
         ..cellStyle = CellStyle(
           bold: true,
@@ -648,12 +675,15 @@ class _CourseManagementScreenState
         final student = students[i];
         final rowIndex = 4 + i;
 
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
-          ..value = TextCellValue(student.universityId ?? 'N/A');
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex))
-          ..value = TextCellValue(student.firstName ?? 'N/A');
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIndex))
-          ..value = TextCellValue(student.lastName ?? 'N/A');
+        sheet.cell(
+          CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex),
+        )..value = TextCellValue(student.universityId ?? 'N/A');
+        sheet.cell(
+          CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex),
+        )..value = TextCellValue(student.firstName ?? 'N/A');
+        sheet.cell(
+          CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIndex),
+        )..value = TextCellValue(student.lastName ?? 'N/A');
 
         int presentCount = 0;
         int absentCount = 0;
@@ -697,7 +727,12 @@ class _CourseManagementScreenState
               absentCount++;
           }
 
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3 + j, rowIndex: rowIndex))
+          sheet.cell(
+              CellIndex.indexByColumnRow(
+                columnIndex: 3 + j,
+                rowIndex: rowIndex,
+              ),
+            )
             ..value = TextCellValue(statusSymbol)
             ..cellStyle = CellStyle(
               horizontalAlign: HorizontalAlign.Center,
@@ -707,7 +742,12 @@ class _CourseManagementScreenState
         }
 
         // Present count
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3 + sortedSessions.length, rowIndex: rowIndex))
+        sheet.cell(
+            CellIndex.indexByColumnRow(
+              columnIndex: 3 + sortedSessions.length,
+              rowIndex: rowIndex,
+            ),
+          )
           ..value = IntCellValue(presentCount)
           ..cellStyle = CellStyle(
             horizontalAlign: HorizontalAlign.Center,
@@ -716,7 +756,12 @@ class _CourseManagementScreenState
           );
 
         // Absent count
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4 + sortedSessions.length, rowIndex: rowIndex))
+        sheet.cell(
+            CellIndex.indexByColumnRow(
+              columnIndex: 4 + sortedSessions.length,
+              rowIndex: rowIndex,
+            ),
+          )
           ..value = IntCellValue(absentCount)
           ..cellStyle = CellStyle(
             horizontalAlign: HorizontalAlign.Center,
@@ -740,7 +785,8 @@ class _CourseManagementScreenState
       if (bytes == null) throw Exception('Failed to generate Excel file');
 
       final directory = await getTemporaryDirectory();
-      final fileName = '${course.name.replaceAll(' ', '_')}_attendance_${DateFormat('yyyyMMdd_HHmm').format(DateTime.now())}.xlsx';
+      final fileName =
+          '${course.name.replaceAll(' ', '_')}_attendance_${DateFormat('yyyyMMdd_HHmm').format(DateTime.now())}.xlsx';
       final filePath = '${directory.path}/$fileName';
       final file = File(filePath);
       await file.writeAsBytes(bytes);
