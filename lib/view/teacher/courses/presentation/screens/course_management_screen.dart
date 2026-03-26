@@ -2,6 +2,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:excel/excel.dart' hide Border;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'dart:io';
 import 'package:ipresent/core/theme/light_theme.dart';
 import 'package:ipresent/models/course_model.dart';
 import 'package:ipresent/models/session.dart';
@@ -10,75 +14,65 @@ import 'package:ipresent/providers/courses_provider.dart';
 import 'package:ipresent/providers/users_provider.dart';
 import 'package:ipresent/models/profile.dart';
 import 'package:ipresent/view/student/widgets/student_widgets.dart';
-
 import '../../../../../models/notification_model.dart';
 import '../../../../../providers/groups_provider.dart';
 import '../../../../../providers/notifications_provider.dart';
 
-class CourseManagementScreen extends ConsumerWidget {
+class CourseManagementScreen extends ConsumerStatefulWidget {
   final Course course;
 
   const CourseManagementScreen({super.key, required this.course});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Watch for real-time updates of the course data (sessions)
-    final courseAsync = ref.watch(courseStreamProvider(course.id));
+  ConsumerState<CourseManagementScreen> createState() =>
+      _CourseManagementScreenState();
+}
+
+class _CourseManagementScreenState
+    extends ConsumerState<CourseManagementScreen> {
+  int _selectedTab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final courseAsync = ref.watch(courseStreamProvider(widget.course.id));
 
     return Scaffold(
       backgroundColor: kLBg,
       body: Column(
         children: [
           _buildHeader(context),
+          _buildTabBar(),
           Expanded(
             child: courseAsync.when(
               data: (updatedCourse) {
-                final sessions = updatedCourse?.sessions ?? [];
-                if (sessions.isEmpty) {
-                  return _buildEmptyState();
+                if (_selectedTab == 0) {
+                  return _buildSessionsList(updatedCourse);
+                } else {
+                  return _buildStudentsList(updatedCourse);
                 }
-                // Sort sessions by date (descending)
-                final sortedSessions = List<Session>.from(sessions)
-                  ..sort((a, b) => b.startTime.compareTo(a.startTime));
-
-                return ListView.builder(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 20,
-                  ),
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: sortedSessions.length,
-                  itemBuilder: (context, index) {
-                    final session = sortedSessions[index];
-                    return SessionCard(
-                      course: updatedCourse!,
-                      session: session,
-                      onDelete: () =>
-                          _confirmDelete(context, ref, updatedCourse, session),
-                    );
-                  },
-                );
               },
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => Center(child: CircularProgressIndicator()),
               error: (e, _) => Center(child: Text('Error: $e')),
             ),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showAddSessionDialog(
-          context,
-          ref,
-          courseAsync.asData?.value ?? course,
-        ),
-        label: const Text(
-          'Add Session',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
-        icon: const Icon(Icons.add_rounded),
-        backgroundColor: kPrimary,
-        foregroundColor: Colors.white,
-      ),
+      floatingActionButton: _selectedTab == 0
+          ? FloatingActionButton.extended(
+              onPressed: () => _showAddSessionDialog(
+                context,
+                ref,
+                courseAsync.asData?.value ?? widget.course,
+              ),
+              label: const Text(
+                'Add Session',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              icon: const Icon(Icons.add_rounded),
+              backgroundColor: kPrimary,
+              foregroundColor: Colors.white,
+            )
+          : null,
     );
   }
 
@@ -113,7 +107,7 @@ class CourseManagementScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      course.name,
+                      widget.course.name,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 24,
@@ -125,7 +119,7 @@ class CourseManagementScreen extends ConsumerWidget {
                     Consumer(
                       builder: (context, ref, child) {
                         final groupAsync = ref.watch(
-                          groupStreamProvider(course.levelCode),
+                          groupStreamProvider(widget.course.levelCode),
                         );
                         return Text(
                           '${groupAsync.value?.programme} \n${groupAsync.value?.level} \n${groupAsync.value?.name}',
@@ -144,6 +138,256 @@ class CourseManagementScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildTabBar() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: kLSurface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: kLBorder.withOpacity(0.3)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => _selectedTab = 0),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: _selectedTab == 0 ? kPrimary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  'Sessions',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _selectedTab == 0 ? Colors.white : kLTextSecondary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => _selectedTab = 1),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: _selectedTab == 1 ? kPrimary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  'Students',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _selectedTab == 1 ? Colors.white : kLTextSecondary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSessionsList(Course? updatedCourse) {
+    final sessions = updatedCourse?.sessions ?? [];
+    if (sessions.isEmpty) {
+      return _buildEmptyState();
+    }
+    final sortedSessions = List<Session>.from(sessions)
+      ..sort((a, b) => b.startTime.compareTo(a.startTime));
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      physics: const BouncingScrollPhysics(),
+      itemCount: sortedSessions.length,
+      itemBuilder: (context, index) {
+        final session = sortedSessions[index];
+        return SessionCard(
+          course: updatedCourse!,
+          session: session,
+          onDelete: () => _confirmDelete(context, ref, updatedCourse, session),
+        );
+      },
+    );
+  }
+
+  Widget _buildStudentsList(Course? updatedCourse) {
+    final studentsAsync = ref.watch(
+      studentsByLevelProvider(widget.course.levelCode),
+    );
+    final sessions = updatedCourse?.sessions ?? [];
+
+    return studentsAsync.when(
+      data: (students) {
+        if (students.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.people_outline_rounded,
+                  size: 64,
+                  color: kLTextHint.withOpacity(0.4),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'No students enrolled',
+                  style: TextStyle(
+                    color: kLTextPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return Column(
+          children: [
+            _buildExportButton(context, updatedCourse!, students),
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                physics: const BouncingScrollPhysics(),
+                itemCount: students.length,
+                itemBuilder: (context, index) {
+                  final student = students[index];
+                  return _buildStudentCard(student, sessions);
+                },
+              ),
+            ),
+          ],
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => Center(child: Text('Error: $e')),
+    );
+  }
+
+  Widget _buildStudentCard(Profile student, List<Session> sessions) {
+    int missedHours = 0;
+    for (final session in sessions) {
+      final attendance = session.attendance.firstWhere(
+        (a) => a.userId == student.id,
+        orElse: () => AttendanceModel(
+          id: '',
+          userId: student.id,
+          attendanceTime: DateTime.now(),
+          status: AttendanceStatus.absent,
+          excuseStatus: ExcuseStatus.missing,
+          excuseType: ExcuseType.text,
+        ),
+      );
+      if (attendance.status == AttendanceStatus.absent) {
+        final duration = session.endTime.difference(session.startTime);
+        missedHours += duration.inHours;
+      }
+    }
+
+    Color progressColor;
+    if (missedHours < 4) {
+      progressColor = kSuccess;
+    } else if (missedHours < 10) {
+      progressColor = Colors.orange;
+    } else {
+      progressColor = kDanger;
+    }
+
+    final maxHours = 20;
+    final progress = (missedHours / maxHours).clamp(0.0, 1.0);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: kLCard(radius: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  color: kLBg,
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Text(
+                    (student.firstName?[0] ?? '?').toUpperCase(),
+                    style: const TextStyle(
+                      color: kPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${student.firstName} ${student.lastName}',
+                      style: const TextStyle(
+                        color: kLTextPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      student.universityId ?? 'No ID',
+                      style: const TextStyle(
+                        color: kLTextSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 8,
+                    backgroundColor: kLBorder.withOpacity(0.3),
+                    valueColor: AlwaysStoppedAnimation<Color>(progressColor),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                '$missedHours hrs',
+                style: TextStyle(
+                  color: progressColor,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -271,6 +515,256 @@ class CourseManagementScreen extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _buildExportButton(BuildContext context, Course course, List<Profile> students) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: InkWell(
+        onTap: () => _exportReport(context, course, students),
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: kPrimary.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: kPrimary.withOpacity(0.3)),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.file_download_outlined,
+                color: kPrimary,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Export Excel Report',
+                style: TextStyle(
+                  color: kPrimary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _exportReport(BuildContext context, Course course, List<Profile> students) async {
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+
+      final excel = Excel.createExcel();
+      final Sheet sheet = excel['Attendance Report'];
+
+      // Title row
+      sheet.merge(
+        CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0),
+        CellIndex.indexByColumnRow(columnIndex: 3 + course.sessions.length, rowIndex: 0),
+      );
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        ..value = TextCellValue('Course: ${course.name}')
+        ..cellStyle = CellStyle(
+          bold: true,
+          fontSize: 14,
+          horizontalAlign: HorizontalAlign.Center,
+        );
+
+      // Date row
+      sheet.merge(
+        CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1),
+        CellIndex.indexByColumnRow(columnIndex: 3 + course.sessions.length, rowIndex: 1),
+      );
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+        ..value = TextCellValue('Generated: ${DateFormat('yyyy-MM-dd HH:mm').format(DateTime.now())}')
+        ..cellStyle = CellStyle(
+          fontSize: 10,
+          horizontalAlign: HorizontalAlign.Center,
+        );
+
+      // Empty row
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 2)).value = TextCellValue('');
+
+      // Header row
+      final headers = ['Student ID', 'First Name', 'Last Name'];
+      for (var i = 0; i < headers.length; i++) {
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          ..value = TextCellValue(headers[i])
+          ..cellStyle = CellStyle(
+            bold: true,
+            backgroundColorHex: ExcelColor.fromHexString('#4472C4'),
+            fontColorHex: ExcelColor.white,
+            horizontalAlign: HorizontalAlign.Center,
+          );
+      }
+
+      // Session headers
+      final sortedSessions = List<Session>.from(course.sessions)
+        ..sort((a, b) => a.startTime.compareTo(b.startTime));
+
+      for (var i = 0; i < sortedSessions.length; i++) {
+        final session = sortedSessions[i];
+        final dateStr = DateFormat('MM/dd').format(session.startTime);
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3 + i, rowIndex: 3))
+          ..value = TextCellValue(dateStr)
+          ..cellStyle = CellStyle(
+            bold: true,
+            backgroundColorHex: ExcelColor.fromHexString('#4472C4'),
+            fontColorHex: ExcelColor.white,
+            horizontalAlign: HorizontalAlign.Center,
+          );
+      }
+
+      // Total column
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3 + sortedSessions.length, rowIndex: 3))
+        ..value = TextCellValue('Present')
+        ..cellStyle = CellStyle(
+          bold: true,
+          backgroundColorHex: ExcelColor.fromHexString('#70AD47'),
+          fontColorHex: ExcelColor.white,
+          horizontalAlign: HorizontalAlign.Center,
+        );
+
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4 + sortedSessions.length, rowIndex: 3))
+        ..value = TextCellValue('Absent')
+        ..cellStyle = CellStyle(
+          bold: true,
+          backgroundColorHex: ExcelColor.fromHexString('#C5504B'),
+          fontColorHex: ExcelColor.white,
+          horizontalAlign: HorizontalAlign.Center,
+        );
+
+      // Student data rows
+      for (var i = 0; i < students.length; i++) {
+        final student = students[i];
+        final rowIndex = 4 + i;
+
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
+          ..value = TextCellValue(student.universityId ?? 'N/A');
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex))
+          ..value = TextCellValue(student.firstName ?? 'N/A');
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIndex))
+          ..value = TextCellValue(student.lastName ?? 'N/A');
+
+        int presentCount = 0;
+        int absentCount = 0;
+
+        for (var j = 0; j < sortedSessions.length; j++) {
+          final session = sortedSessions[j];
+          final attendance = session.attendance.firstWhere(
+            (a) => a.userId == student.id,
+            orElse: () => AttendanceModel(
+              id: '',
+              userId: student.id,
+              attendanceTime: DateTime.now(),
+              status: AttendanceStatus.absent,
+              excuseStatus: ExcuseStatus.missing,
+              excuseType: ExcuseType.text,
+            ),
+          );
+
+          String statusSymbol;
+          String colorHex;
+
+          switch (attendance.status) {
+            case AttendanceStatus.present:
+              statusSymbol = 'P';
+              colorHex = '#70AD47';
+              presentCount++;
+              break;
+            case AttendanceStatus.late:
+              statusSymbol = 'L';
+              colorHex = '#FFC000';
+              presentCount++;
+              break;
+            case AttendanceStatus.absent:
+              statusSymbol = 'A';
+              colorHex = '#C5504B';
+              absentCount++;
+              break;
+            default:
+              statusSymbol = 'A';
+              colorHex = '#C5504B';
+              absentCount++;
+          }
+
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3 + j, rowIndex: rowIndex))
+            ..value = TextCellValue(statusSymbol)
+            ..cellStyle = CellStyle(
+              horizontalAlign: HorizontalAlign.Center,
+              fontColorHex: ExcelColor.fromHexString(colorHex),
+              bold: true,
+            );
+        }
+
+        // Present count
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3 + sortedSessions.length, rowIndex: rowIndex))
+          ..value = IntCellValue(presentCount)
+          ..cellStyle = CellStyle(
+            horizontalAlign: HorizontalAlign.Center,
+            fontColorHex: ExcelColor.fromHexString('#70AD47'),
+            bold: true,
+          );
+
+        // Absent count
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4 + sortedSessions.length, rowIndex: rowIndex))
+          ..value = IntCellValue(absentCount)
+          ..cellStyle = CellStyle(
+            horizontalAlign: HorizontalAlign.Center,
+            fontColorHex: ExcelColor.fromHexString('#C5504B'),
+            bold: true,
+          );
+      }
+
+      // Set column widths
+      sheet.setColumnWidth(0, 15);
+      sheet.setColumnWidth(1, 15);
+      sheet.setColumnWidth(2, 15);
+      for (var i = 0; i < sortedSessions.length; i++) {
+        sheet.setColumnWidth(3 + i, 8);
+      }
+      sheet.setColumnWidth(3 + sortedSessions.length, 10);
+      sheet.setColumnWidth(4 + sortedSessions.length, 10);
+
+      // Save file
+      final bytes = excel.save();
+      if (bytes == null) throw Exception('Failed to generate Excel file');
+
+      final directory = await getTemporaryDirectory();
+      final fileName = '${course.name.replaceAll(' ', '_')}_attendance_${DateFormat('yyyyMMdd_HHmm').format(DateTime.now())}.xlsx';
+      final filePath = '${directory.path}/$fileName';
+      final file = File(filePath);
+      await file.writeAsBytes(bytes);
+
+      if (context.mounted) {
+        Navigator.pop(context);
+        await Share.shareXFiles(
+          [XFile(filePath)],
+          subject: 'Attendance Report - ${course.name}',
+          text: 'Attendance report for ${course.name}',
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Export failed: $e'),
+            backgroundColor: kDanger,
+          ),
+        );
+      }
+    }
+  }
 }
 
 class SessionCard extends ConsumerWidget {
@@ -375,55 +869,7 @@ class SessionCard extends ConsumerWidget {
         ),
         children: [
           const Divider(height: 1),
-          studentsAsync.when(
-            data: (students) {
-              if (students.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.all(20),
-                  child: Text(
-                    'No students enrolled in this level',
-                    style: TextStyle(color: kLTextSecondary, fontSize: 12),
-                  ),
-                );
-              }
-
-              return ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: students.length,
-                separatorBuilder: (_, __) =>
-                    Divider(height: 1, color: kLBorder.withOpacity(0.3)),
-                itemBuilder: (context, i) {
-                  final student = students[i];
-                  final attendance = session.attendance.firstWhere(
-                    (a) => a.userId == student.id,
-                    orElse: () => AttendanceModel(
-                      id: '',
-                      userId: student.id,
-                      attendanceTime: DateTime.now(),
-                      excuseStatus: ExcuseStatus.missing,
-                      excuseType: ExcuseType.text,
-                    ),
-                  );
-
-                  return _buildStudentRow(student, attendance);
-                },
-              );
-            },
-            loading: () => const Center(
-              child: Padding(
-                padding: EdgeInsets.all(20),
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
-            error: (e, _) => Padding(
-              padding: const EdgeInsets.all(20),
-              child: Text(
-                'Error loading students: $e',
-                style: const TextStyle(color: kDanger, fontSize: 12),
-              ),
-            ),
-          ),
+          _buildSessionContent(studentsAsync),
         ],
       ),
     );
@@ -479,21 +925,19 @@ class SessionCard extends ConsumerWidget {
   }
 
   Widget _buildStudentRow(Profile student, AttendanceModel attendance) {
-    // Logic for attendance status
-    bool isPresent = attendance.id.isNotEmpty;
-    bool isLate =
-        isPresent &&
-        attendance.attendanceTime.isAfter(
-          session.startTime.add(const Duration(minutes: 15)),
-        );
+    final status = attendance.status ?? AttendanceStatus.absent;
 
     StudentBadgeStatus badgeStatus;
-    if (!isPresent) {
-      badgeStatus = StudentBadgeStatus.absent;
-    } else if (isLate) {
-      badgeStatus = StudentBadgeStatus.late;
-    } else {
-      badgeStatus = StudentBadgeStatus.present;
+    switch (status) {
+      case AttendanceStatus.present:
+        badgeStatus = StudentBadgeStatus.present;
+        break;
+      case AttendanceStatus.late:
+        badgeStatus = StudentBadgeStatus.late;
+        break;
+      case AttendanceStatus.absent:
+        badgeStatus = StudentBadgeStatus.absent;
+        break;
     }
 
     return Padding(
@@ -544,6 +988,96 @@ class SessionCard extends ConsumerWidget {
           ),
           StudentStatusBadge(status: badgeStatus),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSessionContent(AsyncValue<List<Profile>> studentsAsync) {
+    final now = DateTime.now();
+    final hasStarted = session.startTime.isBefore(now);
+
+    if (!hasStarted) {
+      final duration = session.startTime.difference(now);
+      final days = duration.inDays;
+      final hours = duration.inHours.remainder(24);
+
+      return Padding(
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: Column(
+            children: [
+              Icon(
+                Icons.timer_outlined,
+                color: kPrimary.withOpacity(0.5),
+                size: 32,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                days > 0
+                    ? 'Will start in $days days and $hours hours'
+                    : hours > 0
+                    ? 'Will start in $hours hours'
+                    : 'Will start soon',
+                style: const TextStyle(
+                  color: kLTextSecondary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return studentsAsync.when(
+      data: (students) {
+        if (students.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.all(20),
+            child: Text(
+              'No students enrolled in this level',
+              style: TextStyle(color: kLTextSecondary, fontSize: 12),
+            ),
+          );
+        }
+
+        return ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: students.length,
+          separatorBuilder: (_, __) =>
+              Divider(height: 1, color: kLBorder.withOpacity(0.3)),
+          itemBuilder: (context, i) {
+            final student = students[i];
+            final attendance = session.attendance.firstWhere(
+              (a) => a.userId == student.id,
+              orElse: () => AttendanceModel(
+                id: '',
+                userId: student.id,
+                attendanceTime: DateTime.now(),
+                status: AttendanceStatus.absent,
+                excuseStatus: ExcuseStatus.missing,
+                excuseType: ExcuseType.text,
+              ),
+            );
+
+            return _buildStudentRow(student, attendance);
+          },
+        );
+      },
+      loading: () => const Center(
+        child: Padding(
+          padding: EdgeInsets.all(20),
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+      error: (e, _) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Text(
+          'Error loading students: $e',
+          style: const TextStyle(color: kDanger, fontSize: 12),
+        ),
       ),
     );
   }
