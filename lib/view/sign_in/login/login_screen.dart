@@ -9,7 +9,7 @@ import '../../../providers/profile.dart';
 import '../../../providers/remeber_me.dart';
 import '../../admin/home/admin_home_screen.dart';
 import '../../student/navigation.dart';
-import '../../teacher/home/presentation/screens/home_screen.dart';
+import '../../teacher/navigation.dart';
 import '../re_link/relink_phone_screen.dart';
 import '../reset_password/reset_password.dart';
 
@@ -114,18 +114,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (role == UserRole.instructor) {
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const TeacherHomeScreen()),
-            (route) => false,
+        MaterialPageRoute(builder: (_) => const TeacherNavigation()),
+        (route) => false,
       );
     }
     if (role == UserRole.admin) {
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
-            (route) => false,
+        (route) => false,
       );
     }
-
   }
 
   void _showError(String message) {
