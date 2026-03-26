@@ -12,10 +12,28 @@ class TeacherNotificationsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notificationsAsync = ref.watch(notificationsStreamProvider);
+    final notifCtrl = ref.read(notificationsRepositoryProvider);
     final user = FirebaseAuth.instance.currentUser;
+
+    // Activate local notifications handler
+    ref.watch(localNotificationsHandlerProvider);
 
     return Scaffold(
       backgroundColor: AppColors.surface,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          notifCtrl.addNotification(
+            NotificationModel(
+              id: DateTime.now().millisecondsSinceEpoch.toString(),
+              userId: user!.uid,
+              title: 'my message',
+              message: 'new message',
+              time: DateTime.now(),
+              isRead: false,
+            ),
+          );
+        },
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [

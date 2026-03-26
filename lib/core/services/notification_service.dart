@@ -11,15 +11,17 @@ class NotificationService {
 
   static Future<void> initialize() async {
     // Request permissions
-    await _messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
-
+    await _messaging.requestPermission(alert: true, badge: true, sound: true);
+    await FirebaseMessaging.instance
+        .setForegroundNotificationPresentationOptions(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
     // Initialize local notifications for foreground
-    const initializationSettingsAndroid =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const initializationSettingsAndroid = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
     const initializationSettingsIOS = DarwinInitializationSettings();
     const initializationSettings = InitializationSettings(
       android: initializationSettingsAndroid,
@@ -73,10 +75,48 @@ class NotificationService {
   static Future<void> _updateTokenInFirestore(String token) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      await FirebaseFirestore.instance
-          .collection('profiles')
-          .doc(user.uid)
-          .set({'fcmToken': token}, SetOptions(merge: true));
+      await FirebaseFirestore.instance.collection('profiles').doc(user.uid).set(
+        {'fcmToken': token},
+        SetOptions(merge: true),
+      );
     }
+  }
+
+  static Future<void> showLocalNotification({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {
+    print('showing notification');
+    const androidDetails = AndroidNotificationDetails(
+      'ipresent_notifications',
+      'iPresent Notifications',
+      channelDescription: 'Notifications for new updates and alerts',
+      importance: Importance.max,
+      priority: Priority.high,
+      showWhen: true,
+      enableVibration: true,
+      playSound: true,
+    );
+
+    const iosDetails = DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    );
+
+    const notificationDetails = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
+
+    await _localNotifications.show(
+      id: id,
+      body: body,
+      title: title,
+      notificationDetails: notificationDetails,
+      payload: payload,
+    );
   }
 }

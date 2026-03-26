@@ -191,6 +191,7 @@ class CourseManagementScreen extends ConsumerWidget {
             status: SessionStatus.offline,
             code: 'N/A',
             attendance: [],
+            recordMethod: RecordMethod.auto,
           );
 
           final updatedSessions = List<Session>.from(currentCourse.sessions)
@@ -397,7 +398,7 @@ class SessionCard extends ConsumerWidget {
                       id: '',
                       userId: student.id,
                       attendanceTime: DateTime.now(),
-                      status: ExcuseStatus.missing,
+                      excuseStatus: ExcuseStatus.missing,
                       excuseType: ExcuseType.text,
                     ),
                   );
@@ -643,6 +644,7 @@ class SessionCard extends ConsumerWidget {
         status: newStatus,
         code: session.code,
         attendance: session.attendance,
+        recordMethod: session.recordMethod,
       );
 
       final updatedCourse = Course(

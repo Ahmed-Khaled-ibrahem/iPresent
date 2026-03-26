@@ -8,6 +8,7 @@ import 'core/helpers/logs/log_app.dart';
 import 'core/shared/app_error_widget.dart';
 import 'core/services/notification_service.dart';
 import 'firebase_options.dart';
+import 'providers/notifications_provider.dart';
 
 void main() {
   runZonedGuarded(
@@ -45,11 +46,12 @@ void main() {
   );
 }
 
-class IPresentApp extends StatelessWidget {
+class IPresentApp extends ConsumerWidget {
   const IPresentApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(localNotificationsHandlerProvider);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'iPresent',

@@ -36,7 +36,7 @@ final pendingExcusesProvider = StreamProvider.family<List<ExcuseInfo>, String>((
           for (int i = 0; i < course.sessions.length; i++) {
             final session = course.sessions[i];
             for (final attendance in session.attendance) {
-              if (attendance.status == ExcuseStatus.underReview) {
+              if (attendance.excuseStatus == ExcuseStatus.underReview) {
                 final student = students.firstWhere((s) => s.id == attendance.userId, orElse: () => Profile(
                   id: attendance.userId,
                   role: UserRole.student,

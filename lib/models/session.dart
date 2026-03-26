@@ -2,13 +2,16 @@ import 'attendance_model.dart';
 
 enum SessionStatus { offline, online, cancelled }
 
+enum RecordMethod { auto, manual }
+
 class Session {
   final String id;
   final DateTime startTime;
   final DateTime endTime;
   final SessionStatus status;
-  final String code; // 7w1
+  final String code;
   final List<AttendanceModel> attendance;
+  final RecordMethod recordMethod;
 
   Session({
     required this.id,
@@ -17,15 +20,18 @@ class Session {
     required this.status,
     required this.code,
     required this.attendance,
+    required this.recordMethod,
   });
 
   Map<String, dynamic> toFirebase() {
     return {
+      'id': id,
       'startTime': startTime.toIso8601String(),
       'endTime': endTime.toIso8601String(),
       'status': status.name,
       'code': code,
       'attendance': attendance.map((a) => a.toMap()).toList(),
+      'recordMethod': recordMethod.name,
     };
   }
 
@@ -45,9 +51,13 @@ class Session {
       code: (map['code'] as String?) ?? '',
       attendance: (map['attendance'] as List?) != null
           ? (map['attendance'] as List)
-              .map((a) => AttendanceModel.fromMap(a as Map<String, dynamic>))
-              .toList()
+                .map((a) => AttendanceModel.fromMap(a as Map<String, dynamic>))
+                .toList()
           : [],
+      recordMethod: RecordMethod.values.firstWhere(
+        (e) => e.name == map['recordMethod'],
+        orElse: () => RecordMethod.auto,
+      ),
     );
   }
 }

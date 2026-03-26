@@ -101,7 +101,7 @@ class CoursesRepository {
       id: attendance.id,
       userId: attendance.userId,
       attendanceTime: attendance.attendanceTime,
-      status: status,
+      excuseStatus: status,
       excuseText: attendance.excuseText,
       excuseType: attendance.excuseType,
     );
@@ -117,10 +117,101 @@ class CoursesRepository {
       status: session.status,
       code: session.code,
       attendance: updatedAttendanceList,
+      recordMethod: session.recordMethod,
     );
 
     await _coursesRef.doc(courseId).update({
-      'sessions': updatedSessions.map((s) => (s as Session).toFirebase()).toList(),
+      'sessions': updatedSessions.map((s) => (s).toFirebase()).toList(),
+    });
+  }
+
+  Future<void> updateSessionRecordMethod({
+    required String courseId,
+    required String sessionId,
+    required RecordMethod recordMethod,
+  }) async {
+    final doc = await _coursesRef.doc(courseId).get();
+    if (!doc.exists) return;
+
+    final course = Course.fromFirebase(doc);
+    final sessionIndex = course.sessions.indexWhere((s) => s.id == sessionId);
+    if (sessionIndex == -1) return;
+
+    final session = course.sessions[sessionIndex];
+
+    final updatedSessions = List<Session>.from(course.sessions);
+    updatedSessions[sessionIndex] = Session(
+      id: session.id,
+      startTime: session.startTime,
+      endTime: session.endTime,
+      status: session.status,
+      code: session.code,
+      attendance: session.attendance,
+      recordMethod: recordMethod,
+    );
+
+    await _coursesRef.doc(courseId).update({
+      'sessions': updatedSessions.map((s) => s.toFirebase()).toList(),
+    });
+  }
+
+  Future<void> updateStudentAttendanceStatus({
+    required String courseId,
+    required String sessionId,
+    required String userId,
+    required AttendanceStatus status,
+  }) async {
+    final doc = await _coursesRef.doc(courseId).get();
+    if (!doc.exists) return;
+
+    final course = Course.fromFirebase(doc);
+    final sessionIndex = course.sessions.indexWhere((s) => s.id == sessionId);
+    if (sessionIndex == -1) return;
+
+    final session = course.sessions[sessionIndex];
+    final attendanceIndex = session.attendance.indexWhere((a) => a.userId == userId);
+
+    final updatedSessions = List<Session>.from(course.sessions);
+    final updatedAttendanceList = List<AttendanceModel>.from(session.attendance);
+
+    if (attendanceIndex == -1) {
+      // Create new attendance record
+      final newAttendance = AttendanceModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        userId: userId,
+        attendanceTime: DateTime.now(),
+        status: status,
+        excuseStatus: ExcuseStatus.missing,
+        excuseType: ExcuseType.text,
+      );
+      updatedAttendanceList.add(newAttendance);
+    } else {
+      // Update existing attendance
+      final attendance = session.attendance[attendanceIndex];
+      final updatedAttendance = AttendanceModel(
+        id: attendance.id,
+        userId: attendance.userId,
+        attendanceTime: DateTime.now(),
+        status: status,
+        excuseStatus: attendance.excuseStatus,
+        excuseText: attendance.excuseText,
+        excuseType: attendance.excuseType,
+      );
+      updatedAttendanceList[attendanceIndex] = updatedAttendance;
+    }
+
+    updatedSessions[sessionIndex] = Session(
+      id: session.id,
+      startTime: session.startTime,
+      endTime: session.endTime,
+      status: session.status,
+      code: session.code,
+      attendance: updatedAttendanceList,
+      recordMethod: session.recordMethod,
+    );
+
+    await _coursesRef.doc(courseId).update({
+      'sessions': updatedSessions.map((s) => s.toFirebase()).toList(),
     });
   }
 

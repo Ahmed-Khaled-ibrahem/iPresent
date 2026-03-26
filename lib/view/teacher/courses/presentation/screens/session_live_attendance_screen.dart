@@ -8,7 +8,6 @@ import 'package:ipresent/models/attendance_model.dart';
 import 'package:ipresent/providers/courses_provider.dart';
 import 'package:ipresent/providers/users_provider.dart';
 import 'package:ipresent/models/profile.dart';
-import 'package:ipresent/view/student/widgets/student_widgets.dart';
 
 class SessionLiveAttendanceScreen extends ConsumerWidget {
   final String courseId;
@@ -37,7 +36,9 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
             orElse: () => throw Exception('Session not found'),
           );
 
-          final studentsAsync = ref.watch(studentsByLevelProvider(course.levelCode));
+          final studentsAsync = ref.watch(
+            studentsByLevelProvider(course.levelCode),
+          );
 
           return Column(
             children: [
@@ -77,21 +78,33 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
                     }
 
                     return ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       physics: const BouncingScrollPhysics(),
                       itemCount: students.length,
                       itemBuilder: (context, i) {
                         final student = students[i];
                         final attendance = session.attendance.firstWhere(
                           (a) => a.userId == student.id,
-                          orElse: () => attendanceBySessionUser(session, student.id),
+                          orElse: () =>
+                              attendanceBySessionUser(session, student.id),
                         );
 
-                        return _buildStudentCard(student, attendance, session);
+                        return _buildStudentCard(
+                          context,
+                          ref,
+                          courseId,
+                          session,
+                          student,
+                          attendance,
+                        );
                       },
                     );
                   },
-                  loading: () => const Center(child: CircularProgressIndicator()),
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
                   error: (e, _) => Center(child: Text('Error: $e')),
                 ),
               ),
@@ -109,7 +122,7 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
       id: '',
       userId: userId,
       attendanceTime: DateTime.now(),
-      status: ExcuseStatus.missing,
+      excuseStatus: ExcuseStatus.missing,
       excuseType: ExcuseType.text,
     );
   }
@@ -138,12 +151,24 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
               Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white, size: 20),
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const Spacer(),
-                  _buildSessionBadge(session.status),
+                  Consumer(
+                    builder: (context, ref, child) {
+                      return _buildRecordMethodSwitch(
+                        context,
+                        ref,
+                        courseId,
+                        session,
+                      );
+                    },
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -171,16 +196,16 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSessionBadge(SessionStatus status) {
-    Color color;
-    switch (status) {
-      case SessionStatus.online: color = kSuccess; break;
-      case SessionStatus.cancelled: color = kDanger; break;
-      case SessionStatus.offline: color = kLTextHint; break;
-    }
+  Widget _buildRecordMethodSwitch(
+    BuildContext context,
+    WidgetRef ref,
+    String courseId,
+    Session session,
+  ) {
+    final isAuto = session.recordMethod == RecordMethod.auto;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.15),
         borderRadius: BorderRadius.circular(12),
@@ -189,19 +214,37 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 8),
           Text(
-            status.name.toUpperCase(),
+            isAuto ? 'Auto' : 'Manual',
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.5,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            height: 24,
+            width: 40,
+            child: Switch(
+              value: isAuto,
+              onChanged: (value) async {
+                final newMethod = value
+                    ? RecordMethod.auto
+                    : RecordMethod.manual;
+                await ref
+                    .read(coursesRepositoryProvider)
+                    .updateSessionRecordMethod(
+                      courseId: courseId,
+                      sessionId: session.id,
+                      recordMethod: newMethod,
+                    );
+              },
+              activeColor: Colors.white,
+              activeTrackColor: kSuccess,
+              inactiveThumbColor: Colors.white,
+              inactiveTrackColor: Colors.white.withOpacity(0.3),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
           ),
         ],
@@ -213,8 +256,20 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
     return studentsAsync.when(
       data: (students) {
         final total = students.length;
-        final present = session.attendance.length;
-        final absent = total - present;
+
+        int present = 0;
+        int late = 0;
+
+        for (final attendance in session.attendance) {
+          final status = attendance.status;
+          if (status == AttendanceStatus.present) {
+            present++;
+          } else if (status == AttendanceStatus.late) {
+            late++;
+          }
+        }
+
+        final absent = total - present - late;
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
@@ -222,9 +277,9 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
             children: [
               _statItem('Present', present, kSuccess),
               const SizedBox(width: 12),
-              _statItem('Absent', absent, kDanger),
+              _statItem('Absent', absent.clamp(0, total), kDanger),
               const SizedBox(width: 12),
-              _statItem('Late', 0, Colors.orange), // Need logic for late
+              _statItem('Late', late, Colors.orange),
             ],
           ),
         );
@@ -264,59 +319,187 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildStudentCard(Profile student, AttendanceModel attendance, Session session) {
-    bool isPresent = attendance.id.isNotEmpty;
-    bool isLate = isPresent &&
-        attendance.attendanceTime.isAfter(
-          session.startTime.add(const Duration(minutes: 15)),
-        );
-
-    StudentBadgeStatus badgeStatus;
-    if (!isPresent) {
-      badgeStatus = StudentBadgeStatus.absent;
-    } else if (isLate) {
-      badgeStatus = StudentBadgeStatus.late;
-    } else {
-      badgeStatus = StudentBadgeStatus.present;
-    }
+  Widget _buildStudentCard(
+    BuildContext context,
+    WidgetRef ref,
+    String courseId,
+    Session session,
+    Profile student,
+    AttendanceModel attendance,
+  ) {
+    final isAuto = session.recordMethod != RecordMethod.auto;
+    final currentStatus = attendance.status ?? AttendanceStatus.absent;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: kLCard(radius: 18),
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(12),
-        leading: Container(
-          width: 44,
-          height: 44,
-          decoration: const BoxDecoration(color: kLBg, shape: BoxShape.circle),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            contentPadding: const EdgeInsets.all(12),
+            leading: Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(color: kLBg, shape: BoxShape.circle),
+              child: Center(
+                child: Text(
+                  (student.firstName?[0] ?? '?').toUpperCase(),
+                  style: const TextStyle(
+                    color: kPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+            title: Text(
+              '${student.firstName} ${student.lastName}',
+              style: const TextStyle(
+                color: kLTextPrimary,
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+              ),
+            ),
+            subtitle: Text(
+              student.universityId ?? 'No ID',
+              style: const TextStyle(
+                color: kLTextSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            trailing: _buildStatusBadge(currentStatus),
+          ),
+          if (isAuto)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: Row(
+                children: [
+                  _buildStatusButton(
+                    context,
+                    ref,
+                    courseId,
+                    session.id,
+                    student.id,
+                    AttendanceStatus.present,
+                    currentStatus,
+                    'Present',
+                    kSuccess,
+                  ),
+                  const SizedBox(width: 8),
+                  _buildStatusButton(
+                    context,
+                    ref,
+                    courseId,
+                    session.id,
+                    student.id,
+                    AttendanceStatus.absent,
+                    currentStatus,
+                    'Absent',
+                    kDanger,
+                  ),
+                  const SizedBox(width: 8),
+                  _buildStatusButton(
+                    context,
+                    ref,
+                    courseId,
+                    session.id,
+                    student.id,
+                    AttendanceStatus.late,
+                    currentStatus,
+                    'Late',
+                    Colors.orange,
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusBadge(AttendanceStatus status) {
+    Color color;
+    String label;
+    switch (status) {
+      case AttendanceStatus.present:
+        color = kSuccess;
+        label = 'Present';
+        break;
+      case AttendanceStatus.absent:
+        color = kDanger;
+        label = 'Absent';
+        break;
+      case AttendanceStatus.late:
+        color = Colors.orange;
+        label = 'Late';
+        break;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withOpacity(0.3)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusButton(
+    BuildContext context,
+    WidgetRef ref,
+    String courseId,
+    String sessionId,
+    String userId,
+    AttendanceStatus status,
+    AttendanceStatus currentStatus,
+    String label,
+    Color color,
+  ) {
+    final isSelected = currentStatus == status;
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: () async {
+          if (!isSelected) {
+            await ref.read(coursesRepositoryProvider).updateStudentAttendanceStatus(
+              courseId: courseId,
+              sessionId: sessionId,
+              userId: userId,
+              status: status,
+            );
+          }
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? color : Colors.grey.shade200,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: isSelected ? color : Colors.grey.shade400,
+            ),
+          ),
           child: Center(
             child: Text(
-              (student.firstName?[0] ?? '?').toUpperCase(),
-              style: const TextStyle(
-                color: kPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
+              label,
+              style: TextStyle(
+                color: isSelected ? Colors.white : Colors.grey.shade600,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
         ),
-        title: Text(
-          '${student.firstName} ${student.lastName}',
-          style: const TextStyle(
-            color: kLTextPrimary,
-            fontWeight: FontWeight.w800,
-            fontSize: 15,
-          ),
-        ),
-        subtitle: Text(
-          student.universityId ?? 'No ID',
-          style: const TextStyle(
-            color: kLTextSecondary,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        trailing: StudentStatusBadge(status: badgeStatus),
       ),
     );
   }

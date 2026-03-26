@@ -1,12 +1,17 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 enum ExcuseStatus { missing, underReview, approved, rejected }
 
 enum ExcuseType { text, file }
+
+enum AttendanceStatus { present, absent, late }
 
 class AttendanceModel {
   final String id;
   final String userId;
   final DateTime attendanceTime;
-  final ExcuseStatus status;
+  final AttendanceStatus? status;
+  final ExcuseStatus excuseStatus;
   final String? excuseText;
   final ExcuseType excuseType;
 
@@ -14,7 +19,8 @@ class AttendanceModel {
     required this.id,
     required this.userId,
     required this.attendanceTime,
-    required this.status,
+    this.status,
+    required this.excuseStatus,
     this.excuseText,
     required this.excuseType,
   });
@@ -23,8 +29,9 @@ class AttendanceModel {
     return {
       'id': id,
       'userId': userId,
-      'attendanceTime': attendanceTime.toIso8601String(),
-      'status': status.name,
+      'attendanceTime': Timestamp.fromDate(attendanceTime),
+      'status': status?.name,
+      'excuseStatus': excuseStatus.name,
       'excuseText': excuseText,
       'excuseType': excuseType.name,
     };
@@ -34,11 +41,14 @@ class AttendanceModel {
     return AttendanceModel(
       id: (map['id'] as String?) ?? '',
       userId: (map['userId'] as String?) ?? '',
-      attendanceTime: map['attendanceTime'] != null
-          ? DateTime.parse(map['attendanceTime'] as String)
-          : DateTime.now(),
-      status: ExcuseStatus.values.firstWhere(
+      attendanceTime:
+          (map['attendanceTime'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      status: AttendanceStatus.values.firstWhere(
         (e) => e.name == map['status'],
+        orElse: () => AttendanceStatus.present,
+      ),
+      excuseStatus: ExcuseStatus.values.firstWhere(
+        (e) => e.name == map['excuseStatus'],
         orElse: () => ExcuseStatus.missing,
       ),
       excuseText: map['excuseText'] as String?,
