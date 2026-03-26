@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -10,7 +11,9 @@ import 'package:ipresent/providers/users_provider.dart';
 import 'package:ipresent/models/profile.dart';
 import 'package:ipresent/view/student/widgets/student_widgets.dart';
 
+import '../../../../../models/notification_model.dart';
 import '../../../../../providers/groups_provider.dart';
+import '../../../../../providers/notifications_provider.dart';
 
 class CourseManagementScreen extends ConsumerWidget {
   final Course course;
@@ -633,7 +636,7 @@ class SessionCard extends ConsumerWidget {
     );
   }
 
-  void _updateSessionStatus(WidgetRef ref, SessionStatus newStatus) {
+  void _updateSessionStatus(WidgetRef ref, SessionStatus newStatus) async {
     final updatedSessions = List<Session>.from(course.sessions);
     final index = updatedSessions.indexWhere((s) => s.id == session.id);
     if (index != -1) {
@@ -656,6 +659,20 @@ class SessionCard extends ConsumerWidget {
       );
 
       ref.read(coursesRepositoryProvider).updateCourse(course: updatedCourse);
+
+      final notifCtrl = ref.read(notificationsRepositoryProvider);
+      final user = FirebaseAuth.instance.currentUser;
+      await notifCtrl.addNotification(
+        NotificationModel(
+          id: 'd',
+          userId: user!.uid,
+          title:
+              'Session on ${DateFormat('EEEE, MMM d').format(session.startTime)}',
+          message: 'Status changed to ${newStatus.name.toUpperCase()}',
+          time: DateTime.now(),
+          isRead: false,
+        ),
+      );
     }
   }
 }
@@ -722,37 +739,55 @@ class _AddSessionDialogState extends State<AddSessionDialog> {
             ),
           ),
         ),
-        LGradientButton(
-          label: 'Create',
-          width: 120,
-          height: 44,
-          onTap: () {
-            final start = DateTime(
-              _selectedDate.year,
-              _selectedDate.month,
-              _selectedDate.day,
-              _startTime.hour,
-              _startTime.minute,
-            );
-            final end = DateTime(
-              _selectedDate.year,
-              _selectedDate.month,
-              _selectedDate.day,
-              _endTime.hour,
-              _endTime.minute,
-            );
+        Consumer(
+          builder: (context, ref, child) {
+            return LGradientButton(
+              label: 'Create',
+              width: 120,
+              height: 44,
+              onTap: () async {
+                final start = DateTime(
+                  _selectedDate.year,
+                  _selectedDate.month,
+                  _selectedDate.day,
+                  _startTime.hour,
+                  _startTime.minute,
+                );
+                final end = DateTime(
+                  _selectedDate.year,
+                  _selectedDate.month,
+                  _selectedDate.day,
+                  _endTime.hour,
+                  _endTime.minute,
+                );
 
-            if (end.isBefore(start)) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('End time must be after start time'),
-                ),
-              );
-              return;
-            }
+                if (end.isBefore(start)) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('End time must be after start time'),
+                    ),
+                  );
+                  return;
+                }
 
-            widget.onAdd(start, end);
-            Navigator.pop(context);
+                widget.onAdd(start, end);
+                Navigator.pop(context);
+
+                final notifCtrl = ref.read(notificationsRepositoryProvider);
+                final user = FirebaseAuth.instance.currentUser;
+                await notifCtrl.addNotification(
+                  NotificationModel(
+                    id: 'd',
+                    userId: user!.uid,
+                    title: 'New Session',
+                    message:
+                        'A new session has been added on ${DateFormat('EEEE, MMM d').format(start)}',
+                    time: DateTime.now(),
+                    isRead: false,
+                  ),
+                );
+              },
+            );
           },
         ),
       ],

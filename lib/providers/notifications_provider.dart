@@ -48,10 +48,6 @@ final localNotificationsHandlerProvider = Provider<void>((ref) {
     next.when(
       data: (notifications) {
         final now = DateTime.now();
-        // Only show notifications that are:
-        // 1. Unread
-        // 2. Recent (within last 30 seconds)
-        // 3. Not already shown
         for (final notification in notifications) {
           if (!notification.isRead &&
               !_shownNotificationIds.contains(notification.id)) {
@@ -105,5 +101,18 @@ class NotificationsRepository {
 
   Future<void> deleteNotification(String notificationId) async {
     await _firestore.collection('notifications').doc(notificationId).delete();
+  }
+
+  Future<void> deleteAllNotifications(String userId) async {
+    final batch = _firestore.batch();
+    final allNotifications = await _firestore
+        .collection('notifications')
+        .where('userId', isEqualTo: userId)
+        .get();
+
+    for (final doc in allNotifications.docs) {
+      batch.delete(doc.reference);
+    }
+    await batch.commit();
   }
 }

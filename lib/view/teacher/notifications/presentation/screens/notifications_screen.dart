@@ -15,7 +15,6 @@ class TeacherNotificationsScreen extends ConsumerWidget {
     final notifCtrl = ref.read(notificationsRepositoryProvider);
     final user = FirebaseAuth.instance.currentUser;
 
-    // Activate local notifications handler
     ref.watch(localNotificationsHandlerProvider);
 
     return Scaffold(
@@ -65,15 +64,59 @@ class TeacherNotificationsScreen extends ConsumerWidget {
                       ),
                     ),
                     if (user != null)
-                      IconButton(
-                        onPressed: () => ref
-                            .read(notificationsRepositoryProvider)
-                            .markAllAsRead(user.uid),
-                        tooltip: 'Mark all as read',
-                        icon: const Icon(
-                          Icons.done_all_rounded,
-                          color: Colors.white,
-                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            onPressed: () => ref
+                                .read(notificationsRepositoryProvider)
+                                .markAllAsRead(user.uid),
+                            tooltip: 'Mark all as read',
+                            icon: const Icon(
+                              Icons.done_all_rounded,
+                              color: Colors.white,
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () async {
+                              final confirmed = await showDialog<bool>(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: const Text('Delete All Notifications'),
+                                  content: const Text(
+                                    'Are you sure you want to delete all notifications?',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, false),
+                                      child: const Text('Cancel'),
+                                    ),
+
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, true),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: Colors.red,
+                                      ),
+                                      child: const Text('Delete'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (confirmed == true && context.mounted) {
+                                await ref
+                                    .read(notificationsRepositoryProvider)
+                                    .deleteAllNotifications(user.uid);
+                              }
+                            },
+                            tooltip: 'Delete all',
+                            icon: const Icon(
+                              Icons.delete_forever,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
                       )
                     else
                       const SizedBox(width: 48),
@@ -155,6 +198,15 @@ class _NotificationRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  notification.title,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 5),
                 Text(
                   notification.message,
                   style: const TextStyle(

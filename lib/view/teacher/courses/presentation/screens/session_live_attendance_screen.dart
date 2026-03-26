@@ -1,13 +1,17 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
 import 'package:ipresent/models/course_model.dart';
+import 'package:ipresent/models/notification_model.dart';
 import 'package:ipresent/models/session.dart';
 import 'package:ipresent/models/attendance_model.dart';
 import 'package:ipresent/providers/courses_provider.dart';
 import 'package:ipresent/providers/users_provider.dart';
 import 'package:ipresent/models/profile.dart';
+
+import '../../../../../providers/notifications_provider.dart';
 
 class SessionLiveAttendanceScreen extends ConsumerWidget {
   final String courseId;
@@ -239,6 +243,19 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
                       sessionId: session.id,
                       recordMethod: newMethod,
                     );
+
+                final notifCtrl = ref.read(notificationsRepositoryProvider);
+                final user = FirebaseAuth.instance.currentUser;
+                await notifCtrl.addNotification(
+                  NotificationModel(
+                    id: 'd',
+                    userId: user!.uid,
+                    title: 'Record method changed',
+                    message: 'Successfully changed to ${newMethod.name.toUpperCase()}',
+                    time: DateTime.now(),
+                    isRead: false,
+                  ),
+                );
               },
               activeColor: Colors.white,
               activeTrackColor: kSuccess,
@@ -341,7 +358,10 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
             leading: Container(
               width: 44,
               height: 44,
-              decoration: const BoxDecoration(color: kLBg, shape: BoxShape.circle),
+              decoration: const BoxDecoration(
+                color: kLBg,
+                shape: BoxShape.circle,
+              ),
               child: Center(
                 child: Text(
                   (student.firstName?[0] ?? '?').toUpperCase(),
@@ -472,12 +492,14 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
       child: GestureDetector(
         onTap: () async {
           if (!isSelected) {
-            await ref.read(coursesRepositoryProvider).updateStudentAttendanceStatus(
-              courseId: courseId,
-              sessionId: sessionId,
-              userId: userId,
-              status: status,
-            );
+            await ref
+                .read(coursesRepositoryProvider)
+                .updateStudentAttendanceStatus(
+                  courseId: courseId,
+                  sessionId: sessionId,
+                  userId: userId,
+                  status: status,
+                );
           }
         },
         child: Container(
