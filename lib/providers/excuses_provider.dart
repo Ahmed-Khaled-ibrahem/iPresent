@@ -19,47 +19,52 @@ class ExcuseInfo {
   });
 }
 
-final pendingExcusesProvider = StreamProvider.family<List<ExcuseInfo>, String>((ref, instructorId) {
+final pendingExcusesProvider = Provider.family<AsyncValue<List<ExcuseInfo>>, String>((ref, instructorId) {
   final coursesAsync = ref.watch(instructorCoursesProvider(instructorId));
+  final allUsersAsync = ref.watch(allUsersStreamProvider);
 
-  return coursesAsync.when(
-    data: (courses) {
-      if (courses.isEmpty) return Stream.value([]);
+  if (coursesAsync.isLoading || allUsersAsync.isLoading) {
+    return const AsyncValue.loading();
+  }
 
-      // Combining all possible student flows into one stream
-      // This is slightly complex in Riverpod families but we'll manage:
-      return Stream.fromFuture(Future.microtask(() async {
-        final allExcuses = <ExcuseInfo>[];
-        for (final course in courses) {
-          final students = await ref.read(studentsByLevelProvider(course.levelCode).future);
-          
-          for (int i = 0; i < course.sessions.length; i++) {
-            final session = course.sessions[i];
-            for (final attendance in session.attendance) {
-              if (attendance.excuseStatus == ExcuseStatus.underReview) {
-                final student = students.firstWhere((s) => s.id == attendance.userId, orElse: () => Profile(
-                  id: attendance.userId,
-                  role: UserRole.student,
-                  email: '',
-                  createdAt: DateTime.now(),
-                  updatedAt: DateTime.now(),
-                  firstName: 'Unknown',
-                  lastName: 'Student'
-                ));
-                allExcuses.add(ExcuseInfo(
-                  course: course,
-                  sessionIndex: i,
-                  attendance: attendance,
-                  student: student,
-                ));
-              }
-            }
-          }
+  if (coursesAsync.hasError) {
+    return AsyncValue.error(coursesAsync.error!, coursesAsync.stackTrace!);
+  }
+  if (allUsersAsync.hasError) {
+    return AsyncValue.error(allUsersAsync.error!, allUsersAsync.stackTrace!);
+  }
+
+  final courses = coursesAsync.value ?? [];
+  final users = allUsersAsync.value ?? [];
+
+  final allExcuses = <ExcuseInfo>[];
+  for (final course in courses) {
+    for (int i = 0; i < course.sessions.length; i++) {
+      final session = course.sessions[i];
+      for (final attendance in session.attendance) {
+        if (attendance.excuseStatus == ExcuseStatus.underReview) {
+          final student = users.firstWhere(
+            (s) => s.id == attendance.userId,
+            orElse: () => Profile(
+              id: attendance.userId,
+              role: UserRole.student,
+              email: '',
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
+              firstName: 'Unknown',
+              lastName: 'Student'
+            ),
+          );
+          allExcuses.add(ExcuseInfo(
+            course: course,
+            sessionIndex: i,
+            attendance: attendance,
+            student: student,
+          ));
         }
-        return allExcuses;
-      }));
-    },
-    loading: () => const Stream.empty(),
-    error: (e, _) => Stream.error(e),
-  );
+      }
+    }
+  }
+
+  return AsyncValue.data(allExcuses);
 });

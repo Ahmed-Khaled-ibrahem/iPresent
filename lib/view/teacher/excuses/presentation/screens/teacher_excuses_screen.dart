@@ -8,6 +8,7 @@ import 'package:ipresent/providers/courses_provider.dart';
 import 'package:ipresent/providers/excuses_provider.dart';
 import 'package:ipresent/providers/profile.dart';
 import 'package:ipresent/view/student/widgets/student_widgets.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class TeacherExcusesScreen extends ConsumerWidget {
   const TeacherExcusesScreen({super.key});
@@ -126,15 +127,54 @@ class TeacherExcusesScreen extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: kLBg,
                 borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: kLBorder.withOpacity(0.5)),
               ),
-              child: Text(
-                info.attendance.excuseText ?? 'No text provided.',
-                style: const TextStyle(
-                  color: kLTextPrimary,
-                  fontSize: 13,
-                  height: 1.5,
-                ),
-              ),
+              child: info.attendance.excuseType == ExcuseType.file
+                  ? InkWell(
+                      onTap: () async {
+                        final url = info.attendance.excuseText;
+                        if (url != null && await canLaunchUrl(Uri.parse(url))) {
+                          await launchUrl(Uri.parse(url));
+                        } else {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Could not open file URL')),
+                            );
+                          }
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.picture_as_pdf_rounded, color: kDanger, size: 28),
+                            const SizedBox(width: 12),
+                            const Expanded(
+                              child: Text(
+                                'View Attached PDF Document',
+                                style: TextStyle(
+                                  color: kPrimary,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                            Icon(Icons.open_in_new_rounded, size: 18, color: kLTextSecondary.withOpacity(0.5)),
+                          ],
+                        ),
+                      ),
+                    )
+                  : Text(
+                      info.attendance.excuseText ?? 'No text provided.',
+                      style: const TextStyle(
+                        color: kLTextPrimary,
+                        fontSize: 14,
+                        height: 1.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
             ),
           ),
           Padding(
