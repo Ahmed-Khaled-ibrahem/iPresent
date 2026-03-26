@@ -16,7 +16,7 @@ const kLTextSecondary = Color(0xff6B72A0); // captions
 const kLTextHint = Color(0xffA8ADCC); // placeholders
 
 // ─── Semantic colors ──────────────────────────────────────────────────────────
-const kSuccess = Color(0xff24fb74);
+const kSuccess = Color(0xff00af46);
 const kWarning = Color(0xffD97706);
 const kDanger = Color(0xffDC2626);
 const kSuccessBg = Color(0xffDCFCE7);

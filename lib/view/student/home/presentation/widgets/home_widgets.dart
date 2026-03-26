@@ -217,7 +217,7 @@ class WeekDatePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final startOfWeek = DateTime.now().subtract(
-      Duration(days: DateTime.now().weekday - 6),
+      Duration(days: DateTime.now().weekday),
     );
     final days = List.generate(7, (i) => startOfWeek.add(Duration(days: i)));
 

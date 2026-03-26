@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ipresent/view/welcome_screen/welcome_screen.dart';
 import 'core/helpers/logs/log_app.dart';
 import 'core/shared/app_error_widget.dart';
+import 'core/services/notification_service.dart';
 import 'firebase_options.dart';
 
 void main() {
@@ -16,6 +17,9 @@ void main() {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
+
+      await NotificationService.initialize();
+      await NotificationService.getToken(); // Initial token retrieval if possible
       // setting orientation
       await SystemChrome.setPreferredOrientations([
         DeviceOrientation.portraitUp,

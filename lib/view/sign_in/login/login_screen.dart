@@ -8,9 +8,8 @@ import 'package:ipresent/models/profile.dart';
 import '../../../providers/profile.dart';
 import '../../../providers/remeber_me.dart';
 import '../../admin/home/admin_home_screen.dart';
-import '../../student/home/presentation/screens/home_screen.dart';
 import '../../student/navigation.dart';
-import '../../teacher/teacher_home_screen/teacher_home_screen.dart';
+import '../../teacher/home/presentation/screens/home_screen.dart';
 import '../re_link/relink_phone_screen.dart';
 import '../reset_password/reset_password.dart';
 

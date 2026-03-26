@@ -27,6 +27,8 @@ final groupStreamProvider = StreamProvider.family<UniversityDataModel?, String>(
         );
   },
 );
+
+
 final groupsRepositoryProvider = Provider<GroupsRepository>((ref) {
   return GroupsRepository(FirebaseFirestore.instance);
 });

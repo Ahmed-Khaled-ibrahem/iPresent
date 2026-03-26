@@ -10,10 +10,11 @@ import '../../models/profile.dart';
 import '../../providers/profile.dart';
 import '../../providers/remeber_me.dart';
 import '../admin/home/admin_home_screen.dart';
+import '../sign_in/re_link/relink_phone_screen.dart';
 import '../sign_in/select_role/role_selection_screen.dart';
-import '../student/home/presentation/screens/home_screen.dart';
 import '../student/navigation.dart';
-import '../teacher/teacher_home_screen/teacher_home_screen.dart';
+import '../teacher/navigation.dart';
+import '../../core/services/notification_service.dart';
 
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
@@ -74,10 +75,47 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
       ref.read(profileProvider.notifier).setProfile(profile);
 
+      final phoneId = await readPhoneId();
+      final phoneModel = await readPhoneModel();
+
+      if (phoneId == null) {
+        return;
+      }
+
+      // Phone relink check
+      if (profile.phoneId != null && phoneId != profile.phoneId) {
+        _navigateToRelink(profile, user.uid, phoneId, phoneModel);
+        return;
+      }
+
+      await NotificationService.getToken();
+
       _goToHome(profile.role);
     } catch (e) {
       _goToRoleSelection();
     }
+  }
+
+  void _navigateToRelink(
+      Profile profile,
+      String uid,
+      String phoneId,
+      String? phoneModel,
+      ) {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RelinkPhoneScreen(
+          oldPhoneModel: profile.phoneModel ?? '',
+          lastTimeLinked: profile.lastTimeReLinked ?? DateTime.now(),
+          currentPhoneModel: phoneModel ?? '',
+          onConfirmRelink: () async {
+            await uploadPhoneDataToFirebase(uid, phoneId, phoneModel);
+          },
+        ),
+      ),
+          (route) => false,
+    );
   }
 
   void _goToRoleSelection() {
@@ -85,6 +123,18 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       context,
       MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
     );
+  }
+
+  Future uploadPhoneDataToFirebase(
+      String uid,
+      String phoneId,
+      String? phoneModel,
+      ) async {
+    FirebaseFirestore.instance.collection('profiles').doc(uid).update({
+      'phoneId': phoneId,
+      'phoneModel': phoneModel,
+      'lastTimeReLinked': Timestamp.fromDate(DateTime.now()),
+    });
   }
 
   void _goToHome(UserRole role) {
@@ -98,7 +148,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     if (role == UserRole.instructor) {
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const TeacherHomeScreen()),
+        MaterialPageRoute(builder: (_) => const TeacherNavigation()),
         (route) => false,
       );
     }

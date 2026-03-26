@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:intl/intl.dart';
 import '../../../../../core/theme/app_theme.dart';
-import '../../../../../models/notifiaction_model.dart';
+import '../../../../../models/notification_model.dart';
+import '../../../../../providers/notifications_provider.dart';
 
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notificationsAsync = ref.watch(notificationsStreamProvider);
+    final user = FirebaseAuth.instance.currentUser;
+
     return Scaffold(
+      backgroundColor: AppColors.surface,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -32,25 +40,62 @@ class NotificationsScreen extends StatelessWidget {
                     ),
                     Text(
                       'Notifications',
-                      style: TextStyle(color: Colors.white, fontSize: 15),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                    const SizedBox(width: 40),
+                    if (user != null)
+                      IconButton(
+                        onPressed: () => ref
+                            .read(notificationsRepositoryProvider)
+                            .markAllAsRead(user.uid),
+                        tooltip: 'Mark all as read',
+                        icon: const Icon(
+                          Icons.done_all_rounded,
+                          color: Colors.white,
+                        ),
+                      )
+                    else
+                      const SizedBox(width: 48),
                   ],
                 ),
               ),
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: 0,
-              itemBuilder: (context, i) => _NotificationRow(
-                notification: NotificationModel(
-                  isRead: true,
-                  message: '',
-                  time: '',
-                ),
-              ),
+            child: notificationsAsync.when(
+              data: (notifications) {
+                if (notifications.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      'No notifications yet',
+                      style: TextStyle(color: AppColors.textHint),
+                    ),
+                  );
+                }
+                return ListView.builder(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: notifications.length,
+                  itemBuilder: (context, i) {
+                    final notification = notifications[i];
+                    return InkWell(
+                      onTap: () {
+                        if (!notification.isRead) {
+                          ref
+                              .read(notificationsRepositoryProvider)
+                              .markAsRead(notification.id);
+                        }
+                      },
+                      child: _NotificationRow(notification: notification),
+                    );
+                  },
+                );
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(child: Text('Error: $e')),
             ),
           ),
         ],
@@ -100,12 +145,13 @@ class _NotificationRow extends StatelessWidget {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 5),
                 Text(
-                  notification.time,
+                  DateFormat('MMM d, h:mm a').format(notification.time),
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppColors.textHint,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],

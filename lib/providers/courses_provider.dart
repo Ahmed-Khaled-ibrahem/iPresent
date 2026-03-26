@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/course_model.dart';
+import '../models/session.dart';
+import '../models/attendance_model.dart';
 
 final coursesStreamProvider = StreamProvider<List<Course>>((ref) {
   final firestore = FirebaseFirestore.instance;
@@ -13,6 +15,30 @@ final coursesStreamProvider = StreamProvider<List<Course>>((ref) {
             .map((d) => Course.fromFirebase(d))
             .toList(),
       );
+});
+
+final instructorCoursesProvider = StreamProvider.family<List<Course>, String>((ref, instructorId) {
+  return FirebaseFirestore.instance
+      .collection('courses')
+      .where('instructorId', isEqualTo: instructorId)
+      .snapshots()
+      .map((snap) => snap.docs.map((d) => Course.fromFirebase(d)).toList());
+});
+
+final coursesByLevelStreamProvider = StreamProvider.family<List<Course>, String>((ref, levelCode) {
+  return FirebaseFirestore.instance
+      .collection('courses')
+      .where('levelCode', isEqualTo: levelCode)
+      .snapshots()
+      .map((snap) => snap.docs.map((d) => Course.fromFirebase(d)).toList());
+});
+
+final courseStreamProvider = StreamProvider.family<Course?, String>((ref, courseId) {
+  return FirebaseFirestore.instance
+      .collection('courses')
+      .doc(courseId)
+      .snapshots()
+      .map((doc) => doc.exists ? Course.fromFirebase(doc) : null);
 });
 
 final coursesRepositoryProvider = Provider<CoursesRepository>((ref) {
@@ -51,6 +77,51 @@ class CoursesRepository {
     await _coursesRef
         .doc(course.id)
         .set(course.toFirebase(), SetOptions(merge: true));
+  }
+
+  Future<void> updateAttendanceStatus({
+    required String courseId,
+    required String sessionId,
+    required String userId,
+    required ExcuseStatus status,
+  }) async {
+    final doc = await _coursesRef.doc(courseId).get();
+    if (!doc.exists) return;
+
+    final course = Course.fromFirebase(doc);
+    final sessionIndex = course.sessions.indexWhere((s) => s.id == sessionId);
+    if (sessionIndex == -1) return;
+
+    final session = course.sessions[sessionIndex];
+    final attendanceIndex = session.attendance.indexWhere((a) => a.userId == userId);
+    if (attendanceIndex == -1) return;
+
+    final attendance = session.attendance[attendanceIndex];
+    final updatedAttendance = AttendanceModel(
+      id: attendance.id,
+      userId: attendance.userId,
+      attendanceTime: attendance.attendanceTime,
+      status: status,
+      excuseText: attendance.excuseText,
+      excuseType: attendance.excuseType,
+    );
+
+    final updatedSessions = List<Session>.from(course.sessions);
+    final updatedAttendanceList = List<AttendanceModel>.from(session.attendance);
+    updatedAttendanceList[attendanceIndex] = updatedAttendance;
+
+    updatedSessions[sessionIndex] = Session(
+      id: session.id,
+      startTime: session.startTime,
+      endTime: session.endTime,
+      status: session.status,
+      code: session.code,
+      attendance: updatedAttendanceList,
+    );
+
+    await _coursesRef.doc(courseId).update({
+      'sessions': updatedSessions.map((s) => (s as Session).toFirebase()).toList(),
+    });
   }
 
   Future<void> deleteCourse(String courseId) async {

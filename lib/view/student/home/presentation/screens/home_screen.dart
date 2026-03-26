@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
 import 'package:ipresent/providers/auto_attendance.dart';
 import 'package:ipresent/providers/profile.dart';
+import 'package:ipresent/providers/courses_provider.dart';
+import 'package:ipresent/models/session.dart';
 import 'package:ipresent/view/student/notifications/presentation/screens/notifications_screen.dart';
+import 'package:ipresent/view/student/attendance/presentation/screens/course_detail_screen.dart';
+import '../../../../../providers/notifications_provider.dart';
 import '../../../../../models/course_model.dart';
 import '../widgets/home_widgets.dart';
 
@@ -22,7 +27,6 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
   Widget build(BuildContext context) {
     final profile = ref.watch(profileProvider);
     final autoAttendance = ref.watch(autoAttendanceProvider);
-    // final unis = ref.watch(universitiesProvider.future);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -33,7 +37,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
             StudentHeader(
               firstName: profile?.firstName ?? 'Student',
               universityId: profile?.universityId,
-              notificationCount: 0,
+              notificationCount: ref.watch(unreadNotificationsCountProvider),
               onNotificationsTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const NotificationsScreen()),
@@ -48,38 +52,58 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
-                // child: FutureBuilder(
-                //   future: unis,
-                //   builder: (context, asyncSnapshot) {
-                //     final todayClasses = ref.watch(
-                //       coursesByDayProvider(_selectedDay),
-                //     );
-                //
-                //     return Column(
-                //       crossAxisAlignment: CrossAxisAlignment.start,
-                //       children: [
-                //         WeekDatePicker(
-                //           selectedDay: _selectedDay,
-                //           onDaySelected: (day) =>
-                //               setState(() => _selectedDay = day),
-                //         ),
-                //         const SizedBox(height: 24),
-                //         const Padding(
-                //           padding: EdgeInsets.only(left: 4, bottom: 12),
-                //           child: Text(
-                //             'Classes Schedule',
-                //             style: TextStyle(
-                //               color: kLTextPrimary,
-                //               fontWeight: FontWeight.w800,
-                //               fontSize: 18,
-                //             ),
-                //           ),
-                //         ),
-                //         _buildClasses(todayClasses),
-                //       ],
-                //     );
-                //   },
-                // ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    WeekDatePicker(
+                      selectedDay: _selectedDay,
+                      onDaySelected: (day) =>
+                          setState(() => _selectedDay = day),
+                    ),
+                    const SizedBox(height: 24),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 4, bottom: 12),
+                      child: Text(
+                        'Classes Schedule',
+                        style: TextStyle(
+                          color: kLTextPrimary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 18,
+                        ),
+                      ),
+                    ),
+                    if (profile?.levelCode != null)
+                      ref
+                          .watch(
+                            coursesByLevelStreamProvider(profile!.levelCode!),
+                          )
+                          .when(
+                            data: (courses) {
+                              final todaySessions = <Map<String, dynamic>>[];
+                              for (final course in courses) {
+                                for (final session in course.sessions) {
+                                  if (DateUtils.isSameDay(
+                                    session.startTime,
+                                    _selectedDay,
+                                  )) {
+                                    todaySessions.add({
+                                      'course': course,
+                                      'session': session,
+                                    });
+                                  }
+                                }
+                              }
+                              return _buildSessions(todaySessions);
+                            },
+                            loading: () => const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                            error: (e, _) => Text('Error: $e'),
+                          )
+                    else
+                      const Center(child: Text('Level not assigned')),
+                  ],
+                ),
               ),
             ),
           ],
@@ -88,56 +112,57 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
     );
   }
 
-  Widget _buildClasses(List<Course> courses) {
-    if (courses.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(20),
-        child: Center(
-          child: Text(
-            'No classes today',
-            style: TextStyle(
-              color: kLTextPrimary,
-              fontWeight: FontWeight.w800,
-              fontSize: 18,
+  Widget _buildSessions(List<Map<String, dynamic>> sessions) {
+    if (sessions.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(40),
+        width: double.infinity,
+        decoration: kLCard(radius: 20),
+        child: Column(
+          children: [
+            Icon(
+              Icons.event_busy_rounded,
+              size: 48,
+              color: kLTextHint.withOpacity(0.5),
             ),
-          ),
+            const SizedBox(height: 16),
+            const Text(
+              'No classes scheduled\nfor this day',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: kLTextSecondary,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+            ),
+          ],
         ),
       );
     }
+
     return Column(
-      children: courses.map((course) {
+      children: sessions.map((data) {
+        final Course course = data['course'];
+        final Session session = data['session'];
+        final timeStr =
+            "${DateFormat('h:mm a').format(session.startTime)} - ${DateFormat('h:mm a').format(session.endTime)}";
+
         return StudentClassCard(
           courseCode: course.id,
-          onTap: () {},
           name: course.name,
-          room: 'room',
-          time: '',
-          isCanceled: false,
-          isOnline: false,
+          time: timeStr,
+          room: 'Hall A',
+          // Placeholder room
+          isOnline: session.status == SessionStatus.online,
+          isCanceled: session.status == SessionStatus.cancelled,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => CourseDetailScreen(course: course),
+            ),
+          ),
         );
       }).toList(),
     );
-  }
-
-  dynamic getCoursesIdsByLevelCode(String code, universities) {
-    final parts = code.split('/');
-    if (parts.length != 3) return [];
-    final uniCode = parts[0];
-    final progCode = parts[1];
-    final levelCode = parts[2];
-
-    for (final u in universities) {
-      if (u.code == uniCode) {
-        for (final p in u.programmes) {
-          if (p.code == progCode) {
-            for (final l in p.levels) {
-              if (l.code == levelCode) {
-                return l.courseIds;
-              }
-            }
-          }
-        }
-      }
-    }
   }
 }

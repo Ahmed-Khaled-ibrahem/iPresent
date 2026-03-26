@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/profile.dart';
 import '../../../providers/profile.dart';
 import '../../admin/home/admin_home_screen.dart';
+import '../../student/navigation.dart';
+import '../../teacher/navigation.dart';
 
 class RelinkPhoneScreen extends ConsumerStatefulWidget {
   final String oldPhoneModel;
@@ -107,7 +109,6 @@ class _RelinkPhoneScreenState extends ConsumerState<RelinkPhoneScreen>
 
               const SizedBox(height: 12),
 
-              /// Danger notice box
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
@@ -192,7 +193,7 @@ class _RelinkPhoneScreenState extends ConsumerState<RelinkPhoneScreen>
                           Navigator.pushAndRemoveUntil(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const AdminHomeScreen(),
+                              builder: (_) => const StudentNavigation(),
                             ),
                             (route) => false,
                           );
@@ -210,7 +211,7 @@ class _RelinkPhoneScreenState extends ConsumerState<RelinkPhoneScreen>
                           Navigator.pushAndRemoveUntil(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const AdminHomeScreen(),
+                              builder: (_) => const TeacherNavigation(),
                             ),
                             (route) => false,
                           );

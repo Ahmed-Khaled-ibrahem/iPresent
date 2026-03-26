@@ -1,29 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
 import 'package:ipresent/models/course_model.dart';
+import 'package:ipresent/providers/profile.dart';
 import 'package:ipresent/view/student/widgets/student_widgets.dart';
 import '../../../../../models/session.dart';
 import '../widgets/attendance_widgets.dart';
 
-class CourseDetailScreen extends StatelessWidget {
+class CourseDetailScreen extends ConsumerWidget {
   const CourseDetailScreen({super.key, required this.course});
 
   final Course course;
 
-  StudentBadgeStatus _sessionStatus(SessionStatus s) {
-    switch (s) {
-      case SessionStatus.cancelled:
-        return StudentBadgeStatus.present;
-      case SessionStatus.offline:
-        return StudentBadgeStatus.absent;
-      case SessionStatus.online:
-        return StudentBadgeStatus.late;
-    }
+  StudentBadgeStatus _sessionStatusMapping(SessionStatus s, bool isPresent) {
+    if (s == SessionStatus.cancelled) return StudentBadgeStatus.absent; // Can change based on requirement
+    return isPresent ? StudentBadgeStatus.present : StudentBadgeStatus.absent;
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(profileProvider);
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
@@ -36,32 +35,36 @@ class CourseDetailScreen extends StatelessWidget {
               absenceHours: 8,
               maxHours: 8,
             ),
-            // Expanded(
-            //   child: course.classes.isEmpty
-            //       ? const Center(
-            //           child: Text(
-            //             'No sessions recorded.',
-            //             style: TextStyle(
-            //               color: kLTextSecondary,
-            //               fontWeight: FontWeight.w600,
-            //             ),
-            //           ),
-            //         )
-            //       : ListView.builder(
-            //           padding: const EdgeInsets.fromLTRB(16, 24, 16, 40),
-            //           physics: const BouncingScrollPhysics(),
-            //           itemCount: course.classes.length,
-            //           itemBuilder: (context, i) {
-            //             final s = course.classes[i];
-            //             // return StudentSessionRow(
-            //             //   date: s.date,
-            //             //   time: s.timeRange,
-            //             //   status: _sessionStatus(s.status),
-            //             //   hasExcuse: s.hasExcuse,
-            //             // );
-            //           },
-            //         ),
-            // ),
+            Expanded(
+              child: course.sessions.isEmpty
+                  ? const Center(
+                      child: Text(
+                        'No sessions recorded.',
+                        style: TextStyle(
+                          color: kLTextSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: course.sessions.length,
+                      itemBuilder: (context, i) {
+                        final session = course.sessions[i];
+                        final isPresent = session.attendance.any((a) => a.userId == profile?.id);
+                        final dateStr = DateFormat('MMM d, yyyy').format(session.startTime);
+                        final timeStr = DateFormat('h:mm a').format(session.startTime);
+
+                        return StudentSessionRow(
+                          date: dateStr,
+                          time: timeStr,
+                          status: _sessionStatusMapping(session.status, isPresent),
+                          hasExcuse: false,
+                        );
+                      },
+                    ),
+            ),
           ],
         ),
       ),

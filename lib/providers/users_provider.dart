@@ -33,6 +33,16 @@ final instructorsStreamProvider = StreamProvider<List<Profile>>((ref) {
       .map((snap) => snap.docs.map((d) => Profile.fromFirebase(d)).toList());
 });
 
+final studentsByLevelProvider = StreamProvider.family<List<Profile>, String>((ref, levelCode) {
+  return ref
+      .watch(firestoreProvider)
+      .collection('profiles')
+      .where('role', isEqualTo: UserRole.student.name)
+      .where('levelCode', isEqualTo: levelCode)
+      .snapshots()
+      .map((snap) => snap.docs.map((d) => Profile.fromFirebase(d)).toList());
+});
+
 // ─── Users count by role ──────────────────────────────────────────────────────
 final userCountsProvider = Provider<AsyncValue<Map<String, int>>>((ref) {
   final usersAsync = ref.watch(allUsersStreamProvider);
