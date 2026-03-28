@@ -159,27 +159,23 @@ class _TeacherHomeScreenState extends ConsumerState<TeacherHomeScreen> {
                 fontSize: 15,
               ),
             ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            subtitle: Row(
               children: [
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.access_time_filled_rounded,
-                      size: 14,
+                const Icon(
+                  Icons.access_time_filled_rounded,
+                  size: 14,
+                  color: kLTextSecondary,
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    timeStr,
+                    style: const TextStyle(
                       color: kLTextSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
-                    const SizedBox(width: 4),
-                    Text(
-                      timeStr,
-                      style: const TextStyle(
-                        color: kLTextSecondary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/course_model.dart';
 import '../models/session.dart';
 import '../models/attendance_model.dart';
+import '../models/profile.dart';
+import 'profile.dart';
 
 final coursesStreamProvider = StreamProvider<List<Course>>((ref) {
   final firestore = FirebaseFirestore.instance;
@@ -10,14 +12,13 @@ final coursesStreamProvider = StreamProvider<List<Course>>((ref) {
   return firestore
       .collection('courses')
       .snapshots()
-      .map(
-        (snap) => snap.docs
-            .map((d) => Course.fromFirebase(d))
-            .toList(),
-      );
+      .map((snap) => snap.docs.map((d) => Course.fromFirebase(d)).toList());
 });
 
-final instructorCoursesProvider = StreamProvider.family<List<Course>, String>((ref, instructorId) {
+final instructorCoursesProvider = StreamProvider.family<List<Course>, String>((
+  ref,
+  instructorId,
+) {
   return FirebaseFirestore.instance
       .collection('courses')
       .where('instructorId', isEqualTo: instructorId)
@@ -25,20 +26,56 @@ final instructorCoursesProvider = StreamProvider.family<List<Course>, String>((r
       .map((snap) => snap.docs.map((d) => Course.fromFirebase(d)).toList());
 });
 
-final coursesByLevelStreamProvider = StreamProvider.family<List<Course>, String>((ref, levelCode) {
-  return FirebaseFirestore.instance
-      .collection('courses')
-      .where('levelCode', isEqualTo: levelCode)
-      .snapshots()
-      .map((snap) => snap.docs.map((d) => Course.fromFirebase(d)).toList());
-});
+final coursesByLevelStreamProvider =
+    StreamProvider.family<List<Course>, String>((ref, levelCode) {
+      return FirebaseFirestore.instance
+          .collection('courses')
+          .where('levelCode', isEqualTo: levelCode)
+          .snapshots()
+          .map((snap) => snap.docs.map((d) => Course.fromFirebase(d)).toList());
+    });
 
-final courseStreamProvider = StreamProvider.family<Course?, String>((ref, courseId) {
+final courseStreamProvider = StreamProvider.family<Course?, String>((
+  ref,
+  courseId,
+) {
   return FirebaseFirestore.instance
       .collection('courses')
       .doc(courseId)
       .snapshots()
       .map((doc) => doc.exists ? Course.fromFirebase(doc) : null);
+});
+
+final activeSessionsProvider = Provider<AsyncValue<List<(Course, Session)>>>((
+  ref,
+) {
+  final profile = ref.watch(profileProvider);
+  if (profile == null ||
+      profile.role != UserRole.student ||
+      profile.levelCode == null) {
+    return const AsyncValue.data([]);
+  }
+
+  final coursesAsync = ref.watch(
+    coursesByLevelStreamProvider(profile.levelCode!),
+  );
+
+  return coursesAsync.whenData((courses) {
+    final now = DateTime.now();
+    final List<(Course, Session)> active = [];
+
+    for (final course in courses) {
+      for (final session in course.sessions) {
+        if (session.status == SessionStatus.offline &&
+            session.recordMethod == RecordMethod.auto &&
+            now.isAfter(session.startTime) &&
+            now.isBefore(session.endTime)) {
+          active.add((course, session));
+        }
+      }
+    }
+    return active;
+  });
 });
 
 final coursesRepositoryProvider = Provider<CoursesRepository>((ref) {
@@ -71,9 +108,7 @@ class CoursesRepository {
     return docRef.id;
   }
 
-  Future<void> updateCourse({
-    required Course course,
-  }) async {
+  Future<void> updateCourse({required Course course}) async {
     await _coursesRef
         .doc(course.id)
         .set(course.toFirebase(), SetOptions(merge: true));
@@ -93,7 +128,9 @@ class CoursesRepository {
     if (sessionIndex == -1) return;
 
     final session = course.sessions[sessionIndex];
-    final attendanceIndex = session.attendance.indexWhere((a) => a.userId == userId);
+    final attendanceIndex = session.attendance.indexWhere(
+      (a) => a.userId == userId,
+    );
     if (attendanceIndex == -1) return;
 
     final attendance = session.attendance[attendanceIndex];
@@ -107,7 +144,9 @@ class CoursesRepository {
     );
 
     final updatedSessions = List<Session>.from(course.sessions);
-    final updatedAttendanceList = List<AttendanceModel>.from(session.attendance);
+    final updatedAttendanceList = List<AttendanceModel>.from(
+      session.attendance,
+    );
     updatedAttendanceList[attendanceIndex] = updatedAttendance;
 
     updatedSessions[sessionIndex] = Session(
@@ -140,10 +179,14 @@ class CoursesRepository {
     if (sessionIndex == -1) return;
 
     final session = course.sessions[sessionIndex];
-    final attendanceIndex = session.attendance.indexWhere((a) => a.userId == userId);
+    final attendanceIndex = session.attendance.indexWhere(
+      (a) => a.userId == userId,
+    );
 
     final updatedSessions = List<Session>.from(course.sessions);
-    final updatedAttendanceList = List<AttendanceModel>.from(session.attendance);
+    final updatedAttendanceList = List<AttendanceModel>.from(
+      session.attendance,
+    );
 
     if (attendanceIndex == -1) {
       final newAttendance = AttendanceModel(
@@ -162,7 +205,8 @@ class CoursesRepository {
         id: attendance.id,
         userId: attendance.userId,
         attendanceTime: attendance.attendanceTime,
-        status: attendance.status, // Preserve status (should be absent mostly)
+        status: attendance.status,
+        // Preserve status (should be absent mostly)
         excuseStatus: ExcuseStatus.underReview,
         excuseText: excuseText,
         excuseType: excuseType,
@@ -229,10 +273,14 @@ class CoursesRepository {
     if (sessionIndex == -1) return;
 
     final session = course.sessions[sessionIndex];
-    final attendanceIndex = session.attendance.indexWhere((a) => a.userId == userId);
+    final attendanceIndex = session.attendance.indexWhere(
+      (a) => a.userId == userId,
+    );
 
     final updatedSessions = List<Session>.from(course.sessions);
-    final updatedAttendanceList = List<AttendanceModel>.from(session.attendance);
+    final updatedAttendanceList = List<AttendanceModel>.from(
+      session.attendance,
+    );
 
     if (attendanceIndex == -1) {
       // Create new attendance record

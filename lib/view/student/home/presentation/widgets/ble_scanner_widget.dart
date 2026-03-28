@@ -1,11 +1,17 @@
 import 'dart:io';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../../../../../models/notification_model.dart';
 import '../../../../../providers/auto_attendance.dart';
 import '../../../../../models/ble_device_model.dart';
 import '../../../../../providers/ble_scanner_provider.dart';
+import '../../../../../providers/notifications_provider.dart';
+import '../../../../../providers/profile.dart';
+import '../../../../../providers/courses_provider.dart';
+import '../../../../../models/attendance_model.dart';
 
 class BleScannerWidget extends ConsumerStatefulWidget {
   const BleScannerWidget({super.key});
@@ -15,6 +21,8 @@ class BleScannerWidget extends ConsumerStatefulWidget {
 }
 
 class BleScannerWidgetState extends ConsumerState<BleScannerWidget> {
+  final Set<String> _processedSessions = {};
+
   @override
   void initState() {
     super.initState();
@@ -29,10 +37,7 @@ class BleScannerWidgetState extends ConsumerState<BleScannerWidget> {
         Permission.location,
       ].request();
     } else if (Platform.isIOS) {
-      await [
-        Permission.bluetooth,
-        Permission.location,
-      ].request();
+      await [Permission.bluetooth, Permission.location].request();
     }
   }
 
@@ -44,6 +49,56 @@ class BleScannerWidgetState extends ConsumerState<BleScannerWidget> {
     final devicesAsync = ref.watch(firebaseDevicesProvider);
     final selected = ref.watch(selectedDeviceProvider);
     final scanResult = ref.watch(selectedScanResultProvider);
+
+    ref.listen(selectedScanResultProvider, (prev, next) {
+      if (next != null && next.proximity == BleProximity.close) {
+        final profile = ref.read(profileProvider);
+        if (profile == null) return;
+
+        final activeSessionsAsync = ref.read(activeSessionsProvider);
+        activeSessionsAsync.whenData((activeSessions) {
+          for (final (course, session) in activeSessions) {
+            if (_processedSessions.contains(session.id)) continue;
+
+            final isRecorded = session.attendance.any(
+              (a) =>
+                  a.userId == profile.id &&
+                  a.status == AttendanceStatus.present,
+            );
+
+            if (!isRecorded) {
+              _processedSessions.add(session.id);
+              debugPrint(
+                '[AutoAttendance] Recording attendance for course: ${course.name}',
+              );
+
+              ref
+                  .read(coursesRepositoryProvider)
+                  .updateStudentAttendanceStatus(
+                    courseId: course.id,
+                    sessionId: session.id,
+                    userId: profile.id,
+                    status: AttendanceStatus.present,
+                  );
+
+              final notifCtrl = ref.read(notificationsRepositoryProvider);
+              final user = FirebaseAuth.instance.currentUser;
+              notifCtrl.addNotification(
+                NotificationModel(
+                  id: 'd',
+                  userId: user!.uid,
+                  title: 'Attendance recorded',
+                  message:
+                      'Attendance at ${course.name} has been recorded successfully',
+                  time: DateTime.now(),
+                  isRead: false,
+                ),
+              );
+            }
+          }
+        });
+      }
+    });
 
     return StreamBuilder<BluetoothAdapterState>(
       stream: FlutterBluePlus.adapterState,
@@ -58,9 +113,7 @@ class BleScannerWidgetState extends ConsumerState<BleScannerWidget> {
         }
 
         if (!isAutoAttendanceOn) {
-          return const _EmptyState(
-            message: 'Auto attendance is disabled.',
-          );
+          return const _EmptyState(message: 'Auto attendance is disabled.');
         }
 
         return devicesAsync.when(

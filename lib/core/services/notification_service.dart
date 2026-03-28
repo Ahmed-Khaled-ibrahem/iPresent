@@ -20,7 +20,7 @@ class NotificationService {
         );
     // Initialize local notifications for foreground
     const initializationSettingsAndroid = AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
+      '@mipmap/launcher_icon',
     );
     const initializationSettingsIOS = DarwinInitializationSettings();
     const initializationSettings = InitializationSettings(
@@ -88,7 +88,6 @@ class NotificationService {
     required String body,
     String? payload,
   }) async {
-    print('showing notification');
     const androidDetails = AndroidNotificationDetails(
       'ipresent_notifications',
       'iPresent Notifications',

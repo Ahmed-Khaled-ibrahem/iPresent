@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/profile.dart';
@@ -5,6 +6,7 @@ import '../../../providers/profile.dart';
 import '../../admin/home/admin_home_screen.dart';
 import '../../student/navigation.dart';
 import '../../teacher/navigation.dart';
+import '../../welcome_screen/welcome_screen.dart';
 
 class RelinkPhoneScreen extends ConsumerStatefulWidget {
   final String oldPhoneModel;
@@ -512,6 +514,29 @@ class _RelinkPhoneScreenState extends ConsumerState<RelinkPhoneScreen>
                                         ),
                                       ),
                                     ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextButton.icon(
+                                onPressed: () async {
+                                  await FirebaseAuth.instance.signOut();
+                                  if (context.mounted) {
+                                    Navigator.pushAndRemoveUntil(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => const WelcomeScreen(),
+                                      ),
+                                      (route) => false,
+                                    );
+                                  }
+                                },
+                                icon: Icon(Icons.logout_rounded),
+                                label: Text(
+                                  "Sign Out",
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
