@@ -35,6 +35,7 @@ class BleScannerWidgetState extends ConsumerState<BleScannerWidget> {
         Permission.bluetoothScan,
         Permission.bluetoothConnect,
         Permission.location,
+        Permission.locationWhenInUse,
       ].request();
     } else if (Platform.isIOS) {
       await [Permission.bluetooth, Permission.location].request();
