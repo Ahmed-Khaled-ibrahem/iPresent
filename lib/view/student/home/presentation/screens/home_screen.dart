@@ -7,11 +7,11 @@ import 'package:ipresent/providers/auto_attendance.dart';
 import 'package:ipresent/providers/profile.dart';
 import 'package:ipresent/providers/courses_provider.dart';
 import 'package:ipresent/models/session.dart';
-import 'package:ipresent/view/student/notifications/presentation/screens/notifications_screen.dart';
 import 'package:ipresent/view/student/attendance/presentation/screens/course_detail_screen.dart';
 import '../../../../../providers/notifications_provider.dart';
 import '../../../../../models/course_model.dart';
 import '../../../../teacher/notifications/presentation/screens/notifications_screen.dart';
+import '../widgets/ble_scanner_widget.dart';
 import '../widgets/home_widgets.dart';
 
 class StudentHomeScreen extends ConsumerStatefulWidget {
@@ -46,7 +46,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                 ),
               ),
               bottom: autoAttendance.when(
-                data: (isConnected) => BleStatusCard(isConnected: isConnected),
+                data: (isConnected) => BleScannerWidget(),
                 error: (_, __) => const SizedBox(),
                 loading: () => const LinearProgressIndicator(),
               ),

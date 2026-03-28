@@ -7,6 +7,14 @@
 <key>NSUserNotificationUsageDescription</key>
 <string>This app needs notifications</string>
 
+<!-- Required: BLE usage description shown to the user -->
+<key>NSBluetoothAlwaysUsageDescription</key>
+<string>iPresent uses Bluetooth to detect nearby attendance readers.</string>
+
+<!-- Required on iOS 12 and below -->
+<key>NSBluetoothPeripheralUsageDescription</key>
+<string>iPresent uses Bluetooth to detect nearby attendance readers.</string>
+
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
