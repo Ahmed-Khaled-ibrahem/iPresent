@@ -3,11 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
 import 'package:ipresent/models/attendance_model.dart';
-import 'package:ipresent/models/profile.dart';
 import 'package:ipresent/providers/courses_provider.dart';
 import 'package:ipresent/providers/excuses_provider.dart';
 import 'package:ipresent/providers/profile.dart';
-import 'package:ipresent/view/student/widgets/student_widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class TeacherExcusesScreen extends ConsumerWidget {
@@ -16,7 +14,9 @@ class TeacherExcusesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
-    final pendingExcusesAsync = ref.watch(pendingExcusesProvider(profile?.id ?? ''));
+    final pendingExcusesAsync = ref.watch(
+      pendingExcusesProvider(profile?.id ?? ''),
+    );
 
     return Scaffold(
       backgroundColor: kLBg,
@@ -84,7 +84,11 @@ class TeacherExcusesScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildExcuseCard(BuildContext context, WidgetRef ref, ExcuseInfo info) {
+  Widget _buildExcuseCard(
+    BuildContext context,
+    WidgetRef ref,
+    ExcuseInfo info,
+  ) {
     final session = info.course.sessions[info.sessionIndex];
     final dateStr = DateFormat('MMM d, yyyy').format(session.startTime);
 
@@ -99,7 +103,10 @@ class TeacherExcusesScreen extends ConsumerWidget {
             leading: Container(
               width: 44,
               height: 44,
-              decoration: const BoxDecoration(color: kLBg, shape: BoxShape.circle),
+              decoration: const BoxDecoration(
+                color: kLBg,
+                shape: BoxShape.circle,
+              ),
               child: const Icon(Icons.person_rounded, color: kPrimary),
             ),
             title: Text(
@@ -138,7 +145,9 @@ class TeacherExcusesScreen extends ConsumerWidget {
                         } else {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Could not open file URL')),
+                              const SnackBar(
+                                content: Text('Could not open file URL'),
+                              ),
                             );
                           }
                         }
@@ -148,7 +157,11 @@ class TeacherExcusesScreen extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Row(
                           children: [
-                            const Icon(Icons.picture_as_pdf_rounded, color: kDanger, size: 28),
+                            const Icon(
+                              Icons.picture_as_pdf_rounded,
+                              color: kDanger,
+                              size: 28,
+                            ),
                             const SizedBox(width: 12),
                             const Expanded(
                               child: Text(
@@ -161,7 +174,11 @@ class TeacherExcusesScreen extends ConsumerWidget {
                                 ),
                               ),
                             ),
-                            Icon(Icons.open_in_new_rounded, size: 18, color: kLTextSecondary.withOpacity(0.5)),
+                            Icon(
+                              Icons.open_in_new_rounded,
+                              size: 18,
+                              color: kLTextSecondary.withOpacity(0.5),
+                            ),
                           ],
                         ),
                       ),
@@ -183,26 +200,38 @@ class TeacherExcusesScreen extends ConsumerWidget {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => _handleExcuse(ref, info, ExcuseStatus.rejected),
+                    onPressed: () =>
+                        _handleExcuse(ref, info, ExcuseStatus.rejected),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: kDanger,
                       side: const BorderSide(color: kDanger),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    child: const Text('Decline', style: TextStyle(fontWeight: FontWeight.w800)),
+                    child: const Text(
+                      'Decline',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () => _handleExcuse(ref, info, ExcuseStatus.approved),
+                    onPressed: () =>
+                        _handleExcuse(ref, info, ExcuseStatus.approved),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: kSuccess,
                       foregroundColor: Colors.white,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    child: const Text('Accept', style: TextStyle(fontWeight: FontWeight.w800)),
+                    child: const Text(
+                      'Accept',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
                   ),
                 ),
               ],
@@ -213,7 +242,11 @@ class TeacherExcusesScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _handleExcuse(WidgetRef ref, ExcuseInfo info, ExcuseStatus status) async {
+  Future<void> _handleExcuse(
+    WidgetRef ref,
+    ExcuseInfo info,
+    ExcuseStatus status,
+  ) async {
     final repo = ref.read(coursesRepositoryProvider);
     await repo.updateAttendanceStatus(
       courseId: info.course.id,
@@ -245,10 +278,7 @@ class TeacherExcusesScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           const Text(
             'No pending excuses at the moment.',
-            style: TextStyle(
-              color: kLTextSecondary,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: kLTextSecondary, fontSize: 14),
           ),
         ],
       ),

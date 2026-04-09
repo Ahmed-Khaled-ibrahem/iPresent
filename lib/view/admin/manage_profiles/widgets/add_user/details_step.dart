@@ -100,7 +100,7 @@ class _DetailsStepState extends ConsumerState<DetailsStep> {
           child: const Row(
             children: [
               Icon(Icons.info_rounded, color: kPrimary, size: 20),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Text(
                   'Review all information before submitting. Account creation uses Firebase Authentication.',

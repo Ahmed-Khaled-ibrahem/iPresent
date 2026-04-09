@@ -675,15 +675,27 @@ class _CourseManagementScreenState
         final student = students[i];
         final rowIndex = 4 + i;
 
-        sheet.cell(
-          CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex),
-        )..value = TextCellValue(student.universityId ?? 'N/A');
-        sheet.cell(
-          CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex),
-        )..value = TextCellValue(student.firstName ?? 'N/A');
-        sheet.cell(
-          CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIndex),
-        )..value = TextCellValue(student.lastName ?? 'N/A');
+        sheet
+            .cell(
+              CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex),
+            )
+            .value = TextCellValue(
+          student.universityId ?? 'N/A',
+        );
+        sheet
+            .cell(
+              CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex),
+            )
+            .value = TextCellValue(
+          student.firstName ?? 'N/A',
+        );
+        sheet
+            .cell(
+              CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIndex),
+            )
+            .value = TextCellValue(
+          student.lastName ?? 'N/A',
+        );
 
         int presentCount = 0;
         int absentCount = 0;

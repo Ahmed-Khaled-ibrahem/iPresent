@@ -196,7 +196,7 @@ class _CoursesEmptyState extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-           const SectionHeader('No courses yet'),
+          const SectionHeader('No courses yet'),
           Text(
             'Add your first course in Firestore (`courses`).',
             style: TextStyle(
@@ -237,11 +237,7 @@ class _CourseTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: kPrimary.withOpacity(0.25)),
             ),
-            child: const Icon(
-              Icons.book_rounded,
-              color: kPrimary,
-              size: 20,
-            ),
+            child: const Icon(Icons.book_rounded, color: kPrimary, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -281,18 +277,12 @@ class _CourseTile extends StatelessWidget {
           IconButton(
             tooltip: 'Edit',
             onPressed: () => onEdit(),
-            icon: const Icon(
-              Icons.edit_rounded,
-              color: kPrimary,
-            ),
+            icon: const Icon(Icons.edit_rounded, color: kPrimary),
           ),
           IconButton(
             tooltip: 'Delete',
             onPressed: () => onDelete(),
-            icon: const Icon(
-              Icons.delete_outline_rounded,
-              color: kDanger,
-            ),
+            icon: const Icon(Icons.delete_outline_rounded, color: kDanger),
           ),
         ],
       ),
@@ -304,10 +294,7 @@ class _AddEditCourseDialog extends StatefulWidget {
   final CoursesRepository repository;
   final Course? initial;
 
-  const _AddEditCourseDialog({
-    required this.repository,
-    required this.initial,
-  });
+  const _AddEditCourseDialog({required this.repository, required this.initial});
 
   @override
   State<_AddEditCourseDialog> createState() => _AddEditCourseDialogState();
@@ -421,8 +408,9 @@ class _AddEditCourseDialogState extends State<_AddEditCourseDialog> {
                       label: 'Name',
                       controller: _nameCtrl,
                       prefixIcon: Icons.label_rounded,
-                      validator: (v) =>
-                          v == null || v.trim().isEmpty ? 'Name is required' : null,
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? 'Name is required'
+                          : null,
                     ),
                     const SizedBox(height: 14),
                     Row(
@@ -440,12 +428,14 @@ class _AddEditCourseDialogState extends State<_AddEditCourseDialog> {
                         const SizedBox(width: 8),
                         TextButton(
                           onPressed: () async {
-                             final selectedId = await showModalBottomSheet<String>(
-                              context: context,
-                              isScrollControlled: true,
-                              backgroundColor: Colors.transparent,
-                              builder: (context) => const GroupSelectorBottomSheet(),
-                            );
+                            final selectedId =
+                                await showModalBottomSheet<String>(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
+                                  builder: (context) =>
+                                      const GroupSelectorBottomSheet(),
+                                );
                             if (selectedId != null) {
                               setState(() => _levelCodeCtrl.text = selectedId);
                             }
@@ -460,16 +450,20 @@ class _AddEditCourseDialogState extends State<_AddEditCourseDialog> {
                         Expanded(
                           child: InkWell(
                             onTap: () async {
-                              final instructor = await showModalBottomSheet<Profile>(
-                                context: context,
-                                isScrollControlled: true,
-                                backgroundColor: Colors.transparent,
-                                builder: (context) => const InstructorSelectorBottomSheet(),
-                              );
+                              final instructor =
+                                  await showModalBottomSheet<Profile>(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    backgroundColor: Colors.transparent,
+                                    builder: (context) =>
+                                        const InstructorSelectorBottomSheet(),
+                                  );
                               if (instructor != null) {
                                 setState(() {
                                   _instructorId = instructor.id;
-                                  _instructorName = '${instructor.firstName ?? ''} ${instructor.lastName ?? ''}'.trim();
+                                  _instructorName =
+                                      '${instructor.firstName ?? ''} ${instructor.lastName ?? ''}'
+                                          .trim();
                                 });
                               }
                             },
@@ -485,28 +479,40 @@ class _AddEditCourseDialogState extends State<_AddEditCourseDialog> {
                                 children: [
                                   Icon(
                                     Icons.psychology_rounded,
-                                    color: _instructorId != null ? kPrimary : kLTextSecondary,
+                                    color: _instructorId != null
+                                        ? kPrimary
+                                        : kLTextSecondary,
                                     size: 20,
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           'Instructor',
                                           style: TextStyle(
-                                            color: kLTextSecondary.withOpacity(0.8),
+                                            color: kLTextSecondary.withOpacity(
+                                              0.8,
+                                            ),
                                             fontSize: 11,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
                                         Text(
-                                          _instructorName ?? (isEdit && _instructorId != null ? 'Loading...' : 'Assign Instructor'),
+                                          _instructorName ??
+                                              (isEdit && _instructorId != null
+                                                  ? 'Loading...'
+                                                  : 'Assign Instructor'),
                                           style: TextStyle(
-                                            color: _instructorId != null ? kLTextPrimary : kLTextSecondary,
+                                            color: _instructorId != null
+                                                ? kLTextPrimary
+                                                : kLTextSecondary,
                                             fontSize: 14,
-                                            fontWeight: _instructorId != null ? FontWeight.w700 : FontWeight.w500,
+                                            fontWeight: _instructorId != null
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
                                           ),
                                         ),
                                       ],
@@ -518,12 +524,18 @@ class _AddEditCourseDialogState extends State<_AddEditCourseDialog> {
                                         _instructorId = null;
                                         _instructorName = null;
                                       }),
-                                      icon: const Icon(Icons.clear_rounded, size: 18),
+                                      icon: const Icon(
+                                        Icons.clear_rounded,
+                                        size: 18,
+                                      ),
                                       padding: EdgeInsets.zero,
                                       constraints: const BoxConstraints(),
                                     )
                                   else
-                                    const Icon(Icons.chevron_right_rounded, color: kLTextSecondary),
+                                    const Icon(
+                                      Icons.chevron_right_rounded,
+                                      color: kLTextSecondary,
+                                    ),
                                 ],
                               ),
                             ),
@@ -582,11 +594,7 @@ class _InstructorLabel extends ConsumerWidget {
         final name = '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim();
         return Row(
           children: [
-            const Icon(
-              Icons.psychology_rounded,
-              size: 13,
-              color: kPrimary,
-            ),
+            const Icon(Icons.psychology_rounded, size: 13, color: kPrimary),
             const SizedBox(width: 5),
             Text(
               'Dr. $name',
@@ -623,11 +631,7 @@ class _ConfirmDeleteCourseDialog extends StatelessWidget {
               color: kDanger.withOpacity(0.14),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
-              Icons.warning_rounded,
-              color: kDanger,
-              size: 22,
-            ),
+            child: const Icon(Icons.warning_rounded, color: kDanger, size: 22),
           ),
           const SizedBox(width: 12),
           const Text(
@@ -641,7 +645,7 @@ class _ConfirmDeleteCourseDialog extends StatelessWidget {
         ],
       ),
       content: Text(
-        'This will permanently delete `${title}` and all its sessions from Firestore.',
+        'This will permanently delete `$title` and all its sessions from Firestore.',
         style: const TextStyle(
           color: kLTextSecondary,
           fontSize: 14,

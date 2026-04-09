@@ -251,13 +251,14 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
                     id: 'd',
                     userId: user!.uid,
                     title: 'Record method changed',
-                    message: 'Successfully changed to ${newMethod.name.toUpperCase()}',
+                    message:
+                        'Successfully changed to ${newMethod.name.toUpperCase()}',
                     time: DateTime.now(),
                     isRead: false,
                   ),
                 );
               },
-              activeColor: Colors.white,
+              activeThumbColor: Colors.white,
               activeTrackColor: kSuccess,
               inactiveThumbColor: Colors.white,
               inactiveTrackColor: Colors.white.withOpacity(0.3),

@@ -141,9 +141,8 @@ class LevelsManagementScreen extends ConsumerWidget {
                                 onDelete: () async {
                                   final confirmed = await showDialog<bool>(
                                     context: context,
-                                    builder: (_) => _ConfirmDeleteDialog(
-                                      title: group.name,
-                                    ),
+                                    builder: (_) =>
+                                        _ConfirmDeleteDialog(title: group.name),
                                   );
                                   if (confirmed != true) return;
                                   await groupsRepo.deleteGroup(group.id);
@@ -232,11 +231,7 @@ class _GroupTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: kPrimary.withOpacity(0.25)),
             ),
-            child: const Icon(
-              Icons.school_rounded,
-              color: kPrimary,
-              size: 20,
-            ),
+            child: const Icon(Icons.school_rounded, color: kPrimary, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -273,18 +268,12 @@ class _GroupTile extends StatelessWidget {
           IconButton(
             tooltip: 'Edit',
             onPressed: () => onEdit(),
-            icon: Icon(
-              Icons.edit_rounded,
-              color: kPrimary,
-            ),
+            icon: Icon(Icons.edit_rounded, color: kPrimary),
           ),
           IconButton(
             tooltip: 'Delete',
             onPressed: () => onDelete(),
-            icon: Icon(
-              Icons.delete_outline_rounded,
-              color: kDanger,
-            ),
+            icon: Icon(Icons.delete_outline_rounded, color: kDanger),
           ),
         ],
       ),
@@ -296,10 +285,7 @@ class _AddEditGroupDialog extends StatefulWidget {
   final GroupsRepository repository;
   final UniversityDataModel? initial;
 
-  const _AddEditGroupDialog({
-    required this.repository,
-    required this.initial,
-  });
+  const _AddEditGroupDialog({required this.repository, required this.initial});
 
   @override
   State<_AddEditGroupDialog> createState() => _AddEditGroupDialogState();
@@ -420,8 +406,9 @@ class _AddEditGroupDialogState extends State<_AddEditGroupDialog> {
                       label: 'Name',
                       controller: _nameCtrl,
                       prefixIcon: Icons.label_rounded,
-                      validator: (v) =>
-                          v == null || v.trim().isEmpty ? 'Name is required' : null,
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? 'Name is required'
+                          : null,
                     ),
                     const SizedBox(height: 14),
                     AppTextField(
@@ -437,8 +424,9 @@ class _AddEditGroupDialogState extends State<_AddEditGroupDialog> {
                       label: 'Level',
                       controller: _levelCtrl,
                       prefixIcon: Icons.layers_rounded,
-                      validator: (v) =>
-                          v == null || v.trim().isEmpty ? 'Level is required' : null,
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? 'Level is required'
+                          : null,
                     ),
                     const SizedBox(height: 14),
                     AppTextField(
@@ -454,8 +442,9 @@ class _AddEditGroupDialogState extends State<_AddEditGroupDialog> {
                       label: 'Degree',
                       controller: _degreeCtrl,
                       prefixIcon: Icons.school_rounded,
-                      validator: (v) =>
-                          v == null || v.trim().isEmpty ? 'Degree is required' : null,
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? 'Degree is required'
+                          : null,
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 14),
@@ -511,11 +500,7 @@ class _ConfirmDeleteDialog extends StatelessWidget {
               color: kDanger.withOpacity(0.14),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
-              Icons.warning_rounded,
-              color: kDanger,
-              size: 22,
-            ),
+            child: const Icon(Icons.warning_rounded, color: kDanger, size: 22),
           ),
           const SizedBox(width: 12),
           Text(
@@ -529,12 +514,8 @@ class _ConfirmDeleteDialog extends StatelessWidget {
         ],
       ),
       content: Text(
-        'This will permanently delete `${title}` from Firestore.',
-        style: TextStyle(
-          color: kLTextSecondary,
-          fontSize: 14,
-          height: 1.5,
-        ),
+        'This will permanently delete `$title` from Firestore.',
+        style: TextStyle(color: kLTextSecondary, fontSize: 14, height: 1.5),
       ),
       actions: [
         TextButton(
@@ -561,4 +542,3 @@ class _ConfirmDeleteDialog extends StatelessWidget {
     );
   }
 }
-

@@ -1,11 +1,9 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ipresent/view/welcome_screen/welcome_screen.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'core/helpers/logs/log_app.dart';
 import 'core/shared/app_error_widget.dart';
 import 'core/services/notification_service.dart';
@@ -22,7 +20,7 @@ void main() {
       );
 
       await NotificationService.initialize();
-      await NotificationService.getToken(); // Initial token retrieval if possible
+      await NotificationService.getToken();
       // setting orientation
       await SystemChrome.setPreferredOrientations([
         DeviceOrientation.portraitUp,
@@ -63,4 +61,3 @@ class IPresentApp extends ConsumerWidget {
     );
   }
 }
-
