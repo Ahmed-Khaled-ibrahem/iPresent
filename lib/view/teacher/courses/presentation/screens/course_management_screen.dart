@@ -57,22 +57,22 @@ class _CourseManagementScreenState
           ),
         ],
       ),
-      floatingActionButton: _selectedTab == 0
-          ? FloatingActionButton.extended(
-              onPressed: () => _showAddSessionDialog(
-                context,
-                ref,
-                courseAsync.asData?.value ?? widget.course,
-              ),
-              label: const Text(
-                'Add Session',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-              icon: const Icon(Icons.add_rounded),
-              backgroundColor: kPrimary,
-              foregroundColor: Colors.white,
-            )
-          : null,
+      // floatingActionButton: _selectedTab == 0
+      //     ? FloatingActionButton.extended(
+      //         onPressed: () => _showAddSessionDialog(
+      //           context,
+      //           ref,
+      //           courseAsync.asData?.value ?? widget.course,
+      //         ),
+      //         label: const Text(
+      //           'Add Session',
+      //           style: TextStyle(fontWeight: FontWeight.w700),
+      //         ),
+      //         icon: const Icon(Icons.add_rounded),
+      //         backgroundColor: kPrimary,
+      //         foregroundColor: Colors.white,
+      //       )
+      //     : null,
     );
   }
 

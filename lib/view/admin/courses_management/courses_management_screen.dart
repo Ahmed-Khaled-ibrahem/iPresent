@@ -592,19 +592,22 @@ class _InstructorLabel extends ConsumerWidget {
       data: (user) {
         if (user == null) return const SizedBox.shrink();
         final name = '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim();
-        return Row(
-          children: [
-            const Icon(Icons.psychology_rounded, size: 13, color: kPrimary),
-            const SizedBox(width: 5),
-            Text(
-              'Dr. $name',
-              style: const TextStyle(
-                color: kPrimary,
-                fontWeight: FontWeight.w700,
-                fontSize: 11,
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              const Icon(Icons.psychology_rounded, size: 13, color: kPrimary),
+              const SizedBox(width: 5),
+              Text(
+                'Dr. $name',
+                style: const TextStyle(
+                  color: kPrimary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 11,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
       loading: () => const ShimmerSkeleton(height: 14, borderRadius: 4),

@@ -4,6 +4,7 @@ import '../models/course_model.dart';
 import '../models/session.dart';
 import '../models/attendance_model.dart';
 import '../models/profile.dart';
+import '../view/admin/courses_management/mockup/course_timing.dart';
 import 'profile.dart';
 
 final coursesStreamProvider = StreamProvider<List<Course>>((ref) {
@@ -101,7 +102,7 @@ class CoursesRepository {
       name: name,
       levelCode: levelCode,
       instructorId: instructorId,
-      sessions: [],
+      sessions: defaultSessions,
     );
 
     await docRef.set(course.toFirebase());
