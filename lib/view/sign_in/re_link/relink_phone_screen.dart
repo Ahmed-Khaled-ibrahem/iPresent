@@ -149,7 +149,7 @@ class _RelinkPhoneScreenState extends ConsumerState<RelinkPhoneScreen>
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      "Use this action wisely. After relinking, you won't be able to do it again for 7 days.",
+                      "Use this action wisely. After relinking, you won't be able to do it again for 3 days.",
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12,
@@ -252,7 +252,7 @@ class _RelinkPhoneScreenState extends ConsumerState<RelinkPhoneScreen>
         .difference(widget.lastTimeLinked)
         .inDays;
 
-    final bool canRelink = remainingDays >= 7;
+    final bool canRelink = remainingDays >= 3;
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -466,7 +466,7 @@ class _RelinkPhoneScreenState extends ConsumerState<RelinkPhoneScreen>
                                 Padding(
                                   padding: const EdgeInsets.all(8.0),
                                   child: Text(
-                                    "You can relink your phone only once a week, try again in ${(remainingDays - 7).abs()} days",
+                                    "You can relink your phone only once a week, try again in ${(remainingDays - 3).abs()} days",
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: 12,

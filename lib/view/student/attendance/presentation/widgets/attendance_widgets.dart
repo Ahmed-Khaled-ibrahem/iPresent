@@ -42,12 +42,18 @@ class AttendanceHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  _HeaderChip(icon: Icons.layers_rounded, label: level),
-                  const SizedBox(width: 8),
-                  _HeaderChip(icon: Icons.calendar_today_rounded, label: term),
-                ],
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _HeaderChip(icon: Icons.layers_rounded, label: level),
+                    const SizedBox(width: 8),
+                    _HeaderChip(
+                      icon: Icons.calendar_today_rounded,
+                      label: term,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

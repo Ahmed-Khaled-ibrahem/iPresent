@@ -2,19 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-<key>FirebaseMessagingAutoInitEnabled</key>
-<true/>
-<key>NSUserNotificationUsageDescription</key>
-<string>This app needs notifications</string>
-
-<!-- Required: BLE usage description shown to the user -->
-<key>NSBluetoothAlwaysUsageDescription</key>
-<string>iPresent uses Bluetooth to detect nearby attendance readers.</string>
-
-<!-- Required on iOS 12 and below -->
-<key>NSBluetoothPeripheralUsageDescription</key>
-<string>iPresent uses Bluetooth to detect nearby attendance readers.</string>
-
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -35,7 +24,17 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FirebaseMessagingAutoInitEnabled</key>
+	<true/>
 	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>iPresent uses Bluetooth to detect nearby attendance readers.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>iPresent uses Bluetooth to detect nearby attendance readers.</string>
+	<key>NSUserNotificationUsageDescription</key>
+	<string>This app needs notifications</string>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
@@ -54,9 +53,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
-	<true/>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
 </dict>
 </plist>
