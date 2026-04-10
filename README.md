@@ -34,9 +34,9 @@
 # v 0.0.7
 - home page edits, not completed yet
 
-edits : 
-- for student missing be declined with notification and dot on icon 
-- for instructor, another tab show the previous excuses
+edits :
+- ## for student missing be declined with notification and dot on icon  ##### done 
+- ## for instructor, another tab show the previous excuses ##### done
 - ## subjects, tables in profile for both ##### done
 - ## instructor cant add , subjects time are constant ##### done
 - before the class beggine by 5 minues send notification

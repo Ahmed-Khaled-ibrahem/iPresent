@@ -221,7 +221,7 @@ class _SubmittedTab extends ConsumerWidget {
                 badgeStatus = StudentBadgeStatus.approved;
                 break;
               case ExcuseStatus.rejected:
-                badgeStatus = StudentBadgeStatus.missing;
+                badgeStatus = StudentBadgeStatus.declined;
                 break;
               case ExcuseStatus.underReview:
               case ExcuseStatus.missing:

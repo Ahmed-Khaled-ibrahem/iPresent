@@ -14,6 +14,7 @@ enum StudentBadgeStatus {
   deprived,
   active,
   notActive,
+  declined,
 }
 
 class StudentStatusBadge extends StatelessWidget {
@@ -89,6 +90,12 @@ class StudentStatusBadge extends StatelessWidget {
           'INACTIVE',
           kLTextSecondary,
           Icons.wifi_off_rounded,
+        );
+      case StudentBadgeStatus.declined:
+        return const _BadgeConfig(
+          'DECLINED',
+          kDanger,
+          Icons.cancel_rounded,
         );
     }
   }

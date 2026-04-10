@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ipresent/core/services/notification_service.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
+import 'package:ipresent/providers/excuses_provider.dart';
+import 'package:ipresent/providers/profile.dart';
 import 'home/presentation/screens/home_screen.dart';
 import 'profile/presentation/screens/profile_screen.dart';
 import 'courses/presentation/screens/courses_screen.dart';
 import 'excuses/presentation/screens/teacher_excuses_screen.dart';
 
-class TeacherNavigation extends StatefulWidget {
+class TeacherNavigation extends ConsumerStatefulWidget {
   const TeacherNavigation({super.key});
 
   @override
-  State<TeacherNavigation> createState() => _TeacherNavigationState();
+  ConsumerState<TeacherNavigation> createState() => _TeacherNavigationState();
 }
 
-class _TeacherNavigationState extends State<TeacherNavigation> {
+class _TeacherNavigationState extends ConsumerState<TeacherNavigation> {
   int _currentIndex = 0;
 
   final _screens = const [
@@ -22,8 +26,33 @@ class _TeacherNavigationState extends State<TeacherNavigation> {
     TeacherProfileScreen(),
   ];
 
+  bool _showExcuseBadge = false;
+
   @override
   Widget build(BuildContext context) {
+    final profile = ref.watch(profileProvider);
+
+    if (profile?.id != null) {
+      ref.listen(pendingExcusesProvider(profile!.id), (previous, next) {
+        if (next.hasValue && previous?.hasValue == true) {
+          final newCount = next.value!.length;
+          final oldCount = previous!.value!.length;
+          if (newCount > oldCount) {
+            NotificationService.showLocalNotification(
+              id: DateTime.now().millisecondsSinceEpoch ~/ 1000 % 100000,
+              title: 'New Student Excuse',
+              body: 'A student has submitted a new excuse for review.',
+            );
+            if (_currentIndex != 2) {
+               WidgetsBinding.instance.addPostFrameCallback((_) {
+                 if (mounted) setState(() => _showExcuseBadge = true);
+               });
+            }
+          }
+        }
+      });
+    }
+
     return Scaffold(
       body: IndexedStack(index: _currentIndex, children: _screens),
       bottomNavigationBar: Container(
@@ -59,7 +88,11 @@ class _TeacherNavigationState extends State<TeacherNavigation> {
                   icon: Icons.chrome_reader_mode_sharp,
                   label: 'Excuses',
                   isSelected: _currentIndex == 2,
-                  onTap: () => setState(() => _currentIndex = 2),
+                  showBadge: _showExcuseBadge,
+                  onTap: () => setState(() {
+                     _currentIndex = 2;
+                     _showExcuseBadge = false;
+                  }),
                 ),
                 _NavItem(
                   icon: Icons.person_rounded,
@@ -80,12 +113,14 @@ class _NavItem extends StatelessWidget {
   final IconData icon;
   final String label;
   final bool isSelected;
+  final bool showBadge;
   final VoidCallback onTap;
 
   const _NavItem({
     required this.icon,
     required this.label,
     required this.isSelected,
+    this.showBadge = false,
     required this.onTap,
   });
 
@@ -104,10 +139,28 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              color: isSelected ? kPrimary : kLTextSecondary,
-              size: 24,
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(
+                  icon,
+                  color: isSelected ? kPrimary : kLTextSecondary,
+                  size: 24,
+                ),
+                if (showBadge)
+                  Positioned(
+                    right: -2,
+                    top: -2,
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: kDanger,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+              ],
             ),
             if (isSelected) ...[
               const SizedBox(height: 4),

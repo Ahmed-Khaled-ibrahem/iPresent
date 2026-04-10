@@ -8,40 +8,43 @@ import 'package:ipresent/providers/excuses_provider.dart';
 import 'package:ipresent/providers/profile.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class TeacherExcusesScreen extends ConsumerWidget {
+class TeacherExcusesScreen extends ConsumerStatefulWidget {
   const TeacherExcusesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(profileProvider);
-    final pendingExcusesAsync = ref.watch(
-      pendingExcusesProvider(profile?.id ?? ''),
-    );
+  ConsumerState<TeacherExcusesScreen> createState() => _TeacherExcusesScreenState();
+}
 
+class _TeacherExcusesScreenState extends ConsumerState<TeacherExcusesScreen> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: kLBg,
       body: Column(
         children: [
           _buildHeader(),
           Expanded(
-            child: pendingExcusesAsync.when(
-              data: (excuses) {
-                if (excuses.isEmpty) {
-                  return _buildEmptyState();
-                }
-
-                return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: excuses.length,
-                  itemBuilder: (context, i) {
-                    final excuseInfo = excuses[i];
-                    return _buildExcuseCard(context, ref, excuseInfo);
-                  },
-                );
-              },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
+            child: TabBarView(
+              controller: _tabController,
+              physics: const BouncingScrollPhysics(),
+              children: const [
+                _PendingExcusesTab(),
+                _PreviousExcusesTab(),
+              ],
             ),
           ),
         ],
@@ -52,45 +55,165 @@ class TeacherExcusesScreen extends ConsumerWidget {
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(gradient: kHeaderGradient),
+      decoration: const BoxDecoration(
+        gradient: kHeaderGradient,
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(32),
+          bottomRight: Radius.circular(32),
+        ),
+      ),
       child: SafeArea(
         bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Student Excuses',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(24, 24, 24, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Student Excuses',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Review and manage absence justifications',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Review pending absence justifications',
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.8),
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
+            ),
+            TabBar(
+              controller: _tabController,
+              indicatorColor: Colors.white,
+              indicatorWeight: 4,
+              indicatorSize: TabBarIndicatorSize.tab,
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.white60,
+              labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+              tabs: const [
+                Tab(text: 'Pending'),
+                Tab(text: 'Previous'),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildExcuseCard(
-    BuildContext context,
-    WidgetRef ref,
-    ExcuseInfo info,
-  ) {
+class _PendingExcusesTab extends ConsumerWidget {
+  const _PendingExcusesTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(profileProvider);
+    final pendingExcusesAsync = ref.watch(pendingExcusesProvider(profile?.id ?? ''));
+
+    return pendingExcusesAsync.when(
+      data: (excuses) {
+        if (excuses.isEmpty) return _buildEmptyState('No pending excuses at the moment.');
+
+        return ListView.builder(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
+          physics: const BouncingScrollPhysics(),
+          itemCount: excuses.length,
+          itemBuilder: (context, i) {
+            final excuseInfo = excuses[i];
+            return _TeacherExcuseCard(info: excuseInfo, isPending: true);
+          },
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => Center(child: Text('Error: $e')),
+    );
+  }
+
+  Widget _buildEmptyState(String text) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.task_alt_rounded, size: 64, color: kSuccess.withOpacity(0.3)),
+          const SizedBox(height: 16),
+          const Text('All caught up!', style: TextStyle(color: kLTextPrimary, fontWeight: FontWeight.w800, fontSize: 18)),
+          const SizedBox(height: 8),
+          Text(text, style: const TextStyle(color: kLTextSecondary, fontSize: 14)),
+        ],
+      ),
+    );
+  }
+}
+
+class _PreviousExcusesTab extends ConsumerWidget {
+  const _PreviousExcusesTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(profileProvider);
+    final previousExcusesAsync = ref.watch(previousExcusesProvider(profile?.id ?? ''));
+
+    return previousExcusesAsync.when(
+      data: (excuses) {
+        if (excuses.isEmpty) return _buildEmptyState('No previous excuses.');
+
+        // Sort by attendance time descending
+        final sortedExcuses = [...excuses]..sort((a, b) => b.attendance.attendanceTime.compareTo(a.attendance.attendanceTime));
+
+        return ListView.builder(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
+          physics: const BouncingScrollPhysics(),
+          itemCount: sortedExcuses.length,
+          itemBuilder: (context, i) {
+            final excuseInfo = sortedExcuses[i];
+            return _TeacherExcuseCard(info: excuseInfo, isPending: false);
+          },
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => Center(child: Text('Error: $e')),
+    );
+  }
+
+  Widget _buildEmptyState(String text) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.history_rounded, size: 64, color: kPrimary.withOpacity(0.3)),
+          const SizedBox(height: 16),
+          const Text('No History', style: TextStyle(color: kLTextPrimary, fontWeight: FontWeight.w800, fontSize: 18)),
+          const SizedBox(height: 8),
+          Text(text, style: const TextStyle(color: kLTextSecondary, fontSize: 14)),
+        ],
+      ),
+    );
+  }
+}
+
+class _TeacherExcuseCard extends ConsumerWidget {
+  final ExcuseInfo info;
+  final bool isPending;
+
+  const _TeacherExcuseCard({required this.info, required this.isPending});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final session = info.course.sessions[info.sessionIndex];
     final dateStr = DateFormat('MMM d, yyyy').format(session.startTime);
+    final statusColor = info.attendance.excuseStatus == ExcuseStatus.approved ? kSuccess : kDanger;
+    final statusText = info.attendance.excuseStatus == ExcuseStatus.approved ? 'Approved' : 'Declined';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -103,28 +226,30 @@ class TeacherExcusesScreen extends ConsumerWidget {
             leading: Container(
               width: 44,
               height: 44,
-              decoration: const BoxDecoration(
-                color: kLBg,
-                shape: BoxShape.circle,
-              ),
+              decoration: const BoxDecoration(color: kLBg, shape: BoxShape.circle),
               child: const Icon(Icons.person_rounded, color: kPrimary),
             ),
             title: Text(
               '${info.student.firstName} ${info.student.lastName}',
-              style: const TextStyle(
-                color: kLTextPrimary,
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
-              ),
+              style: const TextStyle(color: kLTextPrimary, fontWeight: FontWeight.w800, fontSize: 15),
             ),
             subtitle: Text(
               'For ${info.course.name} on $dateStr',
-              style: const TextStyle(
-                color: kLTextSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
+              style: const TextStyle(color: kLTextSecondary, fontSize: 12, fontWeight: FontWeight.w500),
             ),
+            trailing: !isPending 
+               ? Container(
+                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                   decoration: BoxDecoration(
+                     color: statusColor.withOpacity(0.1),
+                     borderRadius: BorderRadius.circular(12),
+                   ),
+                   child: Text(
+                     statusText,
+                     style: TextStyle(color: statusColor, fontWeight: FontWeight.w800, fontSize: 12),
+                   ),
+                 )
+               : null,
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -143,13 +268,7 @@ class TeacherExcusesScreen extends ConsumerWidget {
                         if (url != null && await canLaunchUrl(Uri.parse(url))) {
                           await launchUrl(Uri.parse(url));
                         } else {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Could not open file URL'),
-                              ),
-                            );
-                          }
+                          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open file URL')));
                         }
                       },
                       borderRadius: BorderRadius.circular(8),
@@ -157,131 +276,69 @@ class TeacherExcusesScreen extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Row(
                           children: [
-                            const Icon(
-                              Icons.picture_as_pdf_rounded,
-                              color: kDanger,
-                              size: 28,
-                            ),
+                            const Icon(Icons.picture_as_pdf_rounded, color: kDanger, size: 28),
                             const SizedBox(width: 12),
                             const Expanded(
                               child: Text(
                                 'View Attached PDF Document',
-                                style: TextStyle(
-                                  color: kPrimary,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 14,
-                                  decoration: TextDecoration.underline,
-                                ),
+                                style: TextStyle(color: kPrimary, fontWeight: FontWeight.w700, fontSize: 14, decoration: TextDecoration.underline),
                               ),
                             ),
-                            Icon(
-                              Icons.open_in_new_rounded,
-                              size: 18,
-                              color: kLTextSecondary.withOpacity(0.5),
-                            ),
+                            Icon(Icons.open_in_new_rounded, size: 18, color: kLTextSecondary.withOpacity(0.5)),
                           ],
                         ),
                       ),
                     )
                   : Text(
                       info.attendance.excuseText ?? 'No text provided.',
-                      style: const TextStyle(
-                        color: kLTextPrimary,
-                        fontSize: 14,
-                        height: 1.5,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: const TextStyle(color: kLTextPrimary, fontSize: 14, height: 1.5, fontWeight: FontWeight.w500),
                     ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () =>
-                        _handleExcuse(ref, info, ExcuseStatus.rejected),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: kDanger,
-                      side: const BorderSide(color: kDanger),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+          if (isPending)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _handleExcuse(ref, info, ExcuseStatus.rejected),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: kDanger,
+                        side: const BorderSide(color: kDanger),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                    ),
-                    child: const Text(
-                      'Decline',
-                      style: TextStyle(fontWeight: FontWeight.w800),
+                      child: const Text('Decline', style: TextStyle(fontWeight: FontWeight.w800)),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () =>
-                        _handleExcuse(ref, info, ExcuseStatus.approved),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: kSuccess,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => _handleExcuse(ref, info, ExcuseStatus.approved),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: kSuccess,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                    ),
-                    child: const Text(
-                      'Accept',
-                      style: TextStyle(fontWeight: FontWeight.w800),
+                      child: const Text('Accept', style: TextStyle(fontWeight: FontWeight.w800)),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 
-  Future<void> _handleExcuse(
-    WidgetRef ref,
-    ExcuseInfo info,
-    ExcuseStatus status,
-  ) async {
+  Future<void> _handleExcuse(WidgetRef ref, ExcuseInfo info, ExcuseStatus status) async {
     final repo = ref.read(coursesRepositoryProvider);
     await repo.updateAttendanceStatus(
       courseId: info.course.id,
       sessionId: info.course.sessions[info.sessionIndex].id,
       userId: info.student.id,
       status: status,
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.task_alt_rounded,
-            size: 64,
-            color: kSuccess.withOpacity(0.3),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'All caught up!',
-            style: TextStyle(
-              color: kLTextPrimary,
-              fontWeight: FontWeight.w800,
-              fontSize: 18,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'No pending excuses at the moment.',
-            style: TextStyle(color: kLTextSecondary, fontSize: 14),
-          ),
-        ],
-      ),
     );
   }
 }
