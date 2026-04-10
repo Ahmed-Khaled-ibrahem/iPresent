@@ -8,6 +8,7 @@ import 'package:ipresent/models/profile.dart';
 import 'package:ipresent/providers/profile.dart';
 import 'package:ipresent/view/welcome_screen/welcome_screen.dart';
 import 'package:ipresent/view/student/widgets/student_widgets.dart';
+import 'package:ipresent/view/time_table/time_table_screen.dart';
 
 class TeacherProfileScreen extends ConsumerWidget {
   const TeacherProfileScreen({super.key});
@@ -35,6 +36,17 @@ class TeacherProfileScreen extends ConsumerWidget {
                   children: [
                     _buildDetailsSection(context, profile),
                     const SizedBox(height: 32),
+                    LGradientButton(
+                      label: 'Time Table',
+                      icon: Icons.calendar_month_rounded,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const TimeTableScreen(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                     LGradientButton(
                       label: 'Sign Out',
                       icon: Icons.logout_rounded,
@@ -215,7 +227,13 @@ class _LogoutDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel', style: TextStyle(color: kLTextSecondary, fontWeight: FontWeight.w700)),
+          child: const Text(
+            'Cancel',
+            style: TextStyle(
+              color: kLTextSecondary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
         LGradientButton(
           label: 'Sign Out',

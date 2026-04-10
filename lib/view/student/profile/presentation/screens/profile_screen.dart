@@ -9,6 +9,7 @@ import 'package:ipresent/providers/profile.dart';
 import 'package:ipresent/view/welcome_screen/welcome_screen.dart';
 import 'package:ipresent/view/student/widgets/student_widgets.dart';
 import 'package:ipresent/providers/groups_provider.dart';
+import 'package:ipresent/view/time_table/time_table_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -45,6 +46,17 @@ class ProfileScreen extends ConsumerWidget {
                       autoAttendance,
                     ),
                     const SizedBox(height: 32),
+                    LGradientButton(
+                      label: 'Time Table',
+                      icon: Icons.calendar_month_rounded,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const TimeTableScreen(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                     LGradientButton(
                       label: 'Sign Out',
                       icon: Icons.logout_rounded,
