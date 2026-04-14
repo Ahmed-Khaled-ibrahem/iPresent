@@ -47,9 +47,10 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
           return Column(
             children: [
               _buildHeader(context, course, session),
+              _buildSplitSlider(context, ref, course, session),
               _buildStats(session, studentsAsync),
               const Padding(
-                padding: EdgeInsets.fromLTRB(20, 24, 20, 12),
+                padding: EdgeInsets.fromLTRB(12, 12, 12, 12),
                 child: Row(
                   children: [
                     Text(
@@ -276,27 +277,32 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
         final total = students.length;
 
         int present = 0;
+        int partial = 0;
         int late = 0;
 
         for (final attendance in session.attendance) {
           final status = attendance.status;
           if (status == AttendanceStatus.present) {
             present++;
+          } else if (status == AttendanceStatus.partial) {
+            partial++;
           } else if (status == AttendanceStatus.late) {
             late++;
           }
         }
 
-        final absent = total - present - late;
+        final absent = total - present - partial - late;
 
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
           child: Row(
             children: [
               _statItem('Present', present, kSuccess),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
+              _statItem('Partial', partial, Colors.blue),
+              const SizedBox(width: 8),
               _statItem('Absent', absent.clamp(0, total), kDanger),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               _statItem('Late', late, Colors.orange),
             ],
           ),
@@ -427,6 +433,18 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
                     courseId,
                     session.id,
                     student.id,
+                    AttendanceStatus.partial,
+                    currentStatus,
+                    'Partial',
+                    Colors.blue,
+                  ),
+                  const SizedBox(width: 8),
+                  _buildStatusButton(
+                    context,
+                    ref,
+                    courseId,
+                    session.id,
+                    student.id,
                     AttendanceStatus.late,
                     currentStatus,
                     'Late',
@@ -447,6 +465,10 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
       case AttendanceStatus.present:
         color = kSuccess;
         label = 'Present';
+        break;
+      case AttendanceStatus.partial:
+        color = Colors.blue;
+        label = 'Partial';
         break;
       case AttendanceStatus.absent:
         color = kDanger;
@@ -523,6 +545,59 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildSplitSlider(BuildContext context, WidgetRef ref, Course course, Session session) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                'Attendance Split (1st / 2nd half)',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: kLTextPrimary,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
+                ),
+              ),
+              Text(
+                '${session.splitPercentage.toInt()}% / ${100 - session.splitPercentage.toInt()}%',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: kLTextSecondary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+          Slider(
+            value: session.splitPercentage,
+            min: 10,
+            max: 90,
+            divisions: 16,
+            activeColor: kPrimary,
+            inactiveColor: kPrimary.withOpacity(0.2),
+            onChanged: (val) {
+              
+            },
+            onChangeEnd: (val) {
+              ref.read(coursesRepositoryProvider).updateSessionSplitPercentage(
+                courseId: course.id,
+                sessionId: session.id,
+                splitPercentage: val,
+              );
+            },
+          ),
+        ],
       ),
     );
   }

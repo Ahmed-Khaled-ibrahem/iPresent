@@ -158,6 +158,7 @@ class CoursesRepository {
       code: session.code,
       attendance: updatedAttendanceList,
       recordMethod: session.recordMethod,
+      splitPercentage: session.splitPercentage,
     );
 
     await _coursesRef.doc(courseId).update({
@@ -223,6 +224,7 @@ class CoursesRepository {
       code: session.code,
       attendance: updatedAttendanceList,
       recordMethod: session.recordMethod,
+      splitPercentage: session.splitPercentage,
     );
 
     await _coursesRef.doc(courseId).update({
@@ -253,6 +255,38 @@ class CoursesRepository {
       code: session.code,
       attendance: session.attendance,
       recordMethod: recordMethod,
+      splitPercentage: session.splitPercentage,
+    );
+
+    await _coursesRef.doc(courseId).update({
+      'sessions': updatedSessions.map((s) => s.toFirebase()).toList(),
+    });
+  }
+
+  Future<void> updateSessionSplitPercentage({
+    required String courseId,
+    required String sessionId,
+    required double splitPercentage,
+  }) async {
+    final doc = await _coursesRef.doc(courseId).get();
+    if (!doc.exists) return;
+
+    final course = Course.fromFirebase(doc);
+    final sessionIndex = course.sessions.indexWhere((s) => s.id == sessionId);
+    if (sessionIndex == -1) return;
+
+    final session = course.sessions[sessionIndex];
+
+    final updatedSessions = List<Session>.from(course.sessions);
+    updatedSessions[sessionIndex] = Session(
+      id: session.id,
+      startTime: session.startTime,
+      endTime: session.endTime,
+      status: session.status,
+      code: session.code,
+      attendance: session.attendance,
+      recordMethod: session.recordMethod,
+      splitPercentage: splitPercentage,
     );
 
     await _coursesRef.doc(courseId).update({
@@ -265,6 +299,7 @@ class CoursesRepository {
     required String sessionId,
     required String userId,
     required AttendanceStatus status,
+    bool isAutoScan = false,
   }) async {
     final doc = await _coursesRef.doc(courseId).get();
     if (!doc.exists) return;
@@ -283,15 +318,57 @@ class CoursesRepository {
       session.attendance,
     );
 
+    bool newFirstHalf = false;
+    bool newSecondHalf = false;
+    AttendanceStatus finalStatus = status;
+
+    if (attendanceIndex != -1 && !isAutoScan) {
+      final attendance = session.attendance[attendanceIndex];
+      newFirstHalf = attendance.firstHalfAttended;
+      newSecondHalf = attendance.secondHalfAttended;
+    }
+
+    if (isAutoScan) {
+      final now = DateTime.now();
+      final duration = session.endTime.difference(session.startTime);
+      final threshold = session.startTime.add(
+        Duration(milliseconds: (duration.inMilliseconds * (session.splitPercentage / 100)).round()),
+      );
+      final isFirstHalf = now.isBefore(threshold);
+
+      if (attendanceIndex != -1) {
+        final attendance = session.attendance[attendanceIndex];
+        newFirstHalf = attendance.firstHalfAttended || isFirstHalf;
+        newSecondHalf = attendance.secondHalfAttended || !isFirstHalf;
+      } else {
+        newFirstHalf = isFirstHalf;
+        newSecondHalf = !isFirstHalf;
+      }
+
+      if (newFirstHalf && newSecondHalf) finalStatus = AttendanceStatus.present;
+      else if (newFirstHalf || newSecondHalf) finalStatus = AttendanceStatus.partial;
+      else finalStatus = AttendanceStatus.absent;
+    } else {
+      if (status == AttendanceStatus.present) {
+        newFirstHalf = true;
+        newSecondHalf = true;
+      } else if (status == AttendanceStatus.absent) {
+        newFirstHalf = false;
+        newSecondHalf = false;
+      }
+    }
+
     if (attendanceIndex == -1) {
       // Create new attendance record
       final newAttendance = AttendanceModel(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         userId: userId,
         attendanceTime: DateTime.now(),
-        status: status,
+        status: finalStatus,
         excuseStatus: ExcuseStatus.missing,
         excuseType: ExcuseType.text,
+        firstHalfAttended: newFirstHalf,
+        secondHalfAttended: newSecondHalf,
       );
       updatedAttendanceList.add(newAttendance);
     } else {
@@ -301,10 +378,12 @@ class CoursesRepository {
         id: attendance.id,
         userId: attendance.userId,
         attendanceTime: DateTime.now(),
-        status: status,
+        status: finalStatus,
         excuseStatus: attendance.excuseStatus,
         excuseText: attendance.excuseText,
         excuseType: attendance.excuseType,
+        firstHalfAttended: newFirstHalf,
+        secondHalfAttended: newSecondHalf,
       );
       updatedAttendanceList[attendanceIndex] = updatedAttendance;
     }
@@ -317,6 +396,7 @@ class CoursesRepository {
       code: session.code,
       attendance: updatedAttendanceList,
       recordMethod: session.recordMethod,
+      splitPercentage: session.splitPercentage,
     );
 
     await _coursesRef.doc(courseId).update({

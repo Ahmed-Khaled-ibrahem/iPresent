@@ -425,42 +425,7 @@ class _CourseManagementScreenState
     );
   }
 
-  void _showAddSessionDialog(
-    BuildContext context,
-    WidgetRef ref,
-    Course currentCourse,
-  ) {
-    showDialog(
-      context: context,
-      builder: (_) => AddSessionDialog(
-        onAdd: (startTime, endTime) {
-          final newSession = Session(
-            id: DateTime.now().millisecondsSinceEpoch.toString(),
-            startTime: startTime,
-            endTime: endTime,
-            status: SessionStatus.offline,
-            code: 'N/A',
-            attendance: [],
-            recordMethod: RecordMethod.auto,
-          );
 
-          final updatedSessions = List<Session>.from(currentCourse.sessions)
-            ..add(newSession);
-          final updatedCourse = Course(
-            id: currentCourse.id,
-            name: currentCourse.name,
-            levelCode: currentCourse.levelCode,
-            instructorId: currentCourse.instructorId,
-            sessions: updatedSessions,
-          );
-
-          ref
-              .read(coursesRepositoryProvider)
-              .updateCourse(course: updatedCourse);
-        },
-      ),
-    );
-  }
 
   void _confirmDelete(
     BuildContext context,
@@ -991,6 +956,9 @@ class SessionCard extends ConsumerWidget {
         badgeStatus = StudentBadgeStatus.present;
         break;
       case AttendanceStatus.late:
+        badgeStatus = StudentBadgeStatus.late;
+        break;
+      case AttendanceStatus.partial:
         badgeStatus = StudentBadgeStatus.late;
         break;
       case AttendanceStatus.absent:

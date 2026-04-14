@@ -80,6 +80,7 @@ class BleScannerWidgetState extends ConsumerState<BleScannerWidget> {
                     sessionId: session.id,
                     userId: profile.id,
                     status: AttendanceStatus.present,
+                    isAutoScan: true,
                   );
 
               final notifCtrl = ref.read(notificationsRepositoryProvider);

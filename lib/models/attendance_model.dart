@@ -4,7 +4,7 @@ enum ExcuseStatus { missing, underReview, approved, rejected }
 
 enum ExcuseType { text, file }
 
-enum AttendanceStatus { present, absent, late }
+enum AttendanceStatus { present, absent, late, partial }
 
 class AttendanceModel {
   final String id;
@@ -14,6 +14,8 @@ class AttendanceModel {
   final ExcuseStatus excuseStatus;
   final String? excuseText;
   final ExcuseType excuseType;
+  final bool firstHalfAttended;
+  final bool secondHalfAttended;
 
   AttendanceModel({
     required this.id,
@@ -23,6 +25,8 @@ class AttendanceModel {
     required this.excuseStatus,
     this.excuseText,
     required this.excuseType,
+    this.firstHalfAttended = false,
+    this.secondHalfAttended = false,
   });
 
   Map<String, dynamic> toMap() {
@@ -34,6 +38,8 @@ class AttendanceModel {
       'excuseStatus': excuseStatus.name,
       'excuseText': excuseText,
       'excuseType': excuseType.name,
+      'firstHalfAttended': firstHalfAttended,
+      'secondHalfAttended': secondHalfAttended,
     };
   }
 
@@ -56,6 +62,8 @@ class AttendanceModel {
         (e) => e.name == map['excuseType'],
         orElse: () => ExcuseType.text,
       ),
+      firstHalfAttended: map['firstHalfAttended'] as bool? ?? false,
+      secondHalfAttended: map['secondHalfAttended'] as bool? ?? false,
     );
   }
 }

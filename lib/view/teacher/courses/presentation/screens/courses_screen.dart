@@ -18,7 +18,7 @@ class TeacherCoursesScreen extends ConsumerWidget {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    final coursesAsync = ref.watch(instructorCoursesProvider(profile.id ?? ''));
+    final coursesAsync = ref.watch(instructorCoursesProvider(profile.id));
 
     return Scaffold(
       backgroundColor: kLBg,
