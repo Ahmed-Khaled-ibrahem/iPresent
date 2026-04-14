@@ -139,6 +139,7 @@ class _PillTab extends StatelessWidget {
 
 class StudentExcuseCard extends StatelessWidget {
   final String courseCode;
+  final String courseName;
   final String date;
   final String time;
   final StudentBadgeStatus status;
@@ -149,6 +150,7 @@ class StudentExcuseCard extends StatelessWidget {
   const StudentExcuseCard({
     super.key,
     required this.courseCode,
+    required this.courseName,
     required this.date,
     required this.time,
     required this.status,
@@ -160,6 +162,7 @@ class StudentExcuseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: kLCard(radius: 20),
       child: Column(
@@ -167,15 +170,35 @@ class StudentExcuseCard extends StatelessWidget {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                courseCode,
-                style: const TextStyle(
-                  color: kLTextPrimary,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 17,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      courseName,
+                      style: const TextStyle(
+                        color: kLTextPrimary,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 17,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      courseCode,
+                      style: const TextStyle(
+                        color: kLTextSecondary,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(width: 8),
               StudentStatusBadge(status: status),
             ],
           ),

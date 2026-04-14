@@ -119,6 +119,7 @@ class _AbsentClassesTab extends ConsumerWidget {
 
             return StudentExcuseCard(
               courseCode: course.id.substring(0, 5),
+              courseName: course.name,
               // short code
               date: DateFormat('MMM d, yyyy').format(session.startTime),
               time: DateFormat('h:mm a').format(session.startTime),
@@ -231,6 +232,7 @@ class _SubmittedTab extends ConsumerWidget {
 
             return StudentExcuseCard(
               courseCode: course.id.substring(0, 5),
+              courseName: course.name,
               date: DateFormat('MMM d, yyyy').format(session.startTime),
               time: DateFormat('h:mm a').format(session.startTime),
               status: badgeStatus,
