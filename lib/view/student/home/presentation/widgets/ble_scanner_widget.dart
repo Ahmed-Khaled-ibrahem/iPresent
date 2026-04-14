@@ -59,16 +59,23 @@ class BleScannerWidgetState extends ConsumerState<BleScannerWidget> {
         final activeSessionsAsync = ref.read(activeSessionsProvider);
         activeSessionsAsync.whenData((activeSessions) {
           for (final (course, session) in activeSessions) {
-            if (_processedSessions.contains(session.id)) continue;
+            final records = session.attendance.where((a) => a.userId == profile.id);
+            final attendance = records.isEmpty ? null : records.first;
 
-            final isRecorded = session.attendance.any(
-              (a) =>
-                  a.userId == profile.id &&
-                  a.status == AttendanceStatus.present,
+            final duration = session.endTime.difference(session.startTime);
+            final threshold = session.startTime.add(
+              Duration(milliseconds: (duration.inMilliseconds * (session.splitPercentage / 100)).round()),
             );
+            final isFirstHalf = DateTime.now().isBefore(threshold);
 
-            if (!isRecorded) {
-              _processedSessions.add(session.id);
+            final needsFirstHalf = isFirstHalf && (attendance == null || !attendance.firstHalfAttended);
+            final needsSecondHalf = !isFirstHalf && (attendance == null || !attendance.secondHalfAttended);
+
+            if (needsFirstHalf || needsSecondHalf) {
+              final spamKey = '${session.id}_${isFirstHalf ? '1' : '2'}';
+              if (_processedSessions.contains(spamKey)) continue;
+              _processedSessions.add(spamKey);
+
               debugPrint(
                 '[AutoAttendance] Recording attendance for course: ${course.name}',
               );
@@ -83,15 +90,24 @@ class BleScannerWidgetState extends ConsumerState<BleScannerWidget> {
                     isAutoScan: true,
                   );
 
+              final willBePresent = (needsFirstHalf && attendance?.secondHalfAttended == true) || 
+                                    (needsSecondHalf && attendance?.firstHalfAttended == true);
+              
+              final statusTitle = willBePresent ? 'Attendance recorded' : 'Partial attendance recorded';
+              final statusMessage = willBePresent 
+                  ? 'Attendance at ${course.name} has been fully recorded.' 
+                  : (isFirstHalf 
+                      ? 'First half marked for ${course.name}. Make sure to stay to mark the second half.'
+                      : 'Second half marked for ${course.name}. However, the first half was missed.');
+
               final notifCtrl = ref.read(notificationsRepositoryProvider);
               final user = FirebaseAuth.instance.currentUser;
               notifCtrl.addNotification(
                 NotificationModel(
                   id: 'd',
                   userId: user!.uid,
-                  title: 'Attendance recorded',
-                  message:
-                      'Attendance at ${course.name} has been recorded successfully',
+                  title: statusTitle,
+                  message: statusMessage,
                   time: DateTime.now(),
                   isRead: false,
                 ),

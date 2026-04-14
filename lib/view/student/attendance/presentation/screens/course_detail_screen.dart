@@ -78,6 +78,9 @@ class CourseDetailScreen extends ConsumerWidget {
                         } else if (attendanceRecord.status ==
                             AttendanceStatus.late) {
                           badgeStatus = StudentBadgeStatus.late;
+                        } else if (attendanceRecord.status ==
+                            AttendanceStatus.partial) {
+                          badgeStatus = StudentBadgeStatus.partial;
                         } else {
                           badgeStatus = StudentBadgeStatus.absent;
                         }

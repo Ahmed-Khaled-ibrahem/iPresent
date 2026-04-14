@@ -256,7 +256,6 @@ class AbsenceProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = (absenceHours / maxHours).clamp(0.0, 1.0);
     final ratio = absenceHours / maxHours;
-    final color = ratio >= 0.8 ? kDanger : (ratio >= 0.5 ? kWarning : kSuccess);
 
     return Container(
       width: double.infinity,

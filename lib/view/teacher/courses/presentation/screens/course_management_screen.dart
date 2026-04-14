@@ -959,7 +959,7 @@ class SessionCard extends ConsumerWidget {
         badgeStatus = StudentBadgeStatus.late;
         break;
       case AttendanceStatus.partial:
-        badgeStatus = StudentBadgeStatus.late;
+        badgeStatus = StudentBadgeStatus.partial;
         break;
       case AttendanceStatus.absent:
         badgeStatus = StudentBadgeStatus.absent;

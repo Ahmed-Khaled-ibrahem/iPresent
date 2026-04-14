@@ -3,6 +3,7 @@ import '../../../../core/theme/light_theme.dart';
 
 enum StudentBadgeStatus {
   present,
+  partial,
   absent,
   late,
   approved,
@@ -57,6 +58,8 @@ class StudentStatusBadge extends StatelessWidget {
     switch (status) {
       case StudentBadgeStatus.present:
         return const _BadgeConfig('PRESENT', kSuccess, null);
+      case StudentBadgeStatus.partial:
+        return const _BadgeConfig('PARTIAL', Colors.blue, null);
       case StudentBadgeStatus.absent:
         return const _BadgeConfig('ABSENT', kDanger, null);
       case StudentBadgeStatus.late:
