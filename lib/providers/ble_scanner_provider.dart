@@ -201,16 +201,18 @@ final selectedScanResultProvider = Provider<ScannedBleResult?>((ref) {
 
   final scanMap = ref.watch(bleScanResultsProvider);
   final name = selected.name;
-  if (!scanMap.containsKey(name)) {
+  final matchingScannedName = scanMap.keys.where((k) => k.startsWith(name)).firstOrNull;
+
+  if (matchingScannedName == null) {
     debugPrint(
       '[Provider] Selected device "$name" not found in scan results',
     );
     return null;
   }
 
-  final entry = scanMap[name]!;
+  final entry = scanMap[matchingScannedName]!;
   debugPrint(
-    '[Provider] Selected "$name" — RSSI: ${entry.rssi} dBm  '
+    '[Provider] Selected "$name" (matched as "$matchingScannedName") — RSSI: ${entry.rssi} dBm  '
     'Proximity: ${rssiToProximity(entry.rssi).label}',
   );
 
@@ -222,7 +224,8 @@ final allScanResultsProvider = Provider<List<(FirebaseDevice, int?)>>((ref) {
   final devices = ref.watch(firebaseDevicesProvider).asData?.value ?? [];
   final scanMap = ref.watch(bleScanResultsProvider);
   return devices.map((d) {
-    final entry = scanMap[d.name];
+    final matchingScannedName = scanMap.keys.where((k) => k.startsWith(d.name)).firstOrNull;
+    final entry = matchingScannedName != null ? scanMap[matchingScannedName] : null;
     return (d, entry?.rssi);
   }).toList();
 });
