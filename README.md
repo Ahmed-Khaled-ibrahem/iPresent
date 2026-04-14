@@ -39,7 +39,5 @@ edits :
 - ## for instructor, another tab show the previous excuses ##### done
 - ## subjects, tables in profile for both ##### done
 - ## instructor cant add , subjects time are constant ##### done
-- before the class beggine by 5 minues send notification
-- attendance need to calculated twice, the seconds one , the instructor controll it
 - ## fix logo size ##### done 
 - ## made the relink time every 3 days not 7 ##### done 

@@ -19,7 +19,7 @@ final List<Session> defaultSessions = List.generate(
     return Session(
       startTime: defaultSessionDates[index],
       endTime: defaultSessionDates[index].add(Duration(hours: 1)),
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: '${DateTime.now().millisecondsSinceEpoch}_$index',
       status: SessionStatus.offline,
       code: 'N/A',
       attendance: [],
