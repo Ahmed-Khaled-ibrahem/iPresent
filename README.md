@@ -13,6 +13,7 @@
 - link account to phone
 - auto login
 
+
 # v 0.0.3
 - send forget password mail
 - fix remember me button
