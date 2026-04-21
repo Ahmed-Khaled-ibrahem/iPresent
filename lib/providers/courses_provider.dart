@@ -164,6 +164,7 @@ class CoursesRepository {
       recordMethod: session.recordMethod,
       splitPercentage: session.splitPercentage,
       section: session.section,
+      room: session.room,
     );
 
     await _coursesRef.doc(courseId).update({
@@ -231,6 +232,7 @@ class CoursesRepository {
       recordMethod: session.recordMethod,
       splitPercentage: session.splitPercentage,
       section: session.section,
+      room: session.room,
     );
 
     await _coursesRef.doc(courseId).update({
@@ -263,6 +265,7 @@ class CoursesRepository {
       recordMethod: recordMethod,
       splitPercentage: session.splitPercentage,
       section: session.section,
+      room: session.room,
     );
 
     await _coursesRef.doc(courseId).update({
@@ -295,6 +298,7 @@ class CoursesRepository {
       recordMethod: session.recordMethod,
       splitPercentage: splitPercentage,
       section: session.section,
+      room: session.room,
     );
 
     await _coursesRef.doc(courseId).update({
@@ -413,6 +417,7 @@ class CoursesRepository {
       recordMethod: session.recordMethod,
       splitPercentage: session.splitPercentage,
       section: session.section,
+      room: session.room,
     );
 
     await _coursesRef.doc(courseId).update({

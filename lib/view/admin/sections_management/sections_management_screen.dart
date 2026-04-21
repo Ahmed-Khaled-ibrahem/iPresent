@@ -195,7 +195,7 @@ class _SessionListTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
       decoration: BoxDecoration(
         color: kLBg,
         borderRadius: BorderRadius.circular(12),
@@ -246,38 +246,67 @@ class _SessionListTile extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: kPrimary.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        session.section.isEmpty
-                            ? 'No Section'
-                            : session.section,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: kPrimary,
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: kPrimary.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          session.section.isEmpty
+                              ? 'No Section'
+                              : session.section,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: kPrimary,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      DateFormat('EEEE').format(session.startTime),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: kLTextSecondary,
-                        fontWeight: FontWeight.w600,
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: kLTextSecondary.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.meeting_room_rounded,
+                                size: 10, color: kLTextSecondary),
+                            const SizedBox(width: 4),
+                            Text(
+                              session.room,
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                color: kLTextSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Text(
+                        DateFormat('EEEE').format(session.startTime),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: kLTextSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -353,6 +382,7 @@ class _EditSessionDialogState extends State<_EditSessionDialog> {
   late DateTime endTime;
   late TextEditingController _sectionCtrl;
   late SessionStatus status;
+  late String room;
 
   @override
   void initState() {
@@ -361,6 +391,7 @@ class _EditSessionDialogState extends State<_EditSessionDialog> {
     endTime = widget.session.endTime;
     _sectionCtrl = TextEditingController(text: widget.session.section);
     status = widget.session.status;
+    room = widget.session.room;
   }
 
   @override
@@ -436,6 +467,19 @@ class _EditSessionDialogState extends State<_EditSessionDialog> {
               prefixIcon: Icons.grid_view_rounded,
             ),
             const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              value: room,
+              decoration: const InputDecoration(
+                labelText: 'Room',
+                prefixIcon: Icon(Icons.meeting_room_rounded),
+              ),
+              items: const [
+                DropdownMenuItem(value: 'Ipresent-R1', child: Text('Ipresent-R1')),
+                DropdownMenuItem(value: 'Ipresent-R2', child: Text('Ipresent-R2')),
+              ],
+              onChanged: (v) => setState(() => room = v!),
+            ),
+            const SizedBox(height: 16),
             DropdownButtonFormField<SessionStatus>(
               value: status,
               decoration: const InputDecoration(labelText: 'Status'),
@@ -471,6 +515,7 @@ class _EditSessionDialogState extends State<_EditSessionDialog> {
                 recordMethod: widget.session.recordMethod,
                 splitPercentage: widget.session.splitPercentage,
                 section: _sectionCtrl.text.trim(),
+                room: room,
               ),
             );
           },

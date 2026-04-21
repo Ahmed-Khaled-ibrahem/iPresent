@@ -353,7 +353,7 @@ class _TimeTableScreenState extends ConsumerState<TimeTableScreen> {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          session.section,
+                          'Sec ${session.section}',
                           style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
@@ -362,6 +362,32 @@ class _TimeTableScreenState extends ConsumerState<TimeTableScreen> {
                         ),
                       ),
                     ],
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: kLTextSecondary.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.meeting_room_rounded,
+                              size: 10, color: kLTextSecondary),
+                          const SizedBox(width: 4),
+                          Text(
+                            session.room,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: kLTextSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ],
