@@ -109,10 +109,12 @@ class BleScanNotifier extends StateNotifier<bool> {
       await FlutterBluePlus.startScan(
         timeout: const Duration(days: 1),
         androidUsesFineLocation: true,
+        removeIfGone: Duration(seconds: 5),
+        continuousUpdates: true,
       );
       state = true;
 
-      _scanSub = FlutterBluePlus.scanResults.listen((results) {
+      _scanSub = FlutterBluePlus.onScanResults.listen((results) {
         _ref.read(bleScanResultsProvider.notifier).updateResults(results);
       });
     } catch (e) {
@@ -167,11 +169,15 @@ class BleScanResultsNotifier extends StateNotifier<Map<String, ScanEntry>> {
     for (final r in results) {
       final name = r.device.platformName;
       if (name.isEmpty) continue;
-      
-      updated[name] = ScanEntry(r.rssi, now);
-      debugPrint(
-        '[BLE] Updated device — Name: $name  RSSI: ${r.rssi} dBm',
-      );
+
+      final existing = updated[name];
+      if (existing == null || existing.rssi != r.rssi) {
+        // New device or RSSI changed → fresh detection
+        updated[name] = ScanEntry(r.rssi, now);
+        debugPrint(
+          '[BLE] Updated device — Name: $name  RSSI: ${r.rssi} dBm',
+        );
+      }
     }
     state = updated;
   }
