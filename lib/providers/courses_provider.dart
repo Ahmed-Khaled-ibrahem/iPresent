@@ -363,10 +363,13 @@ class CoursesRepository {
 
       if (newFirstHalf && newSecondHalf) {
         finalStatus = AttendanceStatus.present;
-      } else if (newFirstHalf || newSecondHalf)
+      } else if (newFirstHalf) {
         finalStatus = AttendanceStatus.partial;
-      else
+      } else if (newSecondHalf) {
+        finalStatus = AttendanceStatus.late;
+      } else {
         finalStatus = AttendanceStatus.absent;
+      }
     } else {
       if (status == AttendanceStatus.present) {
         newFirstHalf = true;

@@ -203,6 +203,7 @@ final selectedScanResultProvider = Provider<ScannedBleResult?>((ref) {
   final name = selected.name;
   final matchingScannedName = scanMap.keys.where((k) => k.startsWith(name)).firstOrNull;
 
+
   if (matchingScannedName == null) {
     debugPrint(
       '[Provider] Selected device "$name" not found in scan results',
