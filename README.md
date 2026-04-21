@@ -42,3 +42,13 @@ edits :
 - ## instructor cant add , subjects time are constant ##### done
 - ## fix logo size ##### done 
 - ## made the relink time every 3 days not 7 ##### done 
+
+
+edits 2:
+- multiple room support
+- sections support
+- days date issue
+- add course name , not only code
+- add sections managment to levels 
+- admin can edit sessions
+- late also be shown for student 

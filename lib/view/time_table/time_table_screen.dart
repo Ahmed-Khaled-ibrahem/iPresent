@@ -243,7 +243,7 @@ class _TimeTableScreenState extends ConsumerState<TimeTableScreen> {
             ),
           ),
         ),
-        ...courses.map((e) => _buildCourseItem(e.$1, e.$2)).toList(),
+        ...courses.map((e) => _buildCourseItem(e.$1, e.$2)),
         const SizedBox(height: 16),
       ],
     );

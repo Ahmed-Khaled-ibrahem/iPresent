@@ -332,7 +332,11 @@ class CoursesRepository {
       final now = DateTime.now();
       final duration = session.endTime.difference(session.startTime);
       final threshold = session.startTime.add(
-        Duration(milliseconds: (duration.inMilliseconds * (session.splitPercentage / 100)).round()),
+        Duration(
+          milliseconds:
+              (duration.inMilliseconds * (session.splitPercentage / 100))
+                  .round(),
+        ),
       );
       final isFirstHalf = now.isBefore(threshold);
 
@@ -345,9 +349,12 @@ class CoursesRepository {
         newSecondHalf = !isFirstHalf;
       }
 
-      if (newFirstHalf && newSecondHalf) finalStatus = AttendanceStatus.present;
-      else if (newFirstHalf || newSecondHalf) finalStatus = AttendanceStatus.partial;
-      else finalStatus = AttendanceStatus.absent;
+      if (newFirstHalf && newSecondHalf) {
+        finalStatus = AttendanceStatus.present;
+      } else if (newFirstHalf || newSecondHalf)
+        finalStatus = AttendanceStatus.partial;
+      else
+        finalStatus = AttendanceStatus.absent;
     } else {
       if (status == AttendanceStatus.present) {
         newFirstHalf = true;
