@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/course_model.dart';
 import '../models/session.dart';
@@ -82,6 +83,40 @@ final activeSessionsProvider = Provider<AsyncValue<List<(Course, Session)>>>((
     return active;
   });
 });
+
+/// Sessions happening today (same day), regardless of time
+final todaySessionsProvider = Provider<AsyncValue<List<(Course, Session)>>>(
+  (ref) {
+    final profile = ref.watch(profileProvider);
+    if (profile == null ||
+        profile.role != UserRole.student ||
+        profile.levelCode == null) {
+      return const AsyncValue.data([]);
+    }
+
+    final coursesAsync = ref.watch(
+      coursesByLevelStreamProvider(profile.levelCode!),
+    );
+
+    return coursesAsync.whenData((courses) {
+      final today = DateTime.now();
+      final List<(Course, Session)> todaySessions = [];
+
+      for (final course in courses) {
+        for (final session in course.sessions) {
+          if (DateUtils.isSameDay(session.startTime, today)) {
+            // Filter by section
+            if (session.section.isEmpty ||
+                profile.sectionNames.contains(session.section)) {
+              todaySessions.add((course, session));
+            }
+          }
+        }
+      }
+      return todaySessions;
+    });
+  },
+);
 
 final coursesRepositoryProvider = Provider<CoursesRepository>((ref) {
   return CoursesRepository(FirebaseFirestore.instance);

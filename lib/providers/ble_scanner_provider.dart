@@ -6,6 +6,7 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../models/ble_device_model.dart';
 import 'auto_attendance.dart';
+import 'courses_provider.dart';
 
 final firebaseDevicesProvider = StreamProvider<List<FirebaseDevice>>((ref) {
   final db = FirebaseDatabase.instance.ref('devices');
@@ -38,10 +39,18 @@ final firebaseDevicesProvider = StreamProvider<List<FirebaseDevice>>((ref) {
 // final selectedDeviceProvider = StateProvider<FirebaseDevice?>((ref) => null);
 final selectedDeviceProvider = StateProvider<FirebaseDevice?>((ref) {
   final devicesAsync = ref.watch(firebaseDevicesProvider);
+  final todaySessions = ref.watch(todaySessionsProvider);
 
   return devicesAsync.maybeWhen(
-    data: (devices) =>
-        devices.where((d) => d.name == 'Ipresent-R1').firstOrNull,
+    data: (devices) {
+      final room = todaySessions.maybeWhen(
+        data: (sessions) => sessions.isNotEmpty ? sessions.first.$2.room : null,
+        orElse: () => null,
+      );
+
+      if (room == null) return null;
+      return devices.where((d) => d.name == room).firstOrNull;
+    },
     orElse: () => null,
   );
 });

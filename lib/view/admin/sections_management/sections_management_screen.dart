@@ -211,7 +211,7 @@ class _SessionListTile extends ConsumerWidget {
                 Row(
                   children: [
                     const Icon(
-                      Icons.access_time_rounded,
+                      Icons.date_range,
                       size: 14,
                       color: kLTextSecondary,
                     ),

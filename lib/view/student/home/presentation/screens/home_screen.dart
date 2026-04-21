@@ -91,7 +91,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                                   )) {
                                     // Filter by section
                                     final studentSections =
-                                        profile?.sectionNames ?? [];
+                                        profile.sectionNames ?? [];
                                     if (session.section.isEmpty ||
                                         studentSections
                                             .contains(session.section)) {
