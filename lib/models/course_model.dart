@@ -4,6 +4,7 @@ import 'package:ipresent/models/session.dart';
 class Course {
   final String id;
   final String name;
+  final String courseCode;
   final String levelCode;
   final String? instructorId;
   final List<Session> sessions;
@@ -11,6 +12,7 @@ class Course {
   Course({
     required this.id,
     required this.name,
+    required this.courseCode,
     required this.sessions,
     required this.levelCode,
     this.instructorId,
@@ -19,6 +21,7 @@ class Course {
   Map<String, dynamic> toFirebase() {
     return {
       'name': name,
+      'courseCode': courseCode,
       'levelCode': levelCode,
       'instructorId': instructorId,
       'sessions': sessions.map((s) => s.toFirebase()).toList(),
@@ -30,6 +33,7 @@ class Course {
     return Course(
       id: doc.id,
       name: (map['name'] as String?) ?? '',
+      courseCode: (map['courseCode'] as String?) ?? '',
       levelCode: (map['levelCode'] as String?) ?? '',
       instructorId: map['instructorId'] as String?,
       sessions: (map['sessions'] as List?) != null

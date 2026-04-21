@@ -71,6 +71,7 @@ class AttendanceScreen extends ConsumerWidget {
                       return AttendanceCourseCard(
                         code: course.id.substring(0, 5),
                         name: course.name,
+                        courseCode: course.courseCode,
                         absenceHours: absenceHours,
                         maxHours: 10,
                         onTap: () {

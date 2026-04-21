@@ -158,7 +158,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
             "${DateFormat('h:mm a').format(session.startTime)} - ${DateFormat('h:mm a').format(session.endTime)}";
 
         return StudentClassCard(
-          courseCode: course.id,
+          courseCode: course.courseCode.isEmpty ? course.id : course.courseCode,
           name: course.name,
           time: timeStr,
           session: session,

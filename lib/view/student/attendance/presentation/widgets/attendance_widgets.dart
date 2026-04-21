@@ -99,6 +99,7 @@ class _HeaderChip extends StatelessWidget {
 
 class AttendanceCourseCard extends StatelessWidget {
   final String code;
+  final String courseCode;
   final String name;
   final int absenceHours;
   final int maxHours;
@@ -108,6 +109,7 @@ class AttendanceCourseCard extends StatelessWidget {
     super.key,
     required this.code,
     required this.name,
+    required this.courseCode,
     required this.absenceHours,
     required this.maxHours,
     required this.onTap,
@@ -162,7 +164,7 @@ class AttendanceCourseCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          'Section A', // Mock
+                          courseCode,
                           style: TextStyle(
                             color: kLTextSecondary.withOpacity(0.7),
                             fontSize: 11,

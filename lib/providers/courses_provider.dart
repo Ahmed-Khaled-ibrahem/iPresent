@@ -97,6 +97,7 @@ class CoursesRepository {
 
   Future<String> createCourse({
     required String name,
+    required String courseCode,
     required String levelCode,
     String? instructorId,
   }) async {
@@ -104,6 +105,7 @@ class CoursesRepository {
     final course = Course(
       id: docRef.id,
       name: name,
+      courseCode: courseCode,
       levelCode: levelCode,
       instructorId: instructorId,
       sessions: defaultSessions,

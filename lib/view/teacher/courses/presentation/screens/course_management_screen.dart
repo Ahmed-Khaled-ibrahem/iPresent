@@ -464,6 +464,7 @@ class _CourseManagementScreenState
 
               final updatedCourse = Course(
                 id: currentCourse.id,
+                courseCode: currentCourse.courseCode,
                 name: currentCourse.name,
                 levelCode: currentCourse.levelCode,
                 instructorId: currentCourse.instructorId,
@@ -1211,6 +1212,7 @@ class SessionCard extends ConsumerWidget {
       final updatedCourse = Course(
         id: course.id,
         name: course.name,
+        courseCode: course.courseCode,
         levelCode: course.levelCode,
         instructorId: course.instructorId,
         sessions: updatedSessions,

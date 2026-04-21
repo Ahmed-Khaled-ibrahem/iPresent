@@ -151,13 +151,40 @@ class _TeacherHomeScreenState extends ConsumerState<TeacherHomeScreen> {
               ),
               child: const Icon(Icons.class_rounded, color: kPrimary),
             ),
-            title: Text(
-              course.name,
-              style: const TextStyle(
-                color: kLTextPrimary,
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
-              ),
+            title: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    course.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: kLTextPrimary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+                if (course.courseCode.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: kPrimary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      course.courseCode,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        color: kPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
             subtitle: Row(
               children: [

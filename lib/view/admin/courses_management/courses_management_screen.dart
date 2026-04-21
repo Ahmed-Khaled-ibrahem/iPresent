@@ -244,15 +244,42 @@ class _CourseTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  course.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: kLTextPrimary,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        course.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: kLTextPrimary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                    if (course.courseCode.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: kPrimary.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          course.courseCode,
+                          style: const TextStyle(
+                            color: kPrimary,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -304,6 +331,7 @@ class _AddEditCourseDialogState extends State<_AddEditCourseDialog> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameCtrl;
+  late final TextEditingController _courseCodeCtrl;
   late final TextEditingController _levelCodeCtrl;
   String? _instructorId;
   String? _instructorName;
@@ -316,15 +344,15 @@ class _AddEditCourseDialogState extends State<_AddEditCourseDialog> {
     super.initState();
     final i = widget.initial;
     _nameCtrl = TextEditingController(text: i?.name ?? '');
+    _courseCodeCtrl = TextEditingController(text: i?.courseCode ?? '');
     _levelCodeCtrl = TextEditingController(text: i?.levelCode ?? '');
     _instructorId = i?.instructorId;
-    // Instructor name will be fetched by ID later if needed or we could pass it.
-    // For now we'll just show the ID or 'Assign Instructor' button.
   }
 
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _courseCodeCtrl.dispose();
     _levelCodeCtrl.dispose();
     super.dispose();
   }
@@ -338,6 +366,7 @@ class _AddEditCourseDialogState extends State<_AddEditCourseDialog> {
       if (widget.initial == null) {
         await widget.repository.createCourse(
           name: _nameCtrl.text.trim(),
+          courseCode: _courseCodeCtrl.text.trim(),
           levelCode: _levelCodeCtrl.text.trim(),
           instructorId: _instructorId,
         );
@@ -345,6 +374,7 @@ class _AddEditCourseDialogState extends State<_AddEditCourseDialog> {
         final updated = Course(
           id: widget.initial!.id,
           name: _nameCtrl.text.trim(),
+          courseCode: _courseCodeCtrl.text.trim(),
           levelCode: _levelCodeCtrl.text.trim(),
           instructorId: _instructorId,
           sessions: widget.initial!.sessions,
@@ -405,11 +435,20 @@ class _AddEditCourseDialogState extends State<_AddEditCourseDialog> {
                 Column(
                   children: [
                     AppTextField(
-                      label: 'Name',
+                      label: 'Course Name',
                       controller: _nameCtrl,
                       prefixIcon: Icons.label_rounded,
                       validator: (v) => v == null || v.trim().isEmpty
                           ? 'Name is required'
+                          : null,
+                    ),
+                    const SizedBox(height: 14),
+                    AppTextField(
+                      label: 'Course Code (e.g. CS101)',
+                      controller: _courseCodeCtrl,
+                      prefixIcon: Icons.code_rounded,
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? 'Course code is required'
                           : null,
                     ),
                     const SizedBox(height: 14),
