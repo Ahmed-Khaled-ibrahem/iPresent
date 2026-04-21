@@ -43,10 +43,10 @@ edits :
 - ## fix logo size ##### done 
 - ## made the relink time every 3 days not 7 ##### done 
 
-
 before edits 11 : 
 edits 2:
-- multiple room support
+- the 4 point of testing
+- ## multiple room support
 - ## sections support
 - ## days date issue
 - ## add course name , not only code

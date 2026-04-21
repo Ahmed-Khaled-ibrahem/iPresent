@@ -117,7 +117,6 @@ class _TeacherHomeScreenState extends ConsumerState<TeacherHomeScreen> {
     if (sessions.isEmpty) {
       return _buildEmptyState('No sessions scheduled for this day.');
     }
-
     return Column(
       children: sessions.map((data) {
         final Course course = data['course'];
@@ -143,26 +142,25 @@ class _TeacherHomeScreenState extends ConsumerState<TeacherHomeScreen> {
               vertical: 8,
             ),
             leading: Container(
-              width: 48,
-              height: 48,
+              width: 10,
+              height: 10,
               decoration: BoxDecoration(
                 color: kPrimaryGlow,
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.class_rounded, color: kPrimary),
             ),
-            title: Row(
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    course.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: kLTextPrimary,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                    ),
+                Text(
+                  course.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: kLTextPrimary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
                   ),
                 ),
                 if (course.courseCode.isNotEmpty) ...[
@@ -204,11 +202,18 @@ class _TeacherHomeScreenState extends ConsumerState<TeacherHomeScreen> {
                     ),
                   ),
                 ),
+
+              ],
+            ),
+            trailing: Column(
+              children: [
+                _buildStatusBadge(session.status),
+                const SizedBox(height: 4),
                 if (session.section.isNotEmpty) ...[
                   const SizedBox(width: 8),
                   Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                       color: kPrimary.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(4),
@@ -225,7 +230,6 @@ class _TeacherHomeScreenState extends ConsumerState<TeacherHomeScreen> {
                 ],
               ],
             ),
-            trailing: _buildStatusBadge(session.status),
           ),
         );
       }).toList(),
