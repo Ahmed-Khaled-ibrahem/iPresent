@@ -7,6 +7,7 @@ import '../../../core/theme/light_theme.dart';
 import '../manage_profiles/users_management_screen.dart';
 import '../levels_management/levels_management_screen.dart';
 import '../courses_management/courses_management_screen.dart';
+import '../sections_management/sections_management_screen.dart';
 import 'widgets/home_widgets.dart';
 
 class AdminHomeScreen extends ConsumerStatefulWidget {
@@ -208,6 +209,19 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen>
                     tags: const ['Courses', 'Curriculum', 'Admin'],
                     tagColor: kPrimary,
                     onTap: () => _navigate(const CoursesManagementScreen()),
+                  ),
+                  const SizedBox(height: 14),
+                  AdminFeatureCard(
+                    animCtrl: _cardsCtrl,
+                    delay: 600,
+                    icon: Icons.collections_bookmark_rounded,
+                    iconGradient: const [kPrimary, kPrimaryLight],
+                    title: 'Sections Management',
+                    subtitle:
+                        'Manage course sessions and link them to sections. Add students to specific sections.',
+                    tags: const ['Sections', 'Students', 'Schedule'],
+                    tagColor: kPrimary,
+                    onTap: () => _navigate(const SectionsManagementScreen()),
                   ),
                   const SizedBox(height: 40),
                 ]),

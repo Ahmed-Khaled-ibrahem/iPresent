@@ -425,8 +425,6 @@ class _CourseManagementScreenState
     );
   }
 
-
-
   void _confirmDelete(
     BuildContext context,
     WidgetRef ref,

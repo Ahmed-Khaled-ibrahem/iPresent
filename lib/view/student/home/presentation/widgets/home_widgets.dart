@@ -380,6 +380,35 @@ class StudentClassCard extends StatelessWidget {
                 child: Row(
                   children: [
                     _IconLabel(Icons.access_time_filled_rounded, time),
+                    if (session.section.isNotEmpty) ...[
+                      const SizedBox(width: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: kPrimary.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: kPrimary.withOpacity(0.2)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.grid_view_rounded,
+                                size: 10, color: kPrimary),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Section ${session.section}',
+                              style: const TextStyle(
+                                color: kPrimary,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

@@ -17,6 +17,7 @@ class Profile {
   DateTime? lastTimeReLinked;
   String? levelCode;
   String? fcmToken;
+  List<String> sectionNames;
 
   Profile({
     required this.id,
@@ -33,6 +34,7 @@ class Profile {
     this.lastTimeReLinked,
     this.levelCode,
     this.fcmToken,
+    this.sectionNames = const [],
   });
 
   Map<String, dynamic> toFirebase() {
@@ -53,6 +55,7 @@ class Profile {
           : Timestamp.fromDate(lastTimeReLinked!),
       'levelCode': levelCode,
       'fcmToken': fcmToken,
+      'sectionNames': sectionNames,
     };
   }
 
@@ -78,6 +81,7 @@ class Profile {
           : (map['lastTimeReLinked'] as Timestamp).toDate(),
       levelCode: map['levelCode'],
       fcmToken: map['fcmToken'],
+      sectionNames: (map['sectionNames'] as List?)?.map((e) => e.toString()).toList() ?? [],
     );
   }
 }

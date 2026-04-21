@@ -13,6 +13,7 @@ class Session {
   final List<AttendanceModel> attendance;
   final RecordMethod recordMethod;
   final double splitPercentage;
+  final String section;
 
   Session({
     required this.id,
@@ -23,6 +24,7 @@ class Session {
     required this.attendance,
     required this.recordMethod,
     this.splitPercentage = 50.0,
+    this.section = '',
   });
 
   Map<String, dynamic> toFirebase() {
@@ -35,6 +37,7 @@ class Session {
       'attendance': attendance.map((a) => a.toMap()).toList(),
       'recordMethod': recordMethod.name,
       'splitPercentage': splitPercentage,
+      'section': section,
     };
   }
 
@@ -62,6 +65,7 @@ class Session {
         orElse: () => RecordMethod.auto,
       ),
       splitPercentage: (map['splitPercentage'] as num?)?.toDouble() ?? 50.0,
+      section: (map['section'] as String?) ?? '',
     );
   }
 }

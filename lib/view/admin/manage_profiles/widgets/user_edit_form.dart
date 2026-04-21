@@ -101,7 +101,8 @@ class UserEditForm extends StatelessWidget {
                           context: context,
                           isScrollControlled: true,
                           backgroundColor: Colors.transparent,
-                          builder: (context) => const GroupSelectorBottomSheet(),
+                          builder: (context) =>
+                              const GroupSelectorBottomSheet(),
                         );
                         if (selectedId != null) {
                           levelCodeCtrl.text = selectedId;

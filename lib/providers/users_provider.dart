@@ -33,7 +33,10 @@ final instructorsStreamProvider = StreamProvider<List<Profile>>((ref) {
       .map((snap) => snap.docs.map((d) => Profile.fromFirebase(d)).toList());
 });
 
-final studentsByLevelProvider = StreamProvider.family<List<Profile>, String>((ref, levelCode) {
+final studentsByLevelProvider = StreamProvider.family<List<Profile>, String>((
+  ref,
+  levelCode,
+) {
   return ref
       .watch(firestoreProvider)
       .collection('profiles')

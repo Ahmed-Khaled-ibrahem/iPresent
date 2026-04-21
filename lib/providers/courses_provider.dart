@@ -159,6 +159,7 @@ class CoursesRepository {
       attendance: updatedAttendanceList,
       recordMethod: session.recordMethod,
       splitPercentage: session.splitPercentage,
+      section: session.section,
     );
 
     await _coursesRef.doc(courseId).update({
@@ -225,6 +226,7 @@ class CoursesRepository {
       attendance: updatedAttendanceList,
       recordMethod: session.recordMethod,
       splitPercentage: session.splitPercentage,
+      section: session.section,
     );
 
     await _coursesRef.doc(courseId).update({
@@ -256,6 +258,7 @@ class CoursesRepository {
       attendance: session.attendance,
       recordMethod: recordMethod,
       splitPercentage: session.splitPercentage,
+      section: session.section,
     );
 
     await _coursesRef.doc(courseId).update({
@@ -287,6 +290,7 @@ class CoursesRepository {
       attendance: session.attendance,
       recordMethod: session.recordMethod,
       splitPercentage: splitPercentage,
+      section: session.section,
     );
 
     await _coursesRef.doc(courseId).update({
@@ -404,8 +408,42 @@ class CoursesRepository {
       attendance: updatedAttendanceList,
       recordMethod: session.recordMethod,
       splitPercentage: session.splitPercentage,
+      section: session.section,
     );
 
+    await _coursesRef.doc(courseId).update({
+      'sessions': updatedSessions.map((s) => s.toFirebase()).toList(),
+    });
+  }
+
+  Future<void> addSession(String courseId, Session session) async {
+    final doc = await _coursesRef.doc(courseId).get();
+    if (!doc.exists) return;
+    final course = Course.fromFirebase(doc);
+    final updatedSessions = List<Session>.from(course.sessions)..add(session);
+    await _coursesRef.doc(courseId).update({
+      'sessions': updatedSessions.map((s) => s.toFirebase()).toList(),
+    });
+  }
+
+  Future<void> updateSession(String courseId, Session session) async {
+    final doc = await _coursesRef.doc(courseId).get();
+    if (!doc.exists) return;
+    final course = Course.fromFirebase(doc);
+    final index = course.sessions.indexWhere((s) => s.id == session.id);
+    if (index == -1) return;
+    final updatedSessions = List<Session>.from(course.sessions);
+    updatedSessions[index] = session;
+    await _coursesRef.doc(courseId).update({
+      'sessions': updatedSessions.map((s) => s.toFirebase()).toList(),
+    });
+  }
+
+  Future<void> deleteSession(String courseId, String sessionId) async {
+    final doc = await _coursesRef.doc(courseId).get();
+    if (!doc.exists) return;
+    final course = Course.fromFirebase(doc);
+    final updatedSessions = course.sessions.where((s) => s.id != sessionId).toList();
     await _coursesRef.doc(courseId).update({
       'sessions': updatedSessions.map((s) => s.toFirebase()).toList(),
     });
