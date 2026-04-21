@@ -89,10 +89,17 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                                     session.startTime,
                                     _selectedDay,
                                   )) {
-                                    todaySessions.add({
-                                      'course': course,
-                                      'session': session,
-                                    });
+                                    // Filter by section
+                                    final studentSections =
+                                        profile?.sectionNames ?? [];
+                                    if (session.section.isEmpty ||
+                                        studentSections
+                                            .contains(session.section)) {
+                                      todaySessions.add({
+                                        'course': course,
+                                        'session': session,
+                                      });
+                                    }
                                   }
                                 }
                               }

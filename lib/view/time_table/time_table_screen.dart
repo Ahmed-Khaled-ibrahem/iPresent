@@ -83,6 +83,15 @@ class _TimeTableScreenState extends ConsumerState<TimeTableScreen> {
 
                   for (var course in courses) {
                     for (var session in course.sessions) {
+                      // Filter for students: only show relevant sections
+                      if (profile.role == UserRole.student) {
+                        final studentSections = profile.sectionNames;
+                        if (session.section.isNotEmpty &&
+                            !studentSections.contains(session.section)) {
+                          continue;
+                        }
+                      }
+
                       // Check if session falls within the current week
                       if (session.startTime.isAfter(
                             _currentWeekStart.subtract(
@@ -324,12 +333,35 @@ class _TimeTableScreenState extends ConsumerState<TimeTableScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      session.status.name,
+                      session.status == SessionStatus.offline
+                          ? 'On Campus'
+                          : session.status.name,
                       style: const TextStyle(
                         color: kLTextSecondary,
                         fontSize: 13,
                       ),
                     ),
+                    if (session.section.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: kPrimary.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          session.section,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: kPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ],

@@ -71,7 +71,11 @@ final activeSessionsProvider = Provider<AsyncValue<List<(Course, Session)>>>((
             session.recordMethod == RecordMethod.auto &&
             now.isAfter(session.startTime) &&
             now.isBefore(session.endTime)) {
-          active.add((course, session));
+          // Filter by section
+          if (session.section.isEmpty ||
+              profile.sectionNames.contains(session.section)) {
+            active.add((course, session));
+          }
         }
       }
     }

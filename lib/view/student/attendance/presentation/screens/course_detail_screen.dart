@@ -16,11 +16,15 @@ class CourseDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
+    final studentSections = profile?.sectionNames ?? [];
+    final filteredSessions = course.sessions.where((s) {
+      return s.section.isEmpty || studentSections.contains(s.section);
+    }).toList();
 
     int absenceHours = 0;
-    int maxHours = course.sessions.isEmpty ? 1 : course.sessions.length;
+    int maxHours = filteredSessions.isEmpty ? 1 : filteredSessions.length;
 
-    for (final session in course.sessions) {
+    for (final session in filteredSessions) {
       if (session.endTime.isBefore(DateTime.now())) {
         final records = session.attendance.where(
           (a) => a.userId == profile?.id,
@@ -44,7 +48,7 @@ class CourseDetailScreen extends ConsumerWidget {
             maxHours: maxHours,
           ),
           Expanded(
-            child: course.sessions.isEmpty
+            child: filteredSessions.isEmpty
                 ? const Center(
                     child: Text(
                       'No sessions recorded.',
@@ -57,9 +61,9 @@ class CourseDetailScreen extends ConsumerWidget {
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
                     physics: const BouncingScrollPhysics(),
-                    itemCount: course.sessions.length,
+                    itemCount: filteredSessions.length,
                     itemBuilder: (context, i) {
-                      final session = course.sessions[i];
+                      final session = filteredSessions[i];
                       final records = session.attendance.where(
                         (a) => a.userId == profile?.id,
                       );

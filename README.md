@@ -47,9 +47,9 @@ edits :
 before edits 11 : 
 edits 2:
 - multiple room support
-- sections support
+- ## sections support
 - days date issue
 - add course name , not only code
-- add sections managment to levels 
-- admin can edit sessions
+- ## add sections managment to levels 
+- ## admin can edit sessions
 - late also be shown for student 
