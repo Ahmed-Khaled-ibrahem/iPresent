@@ -218,9 +218,8 @@ class WeekDatePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final startOfWeek = DateTime.now().subtract(
-      Duration(days: DateTime.now().weekday),
-    );
+    final now = DateTime.now();
+    final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
     final days = List.generate(7, (i) => startOfWeek.add(Duration(days: i)));
 
     return Container(
@@ -394,8 +393,11 @@ class StudentClassCard extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.grid_view_rounded,
-                                size: 10, color: kPrimary),
+                            const Icon(
+                              Icons.grid_view_rounded,
+                              size: 10,
+                              color: kPrimary,
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               'Section ${session.section}',
