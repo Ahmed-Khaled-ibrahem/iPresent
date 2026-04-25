@@ -46,7 +46,7 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
 
           return Column(
             children: [
-              _buildHeader(context, course, session),
+              _buildHeader(context, course, session, ref),
               _buildSplitSlider(context, ref, course, session),
               _buildStats(session, studentsAsync),
               const Padding(
@@ -132,7 +132,12 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, Course course, Session session) {
+  Widget _buildHeader(
+    BuildContext context,
+    Course course,
+    Session session,
+    WidgetRef ref,
+  ) {
     final dateStr = DateFormat('EEEE, MMM d').format(session.startTime);
     final timeStr =
         "${DateFormat('h:mm a').format(session.startTime)} - ${DateFormat('h:mm a').format(session.endTime)}";
@@ -164,26 +169,253 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
                     onPressed: () => Navigator.pop(context),
                   ),
                   const Spacer(),
-                  TextButton(
-                    onPressed: () async {
-                      final attendance = await pickAndParseMeetingCSV();
-                      if (attendance != null) {
-                        print(
-                          'Meeting total: ${attendance.meetingDurationSeconds}s',
-                        );
-                        print('Attendance map: ${attendance.attendanceMap}');
-                      }
-                    },
-                    style: TextButton.styleFrom(
-                      foregroundColor: Colors.blue,
-                      backgroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(40),
+                  if (session.recordMethod == RecordMethod.manual) ...[
+                    TextButton(
+                      onPressed: () async {
+                        final result = await pickAndParseMeetingCSV();
+                        if (result != null) {
+                          final totalDuration = result.meetingDurationSeconds;
+                          final attendanceMap = result.attendanceMap;
+
+                          final Map<String, AttendanceStatus> updates = {};
+                          final List<String> importedNames = [];
+
+                          // Get students to find names
+                          final students =
+                              ref
+                                  .read(
+                                    studentsByLevelProvider(course.levelCode),
+                                  )
+                                  .value ??
+                              [];
+
+                          for (var entry in attendanceMap.entries) {
+                            final userId = entry.key;
+                            final seconds = entry.value;
+
+                            // Status logic based on duration:
+                            // > 80% Present
+                            // > 50% Partial
+                            // > 0% Late
+                            AttendanceStatus status;
+                            if (totalDuration == 0) {
+                              status = AttendanceStatus.present;
+                            } else if (seconds >= totalDuration * 0.8) {
+                              status = AttendanceStatus.present;
+                            } else if (seconds >= totalDuration * 0.5) {
+                              status = AttendanceStatus.partial;
+                            } else {
+                              status = AttendanceStatus.late;
+                            }
+
+                            updates[userId] = status;
+
+                            final student = students.firstWhere(
+                              (s) => s.id == userId,
+                              orElse: () => Profile(
+                                id: userId,
+                                role: UserRole.student,
+                                email: '',
+                                createdAt: DateTime.now(),
+                                updatedAt: DateTime.now(),
+                              ),
+                            );
+
+                            if (student.firstName != null) {
+                              importedNames.add(
+                                '${student.firstName} ${student.lastName}',
+                              );
+                            } else {
+                              importedNames.add(userId);
+                            }
+                          }
+
+                          if (updates.isNotEmpty) {
+                            await ref
+                                .read(coursesRepositoryProvider)
+                                .bulkUpdateAttendance(
+                                  courseId: courseId,
+                                  sessionId: sessionId,
+                                  updates: updates,
+                                );
+
+                            if (context.mounted) {
+                              showDialog(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  backgroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  title: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.check_circle_rounded,
+                                        color: kSuccess,
+                                        size: 28,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      const Text(
+                                        'Import Success',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: 20,
+                                          color: kLTextPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  content: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Successfully imported attendance for ${importedNames.length} students from the CSV file.',
+                                        style: const TextStyle(
+                                          color: kLTextSecondary,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 20),
+                                      const Text(
+                                        'Imported Students:',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 15,
+                                          color: kLTextPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Container(
+                                        height: 200,
+                                        width: double.maxFinite,
+                                        decoration: BoxDecoration(
+                                          color: kLBg,
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.grey.withOpacity(0.1),
+                                          ),
+                                        ),
+                                        child: ListView.separated(
+                                          padding: const EdgeInsets.all(12),
+                                          shrinkWrap: true,
+                                          itemCount: importedNames.length,
+                                          separatorBuilder: (context, index) =>
+                                              const Divider(
+                                                height: 1,
+                                                indent: 32,
+                                              ),
+                                          itemBuilder: (context, index) {
+                                            return Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    vertical: 10,
+                                                  ),
+                                              child: Row(
+                                                children: [
+                                                  Container(
+                                                    padding:
+                                                        const EdgeInsets.all(6),
+                                                    decoration:
+                                                        const BoxDecoration(
+                                                          color: Colors.white,
+                                                          shape:
+                                                              BoxShape.circle,
+                                                        ),
+                                                    child: const Icon(
+                                                      Icons.person_rounded,
+                                                      size: 14,
+                                                      color: kPrimary,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 12),
+                                                  Expanded(
+                                                    child: Text(
+                                                      importedNames[index],
+                                                      style: const TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        fontSize: 14,
+                                                        color: kLTextPrimary,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  actions: [
+                                    Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                      ),
+                                      child: ElevatedButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: kPrimary,
+                                          foregroundColor: Colors.white,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 12,
+                                          ),
+                                          elevation: 0,
+                                        ),
+                                        child: const Text(
+                                          'Done',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }
+                          }
+                        }
+                      },
+                      style: TextButton.styleFrom(
+                        foregroundColor: kPrimary,
+                        backgroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.upload_file_rounded, size: 20),
+                          SizedBox(width: 6),
+                          Text(
+                            'Import',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    child: Text('Import'),
-                  ),
-                  SizedBox(width: 5),
+                    const SizedBox(width: 8),
+                  ],
                   Consumer(
                     builder: (context, ref, child) {
                       return _buildRecordMethodSwitch(

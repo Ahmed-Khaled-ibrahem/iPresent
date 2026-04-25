@@ -59,6 +59,6 @@ edits 3 :
 - fix the ids of sessions to section name
 - back button 
 - ui edits file
-- import files
+- ## import files
 - fix week to 3 days
 - button to make all student attend
