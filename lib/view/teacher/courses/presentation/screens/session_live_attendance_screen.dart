@@ -10,8 +10,8 @@ import 'package:ipresent/models/attendance_model.dart';
 import 'package:ipresent/providers/courses_provider.dart';
 import 'package:ipresent/providers/users_provider.dart';
 import 'package:ipresent/models/profile.dart';
-
 import '../../../../../providers/notifications_provider.dart';
+import '../../import_attendance_from_csv/import_from_csv.dart';
 
 class SessionLiveAttendanceScreen extends ConsumerWidget {
   final String courseId;
@@ -164,6 +164,26 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
                     onPressed: () => Navigator.pop(context),
                   ),
                   const Spacer(),
+                  TextButton(
+                    onPressed: () async {
+                      final attendance = await pickAndParseMeetingCSV();
+                      if (attendance != null) {
+                        print(
+                          'Meeting total: ${attendance.meetingDurationSeconds}s',
+                        );
+                        print('Attendance map: ${attendance.attendanceMap}');
+                      }
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.blue,
+                      backgroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(40),
+                      ),
+                    ),
+                    child: Text('Import'),
+                  ),
+                  SizedBox(width: 5),
                   Consumer(
                     builder: (context, ref, child) {
                       return _buildRecordMethodSwitch(
@@ -549,7 +569,12 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSplitSlider(BuildContext context, WidgetRef ref, Course course, Session session) {
+  Widget _buildSplitSlider(
+    BuildContext context,
+    WidgetRef ref,
+    Course course,
+    Session session,
+  ) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
       child: Column(
@@ -586,15 +611,15 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
             divisions: 16,
             activeColor: kPrimary,
             inactiveColor: kPrimary.withOpacity(0.2),
-            onChanged: (val) {
-              
-            },
+            onChanged: (val) {},
             onChangeEnd: (val) {
-              ref.read(coursesRepositoryProvider).updateSessionSplitPercentage(
-                courseId: course.id,
-                sessionId: session.id,
-                splitPercentage: val,
-              );
+              ref
+                  .read(coursesRepositoryProvider)
+                  .updateSessionSplitPercentage(
+                    courseId: course.id,
+                    sessionId: session.id,
+                    splitPercentage: val,
+                  );
             },
           ),
         ],

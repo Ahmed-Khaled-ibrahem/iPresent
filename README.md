@@ -45,6 +45,7 @@ edits :
 
 before edits 11 : 
 edits 2:
+
 - the 4 point of testing
 - ## multiple room support
 - ## sections support
@@ -53,3 +54,11 @@ edits 2:
 - ## add sections managment to levels 
 - ## admin can edit sessions
 - ## late also be shown for student 
+
+edits 3 :
+- fix the ids of sessions to section name
+- back button 
+- ui edits file
+- import files
+- fix week to 3 days
+- button to make all student attend
