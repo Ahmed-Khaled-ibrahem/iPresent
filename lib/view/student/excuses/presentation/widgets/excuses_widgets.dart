@@ -142,6 +142,7 @@ class StudentExcuseCard extends StatelessWidget {
   final String courseName;
   final String date;
   final String time;
+  final String? section;
   final StudentBadgeStatus status;
   final String? instructorComment;
   final VoidCallback onAction;
@@ -153,6 +154,7 @@ class StudentExcuseCard extends StatelessWidget {
     required this.courseName,
     required this.date,
     required this.time,
+    this.section,
     required this.status,
     this.instructorComment,
     required this.onAction,
@@ -177,7 +179,7 @@ class StudentExcuseCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      courseName,
+                      courseCode,
                       style: const TextStyle(
                         color: kLTextPrimary,
                         fontWeight: FontWeight.w800,
@@ -186,7 +188,7 @@ class StudentExcuseCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      courseCode,
+                      courseName,
                       style: const TextStyle(
                         color: kLTextSecondary,
                         fontWeight: FontWeight.w600,
@@ -206,17 +208,19 @@ class StudentExcuseCard extends StatelessWidget {
           Row(
             children: [
               Icon(
-                Icons.calendar_today_rounded,
+                Icons.access_time_filled_rounded,
                 size: 14,
                 color: kLTextSecondary,
               ),
               const SizedBox(width: 6),
-              Text(
-                '$date · $time',
-                style: const TextStyle(
-                  color: kLTextSecondary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
+              Expanded(
+                child: Text(
+                  '${date.isNotEmpty ? '$date · ' : ''}$time${section != null && section!.isNotEmpty ? ' · Sec $section' : ''}',
+                  style: const TextStyle(
+                    color: kLTextSecondary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             ],
@@ -256,9 +260,8 @@ class StudentExcuseCard extends StatelessWidget {
             label: actionLabel,
             onTap: onAction,
             height: 44,
-            overrideColor: status == StudentBadgeStatus.missing
-                ? null
-                : kLTextHint,
+            overrideColor:
+                status == StudentBadgeStatus.missing ? null : kLTextHint,
           ),
         ],
       ),

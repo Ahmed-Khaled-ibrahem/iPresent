@@ -102,9 +102,8 @@ class CourseDetailScreen extends ConsumerWidget {
                       final dateStr = DateFormat(
                         'MMM d, yyyy',
                       ).format(session.startTime);
-                      final timeStr = DateFormat(
-                        'h:mm a',
-                      ).format(session.startTime);
+                      final timeStr =
+                          "${DateFormat('h:mm a').format(session.startTime)} - ${DateFormat('h:mm a').format(session.endTime)}";
 
                       return StudentSessionRow(
                         date: dateStr,

@@ -30,27 +30,24 @@ Future<MeetingAttendanceResult?> pickAndParseMeetingCSV() async {
     allowedExtensions: ['csv'],
     withData: true,
   );
-  // print('#### Selected file: ${result?.files.first.path}');
-  // open file using path
-  // final file = File(
-  //   "/data/user/0/com.example.ipresent/cache/file_picker/1777130297894/students_data.csv",
-  // );
-  //
-  // if (!await file.exists()) {
-  //   print("File not found");
-  //   return null;
-  // }
-  //
-  // final bytes = await file.readAsBytes();
-
+  print('#### Selected file: ${result?.files.first.path}');
   if (result == null || result.files.isEmpty) return null;
   final bytes = result.files.first.bytes;
   if (bytes == null) return null;
 
+  // final file = File(
+  //   "/data/user/0/com.example.ipresent/cache/file_picker/1777376401010/Attendance.csv",
+  // );
+  // if (!await file.exists()) {
+  //   print("File not found");
+  //   return null;
+  // }
+  // final bytes = await file.readAsBytes();
+
+
   // 2. Decode — Teams exports UTF-16 LE with BOM; fall back to UTF-8
   String content;
   try {
-    // Strip UTF-16 LE BOM (FF FE) if present
     if (bytes.length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE) {
       content = utf16Decode(bytes);
     } else {
@@ -59,6 +56,7 @@ Future<MeetingAttendanceResult?> pickAndParseMeetingCSV() async {
   } catch (_) {
     content = String.fromCharCodes(bytes);
   }
+  print('#### Content: $content');
 
   // 3. Split into lines
   final lines = content

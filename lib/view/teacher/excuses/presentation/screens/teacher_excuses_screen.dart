@@ -231,25 +231,72 @@ class _TeacherExcuseCard extends ConsumerWidget {
             ),
             title: Text(
               '${info.student.firstName} ${info.student.lastName}',
-              style: const TextStyle(color: kLTextPrimary, fontWeight: FontWeight.w800, fontSize: 15),
+              style: const TextStyle(
+                color: kLTextPrimary,
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+              ),
             ),
-            subtitle: Text(
-              'For ${info.course.name} on $dateStr',
-              style: const TextStyle(color: kLTextSecondary, fontSize: 12, fontWeight: FontWeight.w500),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _buildInfoBadge(
+                      Icons.badge_outlined,
+                      info.student.universityId ?? 'No ID',
+                      Colors.blue,
+                    ),
+                    _buildInfoBadge(
+                      Icons.book_outlined,
+                      info.course.courseCode,
+                      kPrimary,
+                    ),
+                    if (session.section.isNotEmpty)
+                      _buildInfoBadge(
+                        Icons.groups_outlined,
+                        'Sec ${session.section}',
+                        kPrimary,
+                      ),
+                    _buildInfoBadge(
+                      Icons.access_time_rounded,
+                      '${DateFormat('h:mm a').format(session.startTime)} - ${DateFormat('h:mm a').format(session.endTime)}',
+                      Colors.orange,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                _buildInfoBadge(
+                  Icons.event_outlined,
+                  'Date: $dateStr',
+                  kPrimary,
+                ),
+              ],
             ),
-            trailing: !isPending 
-               ? Container(
-                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                   decoration: BoxDecoration(
-                     color: statusColor.withOpacity(0.1),
-                     borderRadius: BorderRadius.circular(12),
-                   ),
-                   child: Text(
-                     statusText,
-                     style: TextStyle(color: statusColor, fontWeight: FontWeight.w800, fontSize: 12),
-                   ),
-                 )
-               : null,
+            trailing:
+                !isPending
+                    ? Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusColor.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        statusText,
+                        style: TextStyle(
+                          color: statusColor,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12,
+                        ),
+                      ),
+                    )
+                    : null,
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -339,6 +386,35 @@ class _TeacherExcuseCard extends ConsumerWidget {
       sessionId: info.course.sessions[info.sessionIndex].id,
       userId: info.student.id,
       status: status,
+    );
+  }
+
+  Widget _buildInfoBadge(IconData icon, String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withOpacity(0.2)),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 12, color: color),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

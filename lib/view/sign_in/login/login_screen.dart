@@ -270,13 +270,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               children: [
                 /// Logo
                 const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Image.asset('assets/logo.png', width: 70, height: 70),
+                Stack(
+                  children: [
+                    // back button
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(20),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Image.asset(
+                        'assets/logo.png',
+                        width: 70,
+                        height: 70,
+                      ),
+                    ),
+                    Positioned(
+                      top: 0,
+                      left: 20,
+                      child: IconButton(
+                        icon: const Icon(
+                          Icons.arrow_back_ios,
+                          color: Colors.white,
+                        ),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 const Text(

@@ -173,10 +173,13 @@ class _AddUserScreenState extends ConsumerState<AddUserScreen>
             ),
           ),
           body: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AddUserStepIndicator(
-                steps: const ['Credentials', 'Profile', 'Details'],
-                currentStep: _currentStep,
+              Center(
+                child: AddUserStepIndicator(
+                  steps: const ['Credentials', 'Profile', 'Details'],
+                  currentStep: _currentStep,
+                ),
               ),
               Expanded(
                 child: Form(

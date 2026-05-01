@@ -294,11 +294,6 @@ class _TimeTableScreenState extends ConsumerState<TimeTableScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'to',
-                  style: TextStyle(color: kLTextSecondary, fontSize: 11),
-                ),
-                const SizedBox(height: 4),
                 Text(
                   endTimeStr,
                   style: const TextStyle(
@@ -320,28 +315,50 @@ class _TimeTableScreenState extends ConsumerState<TimeTableScreen> {
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     color: kLTextPrimary,
-                    fontSize: 22,
+                    fontSize: 14,
                   ),
                 ),
                 const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on_rounded,
-                      size: 14,
-                      color: kLTextSecondary,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      session.status == SessionStatus.offline
-                          ? 'On Campus'
-                          : session.status.name,
-                      style: const TextStyle(
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_rounded,
+                        size: 14,
                         color: kLTextSecondary,
-                        fontSize: 13,
                       ),
-                    ),
-                    if (session.section.isNotEmpty) ...[
+                      const SizedBox(width: 4),
+                      Text(
+                        session.status == SessionStatus.offline
+                            ? 'On Campus'
+                            : session.status.name,
+                        style: const TextStyle(
+                          color: kLTextSecondary,
+                          fontSize: 13,
+                        ),
+                      ),
+                      if (session.section.isNotEmpty) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: kPrimary.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            'Sec ${session.section}',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: kPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -349,46 +366,30 @@ class _TimeTableScreenState extends ConsumerState<TimeTableScreen> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: kPrimary.withOpacity(0.1),
+                          color: kLTextSecondary.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: Text(
-                          'Sec ${session.section}',
-                          style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: kPrimary,
-                          ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.meeting_room_rounded,
+                              size: 10,
+                              color: kLTextSecondary,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              session.room == "Ipresent-R1" ? "R1" : "R2",
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                color: kLTextSecondary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: kLTextSecondary.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.meeting_room_rounded,
-                              size: 10, color: kLTextSecondary),
-                          const SizedBox(width: 4),
-                          Text(
-                            session.room,
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: kLTextSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),

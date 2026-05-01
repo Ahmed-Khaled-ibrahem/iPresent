@@ -73,6 +73,7 @@ class AttendanceScreen extends ConsumerWidget {
                         name: course.name,
                         courseCode: course.courseCode,
                         absenceHours: absenceHours,
+                        sessionsLength: course.sessions.length,
                         maxHours: 10,
                         onTap: () {
                           Navigator.push(

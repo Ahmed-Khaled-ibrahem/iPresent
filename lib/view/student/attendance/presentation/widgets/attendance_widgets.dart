@@ -104,6 +104,7 @@ class AttendanceCourseCard extends StatelessWidget {
   final int absenceHours;
   final int maxHours;
   final VoidCallback onTap;
+  final int sessionsLength;
 
   const AttendanceCourseCard({
     super.key,
@@ -113,6 +114,7 @@ class AttendanceCourseCard extends StatelessWidget {
     required this.absenceHours,
     required this.maxHours,
     required this.onTap,
+    required this.sessionsLength,
   });
 
   @override
@@ -140,7 +142,7 @@ class AttendanceCourseCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
-                      code,
+                      courseCode,
                       style: const TextStyle(
                         color: kPrimary,
                         fontWeight: FontWeight.w800,
@@ -163,8 +165,9 @@ class AttendanceCourseCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
+
                         Text(
-                          courseCode,
+                          '$sessionsLength Sessions',
                           style: TextStyle(
                             color: kLTextSecondary.withOpacity(0.7),
                             fontSize: 11,

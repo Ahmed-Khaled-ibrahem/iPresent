@@ -138,7 +138,7 @@ class _RelinkPhoneScreenState extends ConsumerState<RelinkPhoneScreen>
                       ),
                     ),
                     const Text(
-                      "JUST ONCE A WEEK",
+                      "JUST ONCE EVERY 3 DAYS",
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 18,
@@ -284,11 +284,14 @@ class _RelinkPhoneScreenState extends ConsumerState<RelinkPhoneScreen>
                         ),
                         alignment: Alignment.center,
                         child: ClipOval(
-                          child: Image.asset(
-                            'assets/logo.png',
-                            width: 80,
-                            height: 80,
-                            fit: BoxFit.cover,
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Image.asset(
+                              'assets/logo.png',
+                              width: 80,
+                              height: 80,
+                              fit: BoxFit.cover,
+                            ),
                           ),
                         ),
                       ),

@@ -117,13 +117,13 @@ class ProfileScreen extends ConsumerWidget {
                   }
                   return Column(
                     children: [
-                      _divider,
-                      StudentInfoRow(
-                        icon: Icons.school_rounded,
-                        label: 'University',
-                        value: group.universityName,
-                      ),
-                      _divider,
+                      // _divider,
+                      // StudentInfoRow(
+                      //   icon: Icons.school_rounded,
+                      //   label: 'University',
+                      //   value: group.universityName,
+                      // ),
+                      // _divider,
                       StudentInfoRow(
                         icon: Icons.menu_book_rounded,
                         label: 'Programme',

@@ -75,6 +75,64 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: TextButton(
+                  onPressed: () async {
+                    final students =
+                        ref
+                            .read(studentsByLevelProvider(course.levelCode))
+                            .value ??
+                        [];
+                    if (students.isEmpty) return;
+
+                    final Map<String, AttendanceStatus> updates = {
+                      for (var s in students) s.id: AttendanceStatus.present,
+                    };
+
+                    await ref
+                        .read(coursesRepositoryProvider)
+                        .bulkUpdateAttendance(
+                          courseId: courseId,
+                          sessionId: sessionId,
+                          updates: updates,
+                        );
+
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('All students marked as present'),
+                          backgroundColor: kSuccess,
+                        ),
+                      );
+                    }
+                  },
+                  style: TextButton.styleFrom(
+                    foregroundColor: kSuccess,
+                    backgroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.done_all_rounded, size: 20),
+                      SizedBox(width: 6),
+                      Text(
+                        'Mark All As Present',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               Expanded(
                 child: studentsAsync.when(
                   data: (students) {
@@ -173,6 +231,8 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
                     TextButton(
                       onPressed: () async {
                         final result = await pickAndParseMeetingCSV();
+                        print("###");
+                        print(result);
                         if (result != null) {
                           final totalDuration = result.meetingDurationSeconds;
                           final attendanceMap = result.attendanceMap;

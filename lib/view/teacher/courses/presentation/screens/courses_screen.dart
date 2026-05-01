@@ -171,18 +171,8 @@ class CourseCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Text(
-                    //   course.id,
-                    //   style: const TextStyle(
-                    //     color: kPrimary,
-                    //     fontSize: 11,
-                    //     fontWeight: FontWeight.w800,
-                    //     letterSpacing: 0.5,
-                    //   ),
-                    // ),
-                    // const SizedBox(height: 2),
                     Text(
-                      "Sessions : ${course.sessions.length}",
+                      course.courseCode,
                       style: const TextStyle(
                         color: kPrimary,
                         fontSize: 11,
@@ -200,20 +190,13 @@ class CourseCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Consumer(
-                      builder: (context, provider, child) {
-                        final group = provider.watch(
-                          groupStreamProvider(course.levelCode),
-                        );
-                        return Text(
-                          '${group.value?.programme} - ${group.value?.level}',
-                          style: const TextStyle(
-                            color: kLTextSecondary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        );
-                      },
+                    Text(
+                      "${course.sessions.length} Sessions ",
+                      style: const TextStyle(
+                        color: kLTextSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ],
                 ),

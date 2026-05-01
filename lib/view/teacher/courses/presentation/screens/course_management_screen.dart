@@ -115,22 +115,55 @@ class _CourseManagementScreenState
                         letterSpacing: -0.5,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Consumer(
-                      builder: (context, ref, child) {
-                        final groupAsync = ref.watch(
-                          groupStreamProvider(widget.course.levelCode),
-                        );
-                        return Text(
-                          '${groupAsync.value?.programme} \n${groupAsync.value?.level} \n${groupAsync.value?.name}',
-                          style: TextStyle(
-                            color: Colors.white.withOpacity(0.8),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1,
+                    Row(
+                      children: [
+                        const SizedBox(width: 4),
+                        Consumer(
+                          builder: (context, ref, child) {
+                            final groupAsync = ref.watch(
+                              groupStreamProvider(widget.course.levelCode),
+                            );
+                            return OutlinedButton(
+                              onPressed: null,
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                side: BorderSide(
+                                  color: Colors.white.withOpacity(0.5),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Text(
+                                '${groupAsync.value?.level.toString().toUpperCase()}',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 4),
+                        OutlinedButton(
+                          onPressed: null,
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            side: BorderSide(
+                              color: Colors.white.withOpacity(0.5),
+                              width: 1,
+                            ),
                           ),
-                        );
-                      },
+                          child: Text(
+                            widget.course.courseCode,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -862,22 +895,45 @@ class SessionCard extends ConsumerWidget {
             ),
           ],
         ),
+
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Row(
-            children: [
-              _buildStatusBadge(session.status),
-              const Spacer(),
-              TextButton.icon(
-                onPressed: () => _showStatusPicker(context, ref),
-                icon: const Icon(Icons.edit_note_rounded, size: 16),
-                label: const Text('Status', style: TextStyle(fontSize: 12)),
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  foregroundColor: kPrimary,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _buildStatusBadge(session.status),
+                if (session.section.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: kPrimary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: kPrimary.withOpacity(0.3)),
+                    ),
+                    child: Text(
+                      'Sec ${session.section}',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        color: kPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+                TextButton.icon(
+                  onPressed: () => _showStatusPicker(context, ref),
+                  icon: const Icon(Icons.edit_note_rounded, size: 16),
+                  label: const Text('Status', style: TextStyle(fontSize: 12)),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    foregroundColor: kPrimary,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         trailing: IconButton(

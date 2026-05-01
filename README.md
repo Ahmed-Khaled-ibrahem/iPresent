@@ -56,9 +56,9 @@ edits 2:
 - ## late also be shown for student 
 
 edits 3 :
-- fix the ids of sessions to section name
-- back button 
-- ui edits file
+- ## fix the ids of sessions to section name
+- ## back button 
+- ## ui edits file
 - ## import files
-- fix week to 3 days
-- button to make all student attend
+- ## fix week to 3 days
+- ## button to make all student attend

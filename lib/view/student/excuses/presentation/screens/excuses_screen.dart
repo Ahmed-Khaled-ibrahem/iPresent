@@ -118,11 +118,12 @@ class _AbsentClassesTab extends ConsumerWidget {
             final session = absentSessions[i]['session'] as Session;
 
             return StudentExcuseCard(
-              courseCode: course.id.substring(0, 5),
+              courseCode: course.courseCode,
               courseName: course.name,
-              // short code
-              date: DateFormat('MMM d, yyyy').format(session.startTime),
-              time: DateFormat('h:mm a').format(session.startTime),
+              date: '', // Requested to remove date
+              time:
+                  "${DateFormat('h:mm a').format(session.startTime)} - ${DateFormat('h:mm a').format(session.endTime)}",
+              section: session.section,
               status: StudentBadgeStatus.missing,
               actionLabel: 'Submit Excuse',
               onAction: () {
@@ -231,10 +232,12 @@ class _SubmittedTab extends ConsumerWidget {
             }
 
             return StudentExcuseCard(
-              courseCode: course.id.substring(0, 5),
+              courseCode: course.courseCode,
               courseName: course.name,
               date: DateFormat('MMM d, yyyy').format(session.startTime),
-              time: DateFormat('h:mm a').format(session.startTime),
+              time:
+                  "${DateFormat('h:mm a').format(session.startTime)} - ${DateFormat('h:mm a').format(session.endTime)}",
+              section: session.section,
               status: badgeStatus,
               instructorComment: null,
               // Usually retrieved if teacher commented, backend doesn't support instructor comment model currently
