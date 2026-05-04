@@ -469,7 +469,7 @@ class _RelinkPhoneScreenState extends ConsumerState<RelinkPhoneScreen>
                                 Padding(
                                   padding: const EdgeInsets.all(8.0),
                                   child: Text(
-                                    "You can relink your phone only once a week, try again in ${(remainingDays - 3).abs()} days",
+                                    "You can relink your phone only once every 3 days, try again in ${(remainingDays - 3).abs()} days",
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: 12,

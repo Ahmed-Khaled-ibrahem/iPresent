@@ -32,6 +32,7 @@ class LevelsManagementScreen extends ConsumerWidget {
                 titlePadding: const EdgeInsets.only(left: 16, bottom: 16),
                 title: Row(
                   children: [
+                    const SizedBox(width: 10),
                     Container(
                       width: 32,
                       height: 32,
@@ -43,12 +44,14 @@ class LevelsManagementScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Text(
-                      'Levels Management',
-                      style: TextStyle(
-                        color: kLTextPrimary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
+                    Expanded(
+                      child: const Text(
+                        'Levels Management',
+                        style: TextStyle(
+                          color: kLTextPrimary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                   ],

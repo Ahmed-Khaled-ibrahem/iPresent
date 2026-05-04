@@ -802,15 +802,17 @@ class _CourseManagementScreenState
 
       if (context.mounted) {
         Navigator.pop(context);
+        final box = context.findRenderObject() as RenderBox;
         await Share.shareXFiles(
           [XFile(filePath)],
           subject: 'Attendance Report - ${course.name}',
           text: 'Attendance report for ${course.name}',
+          sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
         );
       }
     } catch (e) {
       if (context.mounted) {
-        Navigator.pop(context);
+        // Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Export failed: $e'),

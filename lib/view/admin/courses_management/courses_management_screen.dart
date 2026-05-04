@@ -35,6 +35,7 @@ class CoursesManagementScreen extends ConsumerWidget {
                 titlePadding: const EdgeInsets.only(left: 16, bottom: 16),
                 title: Row(
                   children: [
+                    const SizedBox(width: 30),
                     Container(
                       width: 32,
                       height: 32,
@@ -52,7 +53,7 @@ class CoursesManagementScreen extends ConsumerWidget {
                         style: TextStyle(
                           color: kLTextPrimary,
                           fontWeight: FontWeight.w800,
-                          fontSize: 18,
+                          fontSize: 16,
                         ),
                       ),
                     ),

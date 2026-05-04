@@ -34,6 +34,7 @@ class SectionsManagementScreen extends ConsumerWidget {
                 titlePadding: const EdgeInsets.only(left: 16, bottom: 16),
                 title: Row(
                   children: [
+                    const SizedBox(width: 30),
                     Container(
                       width: 32,
                       height: 32,

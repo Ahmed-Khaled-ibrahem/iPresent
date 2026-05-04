@@ -52,6 +52,7 @@ class ExcusesHeader extends StatelessWidget {
 
 class _PillTabBar extends StatefulWidget {
   final TabController controller;
+
   const _PillTabBar({required this.controller});
 
   @override
@@ -215,7 +216,24 @@ class StudentExcuseCard extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '${date.isNotEmpty ? '$date · ' : ''}$time${section != null && section!.isNotEmpty ? ' · Sec $section' : ''}',
+                  '${date.isNotEmpty ? '$date · ' : ''}$time${section != null && section!.isNotEmpty ? ' \n Section : $section' : ''}',
+                  style: const TextStyle(
+                    color: kLTextSecondary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if(section != null && section!.isNotEmpty)
+          Row(
+            children: [
+              Icon(Icons.place, size: 16, color: kLTextSecondary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  section.toString(),
                   style: const TextStyle(
                     color: kLTextSecondary,
                     fontWeight: FontWeight.w600,
@@ -260,8 +278,9 @@ class StudentExcuseCard extends StatelessWidget {
             label: actionLabel,
             onTap: onAction,
             height: 44,
-            overrideColor:
-                status == StudentBadgeStatus.missing ? null : kLTextHint,
+            overrideColor: status == StudentBadgeStatus.missing
+                ? null
+                : kLTextHint,
           ),
         ],
       ),

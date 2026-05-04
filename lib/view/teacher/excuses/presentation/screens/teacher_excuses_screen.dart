@@ -12,10 +12,12 @@ class TeacherExcusesScreen extends ConsumerStatefulWidget {
   const TeacherExcusesScreen({super.key});
 
   @override
-  ConsumerState<TeacherExcusesScreen> createState() => _TeacherExcusesScreenState();
+  ConsumerState<TeacherExcusesScreen> createState() =>
+      _TeacherExcusesScreenState();
 }
 
-class _TeacherExcusesScreenState extends ConsumerState<TeacherExcusesScreen> with SingleTickerProviderStateMixin {
+class _TeacherExcusesScreenState extends ConsumerState<TeacherExcusesScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -41,10 +43,7 @@ class _TeacherExcusesScreenState extends ConsumerState<TeacherExcusesScreen> wit
             child: TabBarView(
               controller: _tabController,
               physics: const BouncingScrollPhysics(),
-              children: const [
-                _PendingExcusesTab(),
-                _PreviousExcusesTab(),
-              ],
+              children: const [_PendingExcusesTab(), _PreviousExcusesTab()],
             ),
           ),
         ],
@@ -99,8 +98,14 @@ class _TeacherExcusesScreenState extends ConsumerState<TeacherExcusesScreen> wit
               indicatorSize: TabBarIndicatorSize.tab,
               labelColor: Colors.white,
               unselectedLabelColor: Colors.white60,
-              labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+              labelStyle: const TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+              ),
+              unselectedLabelStyle: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 16,
+              ),
               tabs: const [
                 Tab(text: 'Pending'),
                 Tab(text: 'Previous'),
@@ -119,11 +124,14 @@ class _PendingExcusesTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
-    final pendingExcusesAsync = ref.watch(pendingExcusesProvider(profile?.id ?? ''));
+    final pendingExcusesAsync = ref.watch(
+      pendingExcusesProvider(profile?.id ?? ''),
+    );
 
     return pendingExcusesAsync.when(
       data: (excuses) {
-        if (excuses.isEmpty) return _buildEmptyState('No pending excuses at the moment.');
+        if (excuses.isEmpty)
+          return _buildEmptyState('No pending excuses at the moment.');
 
         return ListView.builder(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
@@ -145,11 +153,25 @@ class _PendingExcusesTab extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.task_alt_rounded, size: 64, color: kSuccess.withOpacity(0.3)),
+          Icon(
+            Icons.task_alt_rounded,
+            size: 64,
+            color: kSuccess.withOpacity(0.3),
+          ),
           const SizedBox(height: 16),
-          const Text('All caught up!', style: TextStyle(color: kLTextPrimary, fontWeight: FontWeight.w800, fontSize: 18)),
+          const Text(
+            'All caught up!',
+            style: TextStyle(
+              color: kLTextPrimary,
+              fontWeight: FontWeight.w800,
+              fontSize: 18,
+            ),
+          ),
           const SizedBox(height: 8),
-          Text(text, style: const TextStyle(color: kLTextSecondary, fontSize: 14)),
+          Text(
+            text,
+            style: const TextStyle(color: kLTextSecondary, fontSize: 14),
+          ),
         ],
       ),
     );
@@ -162,14 +184,21 @@ class _PreviousExcusesTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
-    final previousExcusesAsync = ref.watch(previousExcusesProvider(profile?.id ?? ''));
+    final previousExcusesAsync = ref.watch(
+      previousExcusesProvider(profile?.id ?? ''),
+    );
 
     return previousExcusesAsync.when(
       data: (excuses) {
         if (excuses.isEmpty) return _buildEmptyState('No previous excuses.');
 
         // Sort by attendance time descending
-        final sortedExcuses = [...excuses]..sort((a, b) => b.attendance.attendanceTime.compareTo(a.attendance.attendanceTime));
+        final sortedExcuses = [...excuses]
+          ..sort(
+            (a, b) => b.attendance.attendanceTime.compareTo(
+              a.attendance.attendanceTime,
+            ),
+          );
 
         return ListView.builder(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
@@ -191,11 +220,25 @@ class _PreviousExcusesTab extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.history_rounded, size: 64, color: kPrimary.withOpacity(0.3)),
+          Icon(
+            Icons.history_rounded,
+            size: 64,
+            color: kPrimary.withOpacity(0.3),
+          ),
           const SizedBox(height: 16),
-          const Text('No History', style: TextStyle(color: kLTextPrimary, fontWeight: FontWeight.w800, fontSize: 18)),
+          const Text(
+            'No History',
+            style: TextStyle(
+              color: kLTextPrimary,
+              fontWeight: FontWeight.w800,
+              fontSize: 18,
+            ),
+          ),
           const SizedBox(height: 8),
-          Text(text, style: const TextStyle(color: kLTextSecondary, fontSize: 14)),
+          Text(
+            text,
+            style: const TextStyle(color: kLTextSecondary, fontSize: 14),
+          ),
         ],
       ),
     );
@@ -212,8 +255,12 @@ class _TeacherExcuseCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = info.course.sessions[info.sessionIndex];
     final dateStr = DateFormat('MMM d, yyyy').format(session.startTime);
-    final statusColor = info.attendance.excuseStatus == ExcuseStatus.approved ? kSuccess : kDanger;
-    final statusText = info.attendance.excuseStatus == ExcuseStatus.approved ? 'Approved' : 'Declined';
+    final statusColor = info.attendance.excuseStatus == ExcuseStatus.approved
+        ? kSuccess
+        : kDanger;
+    final statusText = info.attendance.excuseStatus == ExcuseStatus.approved
+        ? 'Approved'
+        : 'Declined';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -226,77 +273,118 @@ class _TeacherExcuseCard extends ConsumerWidget {
             leading: Container(
               width: 44,
               height: 44,
-              decoration: const BoxDecoration(color: kLBg, shape: BoxShape.circle),
+              decoration: const BoxDecoration(
+                color: kLBg,
+                shape: BoxShape.circle,
+              ),
               child: const Icon(Icons.person_rounded, color: kPrimary),
             ),
-            title: Text(
-              '${info.student.firstName} ${info.student.lastName}',
-              style: const TextStyle(
-                color: kLTextPrimary,
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
-              ),
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            title: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    _buildInfoBadge(
-                      Icons.badge_outlined,
-                      info.student.universityId ?? 'No ID',
-                      Colors.blue,
+                Expanded(
+                  child: Text(
+                    '${info.student.firstName} ${info.student.lastName}',
+                    style: const TextStyle(
+                      color: kLTextPrimary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
                     ),
-                    _buildInfoBadge(
-                      Icons.book_outlined,
-                      info.course.courseCode,
-                      kPrimary,
-                    ),
-                    if (session.section.isNotEmpty)
-                      _buildInfoBadge(
-                        Icons.groups_outlined,
-                        'Sec ${session.section}',
-                        kPrimary,
-                      ),
-                    _buildInfoBadge(
-                      Icons.access_time_rounded,
-                      '${DateFormat('h:mm a').format(session.startTime)} - ${DateFormat('h:mm a').format(session.endTime)}',
-                      Colors.orange,
-                    ),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 4),
-                _buildInfoBadge(
-                  Icons.event_outlined,
-                  'Date: $dateStr',
-                  kPrimary,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: statusColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    statusText,
+                    style: TextStyle(
+                      color: statusColor,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12,
+                    ),
+                  ),
                 ),
               ],
             ),
-            trailing:
-                !isPending
-                    ? Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
+            subtitle: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _buildInfoBadge(
+                      Icons.badge_outlined,
+                      info.student.universityId ?? 'No ID',
+                      Colors.blue,
+                      padding: 4,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _buildInfoBadge(
+                      Icons.book_outlined,
+                      info.course.courseCode,
+                      kPrimary,
+                      padding: 4,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (session.section.isNotEmpty)
+                    Expanded(
+                      child: _buildInfoBadge(
+                        Icons.groups_outlined,
+                        session.section,
+                        kPrimary,
+                        padding: 4,
                       ),
-                      decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        statusText,
-                        style: TextStyle(
-                          color: statusColor,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 12,
-                        ),
-                      ),
-                    )
-                    : null,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 30),
+            child: Divider(
+              color: kLTextSecondary.withOpacity(0.3),
+              thickness: 1,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8.0,
+                      vertical: 12,
+                    ),
+                    child: _buildInfoBadge(
+                      Icons.event_outlined,
+                      'Date: $dateStr',
+                      kPrimary,
+                      padding: 12,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: _buildInfoBadge(
+                      Icons.access_time_rounded,
+                      '${DateFormat('h:mm a').format(session.startTime)} - ${DateFormat('h:mm a').format(session.endTime)}',
+                      Colors.orange,
+                      padding: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -315,7 +403,12 @@ class _TeacherExcuseCard extends ConsumerWidget {
                         if (url != null && await canLaunchUrl(Uri.parse(url))) {
                           await launchUrl(Uri.parse(url));
                         } else {
-                          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open file URL')));
+                          if (context.mounted)
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Could not open file URL'),
+                              ),
+                            );
                         }
                       },
                       borderRadius: BorderRadius.circular(8),
@@ -323,22 +416,40 @@ class _TeacherExcuseCard extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Row(
                           children: [
-                            const Icon(Icons.picture_as_pdf_rounded, color: kDanger, size: 28),
+                            const Icon(
+                              Icons.picture_as_pdf_rounded,
+                              color: kDanger,
+                              size: 28,
+                            ),
                             const SizedBox(width: 12),
                             const Expanded(
                               child: Text(
                                 'View Attached PDF Document',
-                                style: TextStyle(color: kPrimary, fontWeight: FontWeight.w700, fontSize: 14, decoration: TextDecoration.underline),
+                                style: TextStyle(
+                                  color: kPrimary,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                  decoration: TextDecoration.underline,
+                                ),
                               ),
                             ),
-                            Icon(Icons.open_in_new_rounded, size: 18, color: kLTextSecondary.withOpacity(0.5)),
+                            Icon(
+                              Icons.open_in_new_rounded,
+                              size: 18,
+                              color: kLTextSecondary.withOpacity(0.5),
+                            ),
                           ],
                         ),
                       ),
                     )
                   : Text(
                       info.attendance.excuseText ?? 'No text provided.',
-                      style: const TextStyle(color: kLTextPrimary, fontSize: 14, height: 1.5, fontWeight: FontWeight.w500),
+                      style: const TextStyle(
+                        color: kLTextPrimary,
+                        fontSize: 14,
+                        height: 1.5,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
             ),
           ),
@@ -349,26 +460,38 @@ class _TeacherExcuseCard extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () => _handleExcuse(ref, info, ExcuseStatus.rejected),
+                      onPressed: () =>
+                          _handleExcuse(ref, info, ExcuseStatus.rejected),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: kDanger,
                         side: const BorderSide(color: kDanger),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                      child: const Text('Decline', style: TextStyle(fontWeight: FontWeight.w800)),
+                      child: const Text(
+                        'Decline',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: () => _handleExcuse(ref, info, ExcuseStatus.approved),
+                      onPressed: () =>
+                          _handleExcuse(ref, info, ExcuseStatus.approved),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: kSuccess,
                         foregroundColor: Colors.white,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                      child: const Text('Accept', style: TextStyle(fontWeight: FontWeight.w800)),
+                      child: const Text(
+                        'Accept',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
                     ),
                   ),
                 ],
@@ -379,7 +502,11 @@ class _TeacherExcuseCard extends ConsumerWidget {
     );
   }
 
-  Future<void> _handleExcuse(WidgetRef ref, ExcuseInfo info, ExcuseStatus status) async {
+  Future<void> _handleExcuse(
+    WidgetRef ref,
+    ExcuseInfo info,
+    ExcuseStatus status,
+  ) async {
     final repo = ref.read(coursesRepositoryProvider);
     await repo.updateAttendanceStatus(
       courseId: info.course.id,
@@ -389,17 +516,17 @@ class _TeacherExcuseCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildInfoBadge(IconData icon, String label, Color color) {
+  Widget _buildInfoBadge(IconData icon, String label, Color color, {double? padding}) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color.withOpacity(0.2)),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: padding ?? 0),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 12, color: color),
@@ -408,7 +535,7 @@ class _TeacherExcuseCard extends ConsumerWidget {
               label,
               style: TextStyle(
                 color: color,
-                fontSize: 10,
+                fontSize: 9,
                 fontWeight: FontWeight.w800,
               ),
             ),
