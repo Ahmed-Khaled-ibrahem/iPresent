@@ -29,11 +29,36 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>iPresent uses Bluetooth to detect nearby attendance readers.</string>
+	<string>iPresent uses Bluetooth to detect nearby attendance readers and verify classroom presence.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>iPresent uses Bluetooth to detect nearby attendance readers.</string>
+	<string>iPresent uses Bluetooth to detect nearby attendance readers and verify classroom presence.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>iPresent needs permission to save exported attendance reports and related files to your photo library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>iPresent needs access to your photo library to allow users to upload profile images and import attendance-related files.</string>
 	<key>NSUserNotificationUsageDescription</key>
-	<string>This app needs notifications</string>
+	<string>iPresent uses notifications to send attendance confirmations, class updates, and important alerts.</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneDelegateClassName</key>
+					<string>FlutterSceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
@@ -53,5 +78,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>UISupportsDocumentBrowser</key>
+	<true/>
 </dict>
 </plist>
