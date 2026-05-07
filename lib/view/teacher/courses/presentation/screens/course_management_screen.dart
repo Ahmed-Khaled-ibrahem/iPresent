@@ -1267,30 +1267,7 @@ class SessionCard extends ConsumerWidget {
         recordMethod: session.recordMethod,
       );
 
-      final updatedCourse = Course(
-        id: course.id,
-        name: course.name,
-        courseCode: course.courseCode,
-        levelCode: course.levelCode,
-        instructorId: course.instructorId,
-        sessions: updatedSessions,
-      );
-
-      ref.read(coursesRepositoryProvider).updateCourse(course: updatedCourse);
-
-      final notifCtrl = ref.read(notificationsRepositoryProvider);
-      final user = FirebaseAuth.instance.currentUser;
-      await notifCtrl.addNotification(
-        NotificationModel(
-          id: 'd',
-          userId: user!.uid,
-          title:
-              'Session on ${DateFormat('EEEE, MMM d').format(session.startTime)}',
-          message: 'Status changed to ${newStatus.name.toUpperCase()}',
-          time: DateTime.now(),
-          isRead: false,
-        ),
-      );
+      ref.read(coursesRepositoryProvider).updateSession(course.id, updatedSessions[index]);
     }
   }
 }
@@ -1390,20 +1367,6 @@ class _AddSessionDialogState extends State<AddSessionDialog> {
 
                 widget.onAdd(start, end);
                 Navigator.pop(context);
-
-                final notifCtrl = ref.read(notificationsRepositoryProvider);
-                final user = FirebaseAuth.instance.currentUser;
-                await notifCtrl.addNotification(
-                  NotificationModel(
-                    id: 'd',
-                    userId: user!.uid,
-                    title: 'New Session',
-                    message:
-                        'A new session has been added on ${DateFormat('EEEE, MMM d').format(start)}',
-                    time: DateTime.now(),
-                    isRead: false,
-                  ),
-                );
               },
             );
           },

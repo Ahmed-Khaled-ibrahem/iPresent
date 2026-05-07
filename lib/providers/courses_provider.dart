@@ -6,7 +6,10 @@ import '../models/session.dart';
 import '../models/attendance_model.dart';
 import '../models/profile.dart';
 import '../view/admin/courses_management/mockup/course_timing.dart';
+import '../models/notification_model.dart';
+import 'notifications_provider.dart';
 import 'profile.dart';
+import 'package:intl/intl.dart';
 
 final coursesStreamProvider = StreamProvider<List<Course>>((ref) {
   final firestore = FirebaseFirestore.instance;
@@ -119,13 +122,17 @@ final todaySessionsProvider = Provider<AsyncValue<List<(Course, Session)>>>(
 );
 
 final coursesRepositoryProvider = Provider<CoursesRepository>((ref) {
-  return CoursesRepository(FirebaseFirestore.instance);
+  return CoursesRepository(
+    FirebaseFirestore.instance,
+    ref.read(notificationsRepositoryProvider),
+  );
 });
 
 class CoursesRepository {
   final FirebaseFirestore _firestore;
+  final NotificationsRepository _notificationsRepo;
 
-  CoursesRepository(this._firestore);
+  CoursesRepository(this._firestore, this._notificationsRepo);
 
   CollectionReference<Map<String, dynamic>> get _coursesRef =>
       _firestore.collection('courses');
@@ -180,9 +187,12 @@ class CoursesRepository {
       id: attendance.id,
       userId: attendance.userId,
       attendanceTime: attendance.attendanceTime,
+      status: attendance.status,
       excuseStatus: status,
       excuseText: attendance.excuseText,
       excuseType: attendance.excuseType,
+      firstHalfAttended: attendance.firstHalfAttended,
+      secondHalfAttended: attendance.secondHalfAttended,
     );
 
     final updatedSessions = List<Session>.from(course.sessions);
@@ -207,6 +217,20 @@ class CoursesRepository {
     await _coursesRef.doc(courseId).update({
       'sessions': updatedSessions.map((s) => (s).toFirebase()).toList(),
     });
+
+    // Send notification to student
+    final dateStr = DateFormat('MMM d').format(session.startTime);
+    final statusStr = status == ExcuseStatus.approved ? 'Approved' : 'Declined';
+    await _notificationsRepo.addNotification(
+      NotificationModel(
+        id: '',
+        userId: userId,
+        title: 'Excuse $statusStr',
+        message: 'Your excuse for ${course.name} on $dateStr has been $statusStr.',
+        time: DateTime.now(),
+        isRead: false,
+      ),
+    );
   }
 
   Future<void> submitExcuse({
@@ -275,6 +299,27 @@ class CoursesRepository {
     await _coursesRef.doc(courseId).update({
       'sessions': updatedSessions.map((s) => s.toFirebase()).toList(),
     });
+
+    // Send notification to instructor
+    if (course.instructorId != null) {
+      final studentDoc = await _firestore.collection('profiles').doc(userId).get();
+      String studentName = "A student";
+      if (studentDoc.exists) {
+        final profile = Profile.fromFirebase(studentDoc);
+        studentName = "${profile.firstName} ${profile.lastName}";
+      }
+
+      await _notificationsRepo.addNotification(
+        NotificationModel(
+          id: '',
+          userId: course.instructorId!,
+          title: 'New Excuse Submitted',
+          message: '$studentName submitted an excuse for ${course.name}.',
+          time: DateTime.now(),
+          isRead: false,
+        ),
+      );
+    }
   }
 
   Future<void> updateSessionRecordMethod({
@@ -562,11 +607,58 @@ class CoursesRepository {
     final course = Course.fromFirebase(doc);
     final index = course.sessions.indexWhere((s) => s.id == session.id);
     if (index == -1) return;
+    final oldSession = course.sessions[index];
     final updatedSessions = List<Session>.from(course.sessions);
     updatedSessions[index] = session;
     await _coursesRef.doc(courseId).update({
       'sessions': updatedSessions.map((s) => s.toFirebase()).toList(),
     });
+
+    // Notify students if status changed to cancelled or online
+    if (session.status != oldSession.status &&
+        (session.status == SessionStatus.cancelled ||
+            session.status == SessionStatus.online)) {
+      _notifyStudentsOfSessionChange(course, session);
+    }
+  }
+
+  Future<void> _notifyStudentsOfSessionChange(
+    Course course,
+    Session session,
+  ) async {
+    final statusStr = session.status == SessionStatus.cancelled
+        ? 'CANCELLED'
+        : 'moved ONLINE';
+    final dateStr = DateFormat('EEEE, MMM d').format(session.startTime);
+
+    // Fetch students in this level
+    final snap = await _firestore
+        .collection('profiles')
+        .where('role', isEqualTo: UserRole.student.name)
+        .where('levelCode', isEqualTo: course.levelCode)
+        .get();
+
+    final students = snap.docs.map((d) => Profile.fromFirebase(d)).toList();
+
+    // Filter by section if session has one
+    final targetStudents = session.section.isEmpty
+        ? students
+        : students
+            .where((s) => s.sectionNames.contains(session.section))
+            .toList();
+
+    for (final student in targetStudents) {
+      await _notificationsRepo.addNotification(
+        NotificationModel(
+          id: '',
+          userId: student.id,
+          title: 'Class ${session.status.name.toUpperCase()}',
+          message: 'The class ${course.name} on $dateStr has been $statusStr.',
+          time: DateTime.now(),
+          isRead: false,
+        ),
+      );
+    }
   }
 
   Future<void> deleteSession(String courseId, String sessionId) async {

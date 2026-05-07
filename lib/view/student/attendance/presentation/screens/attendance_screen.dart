@@ -31,7 +31,12 @@ class AttendanceScreen extends ConsumerWidget {
             Expanded(
               child: coursesAsync.when(
                 data: (courses) {
-                  if (courses.isEmpty) {
+                  final studentSections = profile?.sectionNames ?? [];
+                  final filteredCourses = courses.where((course) {
+                    return course.sessions.any((s) => s.section.isEmpty || studentSections.contains(s.section));
+                  }).toList();
+
+                  if (filteredCourses.isEmpty) {
                     return const Center(
                       child: Text(
                         'No Courses Found',
@@ -46,12 +51,15 @@ class AttendanceScreen extends ConsumerWidget {
                   return ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 24, 16, 40),
                     physics: const BouncingScrollPhysics(),
-                    itemCount: courses.length,
+                    itemCount: filteredCourses.length,
                     itemBuilder: (context, index) {
-                      final course = courses[index];
+                      final course = filteredCourses[index];
+                      final filteredSessions = course.sessions.where((s) {
+                        return s.section.isEmpty || studentSections.contains(s.section);
+                      }).toList();
 
                       int absenceHours = 0;
-                      for (final session in course.sessions) {
+                      for (final session in filteredSessions) {
                         if (session.endTime.isBefore(DateTime.now())) {
                           final records = session.attendance.where(
                             (a) => a.userId == profile?.id,
@@ -73,7 +81,7 @@ class AttendanceScreen extends ConsumerWidget {
                         name: course.name,
                         courseCode: course.courseCode,
                         absenceHours: absenceHours,
-                        sessionsLength: course.sessions.length,
+                        sessionsLength: filteredSessions.length,
                         maxHours: 10,
                         onTap: () {
                           Navigator.push(

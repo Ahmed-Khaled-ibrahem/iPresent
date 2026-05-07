@@ -8,10 +8,16 @@ import '../models/notification_model.dart';
 // Track shown notifications to avoid duplicates
 final _shownNotificationIds = <String>{};
 
+final authStateProvider = StreamProvider<User?>((ref) {
+  return FirebaseAuth.instance.authStateChanges();
+});
+
 final notificationsStreamProvider = StreamProvider<List<NotificationModel>>((
   ref,
 ) {
-  final user = FirebaseAuth.instance.currentUser;
+  final userAsync = ref.watch(authStateProvider);
+  final user = userAsync.value;
+  
   if (user == null) return const Stream.empty();
 
   return FirebaseFirestore.instance
@@ -24,8 +30,8 @@ final notificationsStreamProvider = StreamProvider<List<NotificationModel>>((
             snap.docs.map((d) => NotificationModel.fromFirebase(d)).toList(),
       )
       .handleError((error) {
-    print('Error in notifications stream: $error');
-  });
+        print('Error in notifications stream: $error');
+      });
 });
 
 final unreadNotificationsCountProvider = Provider<int>((ref) {

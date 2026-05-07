@@ -216,7 +216,7 @@ class StudentExcuseCard extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '${date.isNotEmpty ? '$date · ' : ''}$time${section != null && section!.isNotEmpty ? ' \n Section : $section' : ''}',
+                  '${date.isNotEmpty ? '$date · ' : ''}$time',
                   style: const TextStyle(
                     color: kLTextSecondary,
                     fontWeight: FontWeight.w600,

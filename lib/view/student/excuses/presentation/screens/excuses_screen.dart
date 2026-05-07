@@ -71,10 +71,14 @@ class _AbsentClassesTab extends ConsumerWidget {
 
     return coursesAsync.when(
       data: (courses) {
+        final studentSections = profile?.sectionNames ?? [];
         final List<Map<String, dynamic>> absentSessions = [];
 
         for (final course in courses) {
-          for (final session in course.sessions) {
+          final filteredSessions = course.sessions.where(
+            (s) => s.section.isEmpty || studentSections.contains(s.section),
+          );
+          for (final session in filteredSessions) {
             if (session.endTime.isBefore(DateTime.now())) {
               final records = session.attendance.where(
                 (a) => a.userId == profile?.id,
@@ -120,7 +124,7 @@ class _AbsentClassesTab extends ConsumerWidget {
             return StudentExcuseCard(
               courseCode: course.courseCode,
               courseName: course.name,
-              date: '', // Requested to remove date
+              date: '',
               time:
                   "${DateFormat('h:mm a').format(session.startTime)} - ${DateFormat('h:mm a').format(session.endTime)}",
               section: session.section,
@@ -170,10 +174,14 @@ class _SubmittedTab extends ConsumerWidget {
 
     return coursesAsync.when(
       data: (courses) {
+        final studentSections = profile?.sectionNames ?? [];
         final List<Map<String, dynamic>> submittedExcuses = [];
 
         for (final course in courses) {
-          for (final session in course.sessions) {
+          final filteredSessions = course.sessions.where(
+            (s) => s.section.isEmpty || studentSections.contains(s.section),
+          );
+          for (final session in filteredSessions) {
             final records = session.attendance.where(
               (a) => a.userId == profile?.id,
             );
