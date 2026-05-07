@@ -79,11 +79,16 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: TextButton(
                   onPressed: () async {
-                    final students =
+                    final allStudents =
                         ref
                             .read(studentsByLevelProvider(course.levelCode))
                             .value ??
                         [];
+                        
+                    final students = session.section.isNotEmpty
+                        ? allStudents.where((s) => s.sectionNames.contains(session.section)).toList()
+                        : allStudents;
+
                     if (students.isEmpty) return;
 
                     final Map<String, AttendanceStatus> updates = {
@@ -135,7 +140,11 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
               ),
               Expanded(
                 child: studentsAsync.when(
-                  data: (students) {
+                  data: (allStudents) {
+                    final students = session.section.isNotEmpty
+                        ? allStudents.where((s) => s.sectionNames.contains(session.section)).toList()
+                        : allStudents;
+
                     if (students.isEmpty) {
                       return const Center(child: Text('No students enrolled'));
                     }
@@ -585,7 +594,10 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
 
   Widget _buildStats(Session session, AsyncValue<List<Profile>> studentsAsync) {
     return studentsAsync.when(
-      data: (students) {
+      data: (allStudents) {
+        final students = session.section.isNotEmpty
+            ? allStudents.where((s) => s.sectionNames.contains(session.section)).toList()
+            : allStudents;
         final total = students.length;
 
         int present = 0;

@@ -263,7 +263,18 @@ class _CourseManagementScreenState
     final sessions = updatedCourse?.sessions ?? [];
 
     return studentsAsync.when(
-      data: (students) {
+      data: (allStudents) {
+        final courseSections = sessions
+            .map((s) => s.section)
+            .where((s) => s.isNotEmpty)
+            .toSet();
+
+        final students = courseSections.isEmpty
+            ? allStudents
+            : allStudents.where((student) {
+                return student.sectionNames.any((s) => courseSections.contains(s));
+              }).toList();
+
         if (students.isEmpty) {
           return Center(
             child: Column(
@@ -1114,7 +1125,11 @@ class SessionCard extends ConsumerWidget {
     }
 
     return studentsAsync.when(
-      data: (students) {
+      data: (allStudents) {
+        final students = session.section.isNotEmpty
+            ? allStudents.where((s) => s.sectionNames.contains(session.section)).toList()
+            : allStudents;
+
         if (students.isEmpty) {
           return const Padding(
             padding: EdgeInsets.all(20),
