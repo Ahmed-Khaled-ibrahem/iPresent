@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/light_theme.dart';
@@ -189,9 +189,9 @@ class _UserDetailsScreenState extends ConsumerState<UserDetailsScreen>
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.white.withOpacity(0.3)),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
                 ),
                 child: const Icon(
                   Icons.arrow_back_ios_new_rounded,
@@ -214,11 +214,11 @@ class _UserDetailsScreenState extends ConsumerState<UserDetailsScreen>
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
                     color: _editing
-                        ? Colors.white.withOpacity(0.2)
+                        ? Colors.white.withValues(alpha: 0.2)
                         : Colors.white,
                     borderRadius: BorderRadius.circular(10),
                     border: _editing
-                        ? Border.all(color: Colors.white.withOpacity(0.3))
+                        ? Border.all(color: Colors.white.withValues(alpha: 0.3))
                         : null,
                   ),
                   child: Center(

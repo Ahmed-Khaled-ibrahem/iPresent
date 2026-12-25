@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/light_theme.dart';
 import '../../../../providers/groups_provider.dart';
@@ -124,7 +124,7 @@ class _GroupSelectorBottomSheetState
                         Icon(
                           Icons.layers_clear_rounded,
                           size: 48,
-                          color: kLTextSecondary.withOpacity(0.3),
+                          color: kLTextSecondary.withValues(alpha: 0.3),
                         ),
                         const SizedBox(height: 16),
                         const Text(
@@ -162,7 +162,7 @@ class _GroupSelectorBottomSheetState
                                 width: 44,
                                 height: 44,
                                 decoration: BoxDecoration(
-                                  color: kPrimary.withOpacity(0.1),
+                                  color: kPrimary.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: const Icon(
@@ -196,7 +196,7 @@ class _GroupSelectorBottomSheetState
                                     Text(
                                       '${group.programme} • ${group.degree}',
                                       style: TextStyle(
-                                        color: kLTextSecondary.withOpacity(0.8),
+                                        color: kLTextSecondary.withValues(alpha: 0.8),
                                         fontSize: 11,
                                         fontWeight: FontWeight.w500,
                                       ),

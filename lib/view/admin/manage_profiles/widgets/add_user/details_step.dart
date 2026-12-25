@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/light_theme.dart';
 import '../../../../../core/widgets/widgets.dart';
@@ -95,7 +95,7 @@ class _DetailsStepState extends ConsumerState<DetailsStep> {
           decoration: BoxDecoration(
             color: kPrimaryGlow,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: kPrimary.withOpacity(0.2)),
+            border: Border.all(color: kPrimary.withValues(alpha: 0.2)),
           ),
           child: const Row(
             children: [

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ─── Brand Colors ─────────────────────────────────────────────────────────────
 const kPrimary = Color(0xFF5864D8);

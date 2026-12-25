@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../models/profile.dart';
 import '../../../../core/theme/app_theme.dart';
 
@@ -54,7 +54,7 @@ class _UserCardState extends State<UserCard>
 
     return AnimatedBuilder(
       animation: _controller,
-      builder: (_, __) => FadeTransition(
+      builder: (_, _) => FadeTransition(
         opacity: _fade,
         child: ScaleTransition(
           scale: _scale,
@@ -66,8 +66,11 @@ class _UserCardState extends State<UserCard>
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
               margin: const EdgeInsets.only(bottom: 10),
-              transform: Matrix4.identity()
-                ..scale(_hovering ? 0.98 : 1.0),
+              transform: Matrix4.diagonal3Values(
+                _hovering ? 0.98 : 1.0,
+                _hovering ? 0.98 : 1.0,
+                1.0,
+              ),
               transformAlignment: Alignment.center,
               decoration: BoxDecoration(
                 
@@ -79,15 +82,15 @@ class _UserCardState extends State<UserCard>
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: _hovering
-                      ? kPrimary.withOpacity(0.5)
+                      ? kPrimary.withValues(alpha: 0.5)
                       : Color(0xFFE0E0E0),
                   width: _hovering ? 1.5 : 1,
                 ),
                 boxShadow: [
                   BoxShadow(
                     color: _hovering
-                        ? kPrimary.withOpacity(0.15)
-                        : Colors.black.withOpacity(0.08),
+                        ? kPrimary.withValues(alpha: 0.15)
+                        : Colors.black.withValues(alpha: 0.08),
                     blurRadius: _hovering ? 20 : 10,
                     offset: const Offset(0, 4),
                   ),
@@ -106,19 +109,19 @@ class _UserCardState extends State<UserCard>
                           shape: BoxShape.circle,
                           gradient: LinearGradient(
                             colors: [
-                              color.withOpacity(0.2),
-                              color.withOpacity(0.05),
+                              color.withValues(alpha: 0.2),
+                              color.withValues(alpha: 0.05),
                             ],
                           ),
                           border: Border.all(
-                              color: color.withOpacity(0.4), width: 2),
+                              color: color.withValues(alpha: 0.4), width: 2),
                         ),
                         child: u.profilePictureUrl != null
                             ? ClipOval(
                                 child: Image.network(
                                   u.profilePictureUrl!,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) =>
+                                  errorBuilder: (_, _, _) =>
                                       _initialsWidget(initials, color),
                                 ),
                               )
@@ -177,7 +180,7 @@ class _UserCardState extends State<UserCard>
                           Text(
                             'ID: ${u.universityId}',
                             style: TextStyle(
-                              color: kPrimaryLight.withOpacity(0.7),
+                              color: kPrimaryLight.withValues(alpha: 0.7),
                               fontSize: 11,
                             ),
                           ),
@@ -240,9 +243,9 @@ class _RoleBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         role.toUpperCase(),

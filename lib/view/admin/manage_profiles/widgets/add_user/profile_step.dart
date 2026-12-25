@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/light_theme.dart';
 import '../../../../../core/widgets/widgets.dart';
 import '../../../../../models/profile.dart';
@@ -78,12 +78,12 @@ class ProfileStep extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? color.withOpacity(0.12)
+                          ? color.withValues(alpha: 0.12)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isSelected
-                            ? color.withOpacity(0.4)
+                            ? color.withValues(alpha: 0.4)
                             : Colors.transparent,
                       ),
                     ),
@@ -93,7 +93,7 @@ class ProfileStep extends StatelessWidget {
                           roleIcon(role.name),
                           color: isSelected
                               ? color
-                              : kLTextSecondary.withOpacity(0.6),
+                              : kLTextSecondary.withValues(alpha: 0.6),
                           size: 24,
                         ),
                         const SizedBox(height: 8),

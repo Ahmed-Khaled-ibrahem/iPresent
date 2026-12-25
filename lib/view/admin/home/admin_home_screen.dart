@@ -1,5 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../welcome_screen/welcome_screen.dart';
@@ -67,8 +67,8 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen>
       Navigator.pushAndRemoveUntil(
         context,
         PageRouteBuilder(
-          pageBuilder: (_, anim, __) => const WelcomeScreen(),
-          transitionsBuilder: (_, anim, __, child) =>
+          pageBuilder: (_, anim, _) => const WelcomeScreen(),
+          transitionsBuilder: (_, anim, _, child) =>
               FadeTransition(opacity: anim, child: child),
           transitionDuration: const Duration(milliseconds: 400),
         ),
@@ -82,8 +82,8 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen>
     Navigator.push(
       context,
       PageRouteBuilder(
-        pageBuilder: (_, anim, __) => screen,
-        transitionsBuilder: (_, anim, __, child) => SlideTransition(
+        pageBuilder: (_, anim, _) => screen,
+        transitionsBuilder: (_, anim, _, child) => SlideTransition(
           position: Tween<Offset>(
             begin: const Offset(1, 0),
             end: Offset.zero,

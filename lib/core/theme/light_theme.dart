@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ─── Brand Colors (shared with dark theme) ───────────────────────────────────
 const kPrimary = Color(0xff4C5BD4);
@@ -45,12 +45,12 @@ const kHeaderGradient = LinearGradient(
 // ─── Shadows ──────────────────────────────────────────────────────────────────
 List<BoxShadow> kCardShadow = [
   BoxShadow(
-    color: const Color(0xff4C5BD4).withOpacity(0.08),
+    color: const Color(0xff4C5BD4).withValues(alpha: 0.08),
     blurRadius: 20,
     offset: const Offset(0, 6),
   ),
   BoxShadow(
-    color: Colors.black.withOpacity(0.04),
+    color: Colors.black.withValues(alpha: 0.04),
     blurRadius: 6,
     offset: const Offset(0, 2),
   ),
@@ -58,7 +58,7 @@ List<BoxShadow> kCardShadow = [
 
 List<BoxShadow> kElevatedShadow = [
   BoxShadow(
-    color: const Color(0xff4C5BD4).withOpacity(0.18),
+    color: const Color(0xff4C5BD4).withValues(alpha: 0.18),
     blurRadius: 28,
     offset: const Offset(0, 10),
   ),
@@ -78,7 +78,7 @@ BoxDecoration kPrimaryContainer({double radius = 14}) => BoxDecoration(
   borderRadius: BorderRadius.circular(radius),
   boxShadow: [
     BoxShadow(
-      color: kPrimary.withOpacity(0.35),
+      color: kPrimary.withValues(alpha: 0.35),
       blurRadius: 16,
       offset: const Offset(0, 6),
     ),
@@ -141,13 +141,13 @@ class LGradientButton extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: overrideColor != null
                 ? LinearGradient(
-                    colors: [overrideColor!, overrideColor!.withOpacity(0.8)],
+                    colors: [overrideColor!, overrideColor!.withValues(alpha: 0.8)],
                   )
                 : kPrimaryGradient,
             borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
-                color: baseColor.withOpacity(0.3),
+                color: baseColor.withValues(alpha: 0.3),
                 blurRadius: 14,
                 offset: const Offset(0, 5),
               ),
@@ -215,9 +215,9 @@ class LOutlineButton extends StatelessWidget {
         height: 44,
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: BoxDecoration(
-          color: c.withOpacity(0.07),
+          color: c.withValues(alpha: 0.07),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: c.withOpacity(0.35)),
+          border: Border.all(color: c.withValues(alpha: 0.35)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -373,9 +373,9 @@ class LBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         label,
@@ -395,7 +395,7 @@ Widget lIconBox(IconData icon, Color color) => Container(
   width: 38,
   height: 38,
   decoration: BoxDecoration(
-    color: color.withOpacity(0.1),
+    color: color.withValues(alpha: 0.1),
     borderRadius: BorderRadius.circular(10),
   ),
   child: Icon(icon, color: color, size: 19),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
@@ -12,7 +12,6 @@ class TeacherNotificationsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notificationsAsync = ref.watch(notificationsStreamProvider);
-    final notifCtrl = ref.read(notificationsRepositoryProvider);
     final user = FirebaseAuth.instance.currentUser;
 
     ref.watch(localNotificationsHandlerProvider);

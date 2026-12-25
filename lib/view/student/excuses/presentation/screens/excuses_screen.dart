@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -318,13 +318,14 @@ class _SubmitExcuseDialogState extends ConsumerState<SubmitExcuseDialog> {
   ExcuseType _excuseType = ExcuseType.text; // Start with text
 
   Future<void> _pickFile() async {
-    final result = await FilePicker.platform.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['pdf'],
     );
-    if (result != null && result.files.single.path != null) {
+    final path = file?.path;
+    if (path != null && mounted) {
       setState(() {
-        _selectedFilePath = result.files.single.path;
+        _selectedFilePath = path;
         _excuseType = ExcuseType.file;
       });
     }
@@ -412,18 +413,18 @@ class _SubmitExcuseDialogState extends ConsumerState<SubmitExcuseDialog> {
           color: const Color(0xFFFAFAFC),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: const Color(0xFF4C5BD4).withOpacity(0.12),
+            color: const Color(0xFF4C5BD4).withValues(alpha: 0.12),
             width: 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF4C5BD4).withOpacity(0.10),
+              color: const Color(0xFF4C5BD4).withValues(alpha: 0.10),
               blurRadius: 40,
               spreadRadius: -4,
               offset: const Offset(0, 8),
             ),
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
+              color: Colors.black.withValues(alpha: 0.06),
               blurRadius: 24,
               offset: const Offset(0, 4),
             ),
@@ -439,7 +440,7 @@ class _SubmitExcuseDialogState extends ConsumerState<SubmitExcuseDialog> {
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
-                      color: const Color(0xFF4C5BD4).withOpacity(0.08),
+                      color: const Color(0xFF4C5BD4).withValues(alpha: 0.08),
                     ),
                   ),
                 ),
@@ -449,7 +450,7 @@ class _SubmitExcuseDialogState extends ConsumerState<SubmitExcuseDialog> {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF4C5BD4).withOpacity(0.10),
+                        color: const Color(0xFF4C5BD4).withValues(alpha: 0.10),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
@@ -528,7 +529,7 @@ class _SubmitExcuseDialogState extends ConsumerState<SubmitExcuseDialog> {
                               BoxShadow(
                                 color: const Color(
                                   0xFF4C5BD4,
-                                ).withOpacity(0.35),
+                                ).withValues(alpha: 0.35),
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
@@ -679,7 +680,7 @@ class _SubmitExcuseDialogState extends ConsumerState<SubmitExcuseDialog> {
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
+                      color: Colors.black.withValues(alpha: 0.08),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -759,12 +760,12 @@ class _SubmitExcuseDialogState extends ConsumerState<SubmitExcuseDialog> {
         padding: const EdgeInsets.symmetric(vertical: 28),
         decoration: BoxDecoration(
           color: hasFile
-              ? const Color(0xFF4C5BD4).withOpacity(0.05)
+              ? const Color(0xFF4C5BD4).withValues(alpha: 0.05)
               : const Color(0xFFF6F7FC),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: hasFile
-                ? const Color(0xFF4C5BD4).withOpacity(0.35)
+                ? const Color(0xFF4C5BD4).withValues(alpha: 0.35)
                 : const Color(0xFFE2E4F0),
             width: hasFile ? 1.5 : 1,
           ),

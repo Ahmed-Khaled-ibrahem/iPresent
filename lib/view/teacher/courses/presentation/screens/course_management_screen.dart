@@ -1,5 +1,4 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:excel/excel.dart' hide Border;
@@ -14,9 +13,7 @@ import 'package:ipresent/providers/courses_provider.dart';
 import 'package:ipresent/providers/users_provider.dart';
 import 'package:ipresent/models/profile.dart';
 import 'package:ipresent/view/student/widgets/student_widgets.dart';
-import '../../../../../models/notification_model.dart';
 import '../../../../../providers/groups_provider.dart';
-import '../../../../../providers/notifications_provider.dart';
 
 class CourseManagementScreen extends ConsumerStatefulWidget {
   final Course course;
@@ -128,7 +125,7 @@ class _CourseManagementScreenState
                               style: OutlinedButton.styleFrom(
                                 backgroundColor: Colors.transparent,
                                 side: BorderSide(
-                                  color: Colors.white.withOpacity(0.5),
+                                  color: Colors.white.withValues(alpha: 0.5),
                                   width: 1,
                                 ),
                               ),
@@ -150,7 +147,7 @@ class _CourseManagementScreenState
                           style: OutlinedButton.styleFrom(
                             backgroundColor: Colors.transparent,
                             side: BorderSide(
-                              color: Colors.white.withOpacity(0.5),
+                              color: Colors.white.withValues(alpha: 0.5),
                               width: 1,
                             ),
                           ),
@@ -182,7 +179,7 @@ class _CourseManagementScreenState
       decoration: BoxDecoration(
         color: kLSurface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kLBorder.withOpacity(0.3)),
+        border: Border.all(color: kLBorder.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -283,7 +280,7 @@ class _CourseManagementScreenState
                 Icon(
                   Icons.people_outline_rounded,
                   size: 64,
-                  color: kLTextHint.withOpacity(0.4),
+                  color: kLTextHint.withValues(alpha: 0.4),
                 ),
                 const SizedBox(height: 16),
                 const Text(
@@ -418,7 +415,7 @@ class _CourseManagementScreenState
                   child: LinearProgressIndicator(
                     value: progress,
                     minHeight: 8,
-                    backgroundColor: kLBorder.withOpacity(0.3),
+                    backgroundColor: kLBorder.withValues(alpha: 0.3),
                     valueColor: AlwaysStoppedAnimation<Color>(progressColor),
                   ),
                 ),
@@ -447,7 +444,7 @@ class _CourseManagementScreenState
           Icon(
             Icons.event_busy_rounded,
             size: 64,
-            color: kLTextHint.withOpacity(0.4),
+            color: kLTextHint.withValues(alpha: 0.4),
           ),
           const SizedBox(height: 16),
           const Text(
@@ -540,9 +537,9 @@ class _CourseManagementScreenState
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: kPrimary.withOpacity(0.1),
+            color: kPrimary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: kPrimary.withOpacity(0.3)),
+            border: Border.all(color: kPrimary.withValues(alpha: 0.3)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -814,11 +811,13 @@ class _CourseManagementScreenState
       if (context.mounted) {
         Navigator.pop(context);
         final box = context.findRenderObject() as RenderBox;
-        await Share.shareXFiles(
-          [XFile(filePath)],
-          subject: 'Attendance Report - ${course.name}',
-          text: 'Attendance report for ${course.name}',
-          sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(filePath)],
+            subject: 'Attendance Report - ${course.name}',
+            text: 'Attendance report for ${course.name}',
+            sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
+          ),
         );
       }
     } catch (e) {
@@ -922,9 +921,9 @@ class SessionCard extends ConsumerWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: kPrimary.withOpacity(0.1),
+                      color: kPrimary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: kPrimary.withOpacity(0.3)),
+                      border: Border.all(color: kPrimary.withValues(alpha: 0.3)),
                     ),
                     child: Text(
                       'Sec ${session.section}',
@@ -992,9 +991,9 @@ class SessionCard extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1102,7 +1101,7 @@ class SessionCard extends ConsumerWidget {
             children: [
               Icon(
                 Icons.timer_outlined,
-                color: kPrimary.withOpacity(0.5),
+                color: kPrimary.withValues(alpha: 0.5),
                 size: 32,
               ),
               const SizedBox(height: 12),
@@ -1144,8 +1143,8 @@ class SessionCard extends ConsumerWidget {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: students.length,
-          separatorBuilder: (_, __) =>
-              Divider(height: 1, color: kLBorder.withOpacity(0.3)),
+          separatorBuilder: (_, _) =>
+              Divider(height: 1, color: kLBorder.withValues(alpha: 0.3)),
           itemBuilder: (context, i) {
             final student = students[i];
             final attendance = session.attendance.firstWhere(
@@ -1249,7 +1248,7 @@ class SessionCard extends ConsumerWidget {
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           shape: BoxShape.circle,
         ),
         child: Icon(icon, color: color, size: 20),
@@ -1404,7 +1403,7 @@ class _AddSessionDialogState extends State<AddSessionDialog> {
         decoration: BoxDecoration(
           color: kLBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: kLBorder.withOpacity(0.5)),
+          border: Border.all(color: kLBorder.withValues(alpha: 0.5)),
         ),
         child: Row(
           children: [

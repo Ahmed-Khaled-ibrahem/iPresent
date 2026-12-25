@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/light_theme.dart';
@@ -138,7 +138,7 @@ class _InfoCard extends StatelessWidget {
               if (e.key < children.length - 1)
                 Divider(
                   height: 1,
-                  color: kLBorder.withOpacity(0.5),
+                  color: kLBorder.withValues(alpha: 0.5),
                   indent: 52,
                   endIndent: 16,
                 ),

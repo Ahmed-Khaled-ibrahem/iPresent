@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class DeleteUserDialog extends StatelessWidget {
@@ -14,7 +14,7 @@ class DeleteUserDialog extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: kAdminColor.withOpacity(0.15),
+              color: kAdminColor.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
@@ -41,7 +41,7 @@ class DeleteUserDialog extends StatelessWidget {
         ),
         Container(
           decoration: BoxDecoration(
-            color: kAdminColor.withOpacity(0.15),
+            color: kAdminColor.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(10),
           ),
           child: TextButton(

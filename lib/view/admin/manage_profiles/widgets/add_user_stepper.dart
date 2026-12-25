@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/light_theme.dart';
 
 class AddUserStepIndicator extends StatelessWidget {
@@ -18,7 +18,7 @@ class AddUserStepIndicator extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: kLSurface,
-        border: Border(bottom: BorderSide(color: kLBorder.withOpacity(0.5))),
+        border: Border(bottom: BorderSide(color: kLBorder.withValues(alpha: 0.5))),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -48,7 +48,7 @@ class AddUserStepIndicator extends StatelessWidget {
                       boxShadow: isActive
                           ? [
                               BoxShadow(
-                                color: kPrimary.withOpacity(0.3),
+                                color: kPrimary.withValues(alpha: 0.3),
                                 blurRadius: 8,
                                 offset: const Offset(0, 3),
                               ),
@@ -67,7 +67,7 @@ class AddUserStepIndicator extends StatelessWidget {
                               style: TextStyle(
                                 color: isActive
                                     ? Colors.white
-                                    : kLTextSecondary.withOpacity(0.7),
+                                    : kLTextSecondary.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
                               ),

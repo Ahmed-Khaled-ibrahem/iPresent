@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -118,7 +118,7 @@ class _CourseSectionCard extends ConsumerWidget {
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: kPrimary.withOpacity(0.1),
+            color: kPrimary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
           child: const Icon(Icons.book_rounded, color: kPrimary, size: 20),
@@ -257,7 +257,7 @@ class _SessionListTile extends ConsumerWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: kPrimary.withOpacity(0.1),
+                          color: kPrimary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -278,7 +278,7 @@ class _SessionListTile extends ConsumerWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: kLTextSecondary.withOpacity(0.1),
+                          color: kLTextSecondary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Row(
@@ -413,12 +413,12 @@ class _EditSessionDialogState extends State<_EditSessionDialog> {
                   firstDate: DateTime(2020),
                   lastDate: DateTime(2100),
                 );
-                if (date != null) {
+                if (date != null && context.mounted) {
                   final time = await showTimePicker(
                     context: context,
                     initialTime: TimeOfDay.fromDateTime(startTime),
                   );
-                  if (time != null) {
+                  if (time != null && mounted) {
                     setState(() {
                       startTime = DateTime(
                         date.year,
@@ -442,12 +442,12 @@ class _EditSessionDialogState extends State<_EditSessionDialog> {
                   firstDate: DateTime(2020),
                   lastDate: DateTime(2100),
                 );
-                if (date != null) {
+                if (date != null && context.mounted) {
                   final time = await showTimePicker(
                     context: context,
                     initialTime: TimeOfDay.fromDateTime(endTime),
                   );
-                  if (time != null) {
+                  if (time != null && mounted) {
                     setState(() {
                       endTime = DateTime(
                         date.year,
@@ -469,7 +469,7 @@ class _EditSessionDialogState extends State<_EditSessionDialog> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: room,
+              initialValue: room,
               decoration: const InputDecoration(
                 labelText: 'Room',
                 prefixIcon: Icon(Icons.meeting_room_rounded),
@@ -482,7 +482,7 @@ class _EditSessionDialogState extends State<_EditSessionDialog> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<SessionStatus>(
-              value: status,
+              initialValue: status,
               decoration: const InputDecoration(labelText: 'Status'),
               items: SessionStatus.values
                   .map(
@@ -598,20 +598,14 @@ class _ManageStudentSectionsSheetState
               data: (users) {
                 final students = users
                     .where((u) => u.role == UserRole.student)
-                    .where(
-                      (u) =>
-                          u.firstName?.toLowerCase().contains(
-                            _search.toLowerCase(),
-                          ) ??
-                          false ||
-                              u.lastName!.toLowerCase().contains(
-                                _search.toLowerCase(),
-                              ) ??
-                          false ||
-                              u.email.toLowerCase().contains(
-                                _search.toLowerCase(),
-                              ),
-                    )
+                    .where((u) {
+                      final query = _search.toLowerCase();
+                      return (u.firstName ?? '').toLowerCase().contains(
+                            query,
+                          ) ||
+                          (u.lastName ?? '').toLowerCase().contains(query) ||
+                          u.email.toLowerCase().contains(query);
+                    })
                     .toList();
 
                 return ListView.builder(
@@ -651,7 +645,7 @@ class _StudentSectionTile extends ConsumerWidget {
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: kPrimary.withOpacity(0.1),
+            backgroundColor: kPrimary.withValues(alpha: 0.1),
             child: Text(
               (student.firstName != null && student.firstName!.isNotEmpty)
                   ? student.firstName![0].toUpperCase()
@@ -688,7 +682,7 @@ class _StudentSectionTile extends ConsumerWidget {
                         label: Text(s, style: const TextStyle(fontSize: 10)),
                         onDeleted: () => _removeSection(ref, s),
                         deleteIconColor: kDanger,
-                        backgroundColor: kPrimary.withOpacity(0.05),
+                        backgroundColor: kPrimary.withValues(alpha: 0.05),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),

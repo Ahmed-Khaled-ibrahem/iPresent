@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/light_theme.dart';
@@ -201,7 +201,7 @@ class _CoursesEmptyState extends StatelessWidget {
           Text(
             'Add your first course in Firestore (`courses`).',
             style: TextStyle(
-              color: kLTextSecondary.withOpacity(0.9),
+              color: kLTextSecondary.withValues(alpha: 0.9),
               fontSize: 13,
               height: 1.5,
             ),
@@ -236,7 +236,7 @@ class _CourseTile extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: kPrimaryGradient,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kPrimary.withOpacity(0.25)),
+              border: Border.all(color: kPrimary.withValues(alpha: 0.25)),
             ),
             child: const Icon(Icons.book_rounded, color: kPrimary, size: 20),
           ),
@@ -267,7 +267,7 @@ class _CourseTile extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: kPrimary.withOpacity(0.12),
+                          color: kPrimary.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -288,7 +288,7 @@ class _CourseTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: kLTextSecondary.withOpacity(0.95),
+                    color: kLTextSecondary.withValues(alpha: 0.95),
                     fontWeight: FontWeight.w600,
                     fontSize: 12,
                     height: 1.35,
@@ -403,7 +403,7 @@ class _AddEditCourseDialogState extends State<_AddEditCourseDialog> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: kPrimary.withOpacity(0.12),
+              color: kPrimary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
@@ -533,8 +533,8 @@ class _AddEditCourseDialogState extends State<_AddEditCourseDialog> {
                                         Text(
                                           'Instructor',
                                           style: TextStyle(
-                                            color: kLTextSecondary.withOpacity(
-                                              0.8,
+                                            color: kLTextSecondary.withValues(
+                                              alpha: 0.8,
                                             ),
                                             fontSize: 11,
                                             fontWeight: FontWeight.w600,
@@ -651,7 +651,7 @@ class _InstructorLabel extends ConsumerWidget {
         );
       },
       loading: () => const ShimmerSkeleton(height: 14, borderRadius: 4),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
     );
   }
 }
@@ -671,7 +671,7 @@ class _ConfirmDeleteCourseDialog extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: kDanger.withOpacity(0.14),
+              color: kDanger.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(Icons.warning_rounded, color: kDanger, size: 22),
@@ -702,7 +702,7 @@ class _ConfirmDeleteCourseDialog extends StatelessWidget {
         ),
         Container(
           decoration: BoxDecoration(
-            color: kDanger.withOpacity(0.14),
+            color: kDanger.withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(10),
           ),
           child: TextButton(

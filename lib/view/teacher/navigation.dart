@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ipresent/core/services/notification_service.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
@@ -60,7 +60,7 @@ class _TeacherNavigationState extends ConsumerState<TeacherNavigation> {
           color: kLSurface,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 20,
               offset: const Offset(0, -5),
             ),

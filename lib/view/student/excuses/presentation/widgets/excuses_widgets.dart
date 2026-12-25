@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
 import 'package:ipresent/view/student/widgets/student_widgets.dart';
 
@@ -19,7 +19,7 @@ class ExcusesHeader extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: kPrimary.withOpacity(0.3),
+            color: kPrimary.withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -71,7 +71,7 @@ class _PillTabBarState extends State<_PillTabBar> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.12),
+        color: Colors.white.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -117,7 +117,7 @@ class _PillTab extends StatelessWidget {
             boxShadow: isActive
                 ? [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 10,
                     ),
                   ]
@@ -261,7 +261,7 @@ class StudentExcuseCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: kLBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: kLBorder.withOpacity(0.5)),
+                border: Border.all(color: kLBorder.withValues(alpha: 0.5)),
               ),
               child: Text(
                 instructorComment!,

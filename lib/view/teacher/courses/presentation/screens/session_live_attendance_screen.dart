@@ -1,5 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
@@ -240,8 +240,6 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
                     TextButton(
                       onPressed: () async {
                         final result = await pickAndParseMeetingCSV();
-                        print("###");
-                        print(result);
                         if (result != null) {
                           final totalDuration = result.meetingDurationSeconds;
                           final attendanceMap = result.attendanceMap;
@@ -366,7 +364,7 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
                                             16,
                                           ),
                                           border: Border.all(
-                                            color: Colors.grey.withOpacity(0.1),
+                                            color: Colors.grey.withValues(alpha: 0.1),
                                           ),
                                         ),
                                         child: ListView.separated(
@@ -510,7 +508,7 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
               Text(
                 '$dateStr • $timeStr',
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha: 0.8),
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
@@ -533,9 +531,9 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.15),
+        color: Colors.white.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -583,7 +581,7 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
               activeThumbColor: Colors.white,
               activeTrackColor: kSuccess,
               inactiveThumbColor: Colors.white,
-              inactiveTrackColor: Colors.white.withOpacity(0.3),
+              inactiveTrackColor: Colors.white.withValues(alpha: 0.3),
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
           ),
@@ -633,7 +631,7 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
         );
       },
       loading: () => const SizedBox(),
-      error: (_, __) => const SizedBox(),
+      error: (_, _) => const SizedBox(),
     );
   }
 
@@ -807,9 +805,9 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         label,
@@ -914,7 +912,7 @@ class SessionLiveAttendanceScreen extends ConsumerWidget {
             max: 90,
             divisions: 16,
             activeColor: kPrimary,
-            inactiveColor: kPrimary.withOpacity(0.2),
+            inactiveColor: kPrimary.withValues(alpha: 0.2),
             onChanged: (val) {},
             onChangeEnd: (val) {
               ref

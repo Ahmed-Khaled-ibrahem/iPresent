@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/light_theme.dart';
 
 class AdminHeroHeader extends StatelessWidget {
@@ -27,7 +27,7 @@ class AdminHeroHeader extends StatelessWidget {
               height: 200,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.06),
+                color: Colors.white.withValues(alpha: 0.06),
               ),
             ),
           ),
@@ -39,7 +39,7 @@ class AdminHeroHeader extends StatelessWidget {
               height: 120,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.05),
+                color: Colors.white.withValues(alpha: 0.05),
               ),
             ),
           ),
@@ -57,9 +57,9 @@ class AdminHeroHeader extends StatelessWidget {
                         height: 44,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                           border: Border.all(
-                            color: Colors.white.withOpacity(0.4),
+                            color: Colors.white.withValues(alpha: 0.4),
                             width: 1.5,
                           ),
                         ),
@@ -82,7 +82,7 @@ class AdminHeroHeader extends StatelessWidget {
                             Text(
                               'Welcome back,',
                               style: TextStyle(
-                                color: Colors.white.withOpacity(0.75),
+                                color: Colors.white.withValues(alpha: 0.75),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -111,11 +111,11 @@ class AdminHeroHeader extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: loggingOut
-                                ? Colors.white.withOpacity(0.1)
-                                : Colors.white.withOpacity(0.18),
+                                ? Colors.white.withValues(alpha: 0.1)
+                                : Colors.white.withValues(alpha: 0.18),
                             borderRadius: BorderRadius.circular(22),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.35),
+                              color: Colors.white.withValues(alpha: 0.35),
                             ),
                           ),
                           child: loggingOut
@@ -157,9 +157,9 @@ class AdminHeroHeader extends StatelessWidget {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.15),
+                      color: Colors.white.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.white.withOpacity(0.3)),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
@@ -197,7 +197,7 @@ class AdminHeroHeader extends StatelessWidget {
                   Text(
                     'Manage users, courses and university data.',
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.72),
+                      color: Colors.white.withValues(alpha: 0.72),
                       fontSize: 13,
                       height: 1.4,
                     ),
@@ -236,7 +236,7 @@ class AdminQuickStats extends StatelessWidget {
           border: Border.all(color: kLBorder),
           boxShadow: [
             BoxShadow(
-              color: kPrimary.withOpacity(0.1),
+              color: kPrimary.withValues(alpha: 0.1),
               blurRadius: 24,
               offset: const Offset(0, 8),
             ),
@@ -293,7 +293,7 @@ class _StatItem extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: color, size: 20),
@@ -389,20 +389,24 @@ class _AdminFeatureCardState extends State<AdminFeatureCard> {
           onTapCancel: () => setState(() => _pressed = false),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 130),
-            transform: Matrix4.identity()..scale(_pressed ? 0.975 : 1.0),
+            transform: Matrix4.diagonal3Values(
+              _pressed ? 0.975 : 1.0,
+              _pressed ? 0.975 : 1.0,
+              1.0,
+            ),
             transformAlignment: Alignment.center,
             decoration: BoxDecoration(
               color: kLSurface,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: _pressed ? widget.tagColor.withOpacity(0.35) : kLBorder,
+                color: _pressed ? widget.tagColor.withValues(alpha: 0.35) : kLBorder,
                 width: _pressed ? 1.5 : 1,
               ),
               boxShadow: [
                 BoxShadow(
                   color: _pressed
-                      ? widget.tagColor.withOpacity(0.2)
-                      : kPrimary.withOpacity(0.07),
+                      ? widget.tagColor.withValues(alpha: 0.2)
+                      : kPrimary.withValues(alpha: 0.07),
                   blurRadius: _pressed ? 28 : 18,
                   offset: Offset(0, _pressed ? 10 : 6),
                 ),
@@ -427,7 +431,7 @@ class _AdminFeatureCardState extends State<AdminFeatureCard> {
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
-                              color: widget.tagColor.withOpacity(0.35),
+                              color: widget.tagColor.withValues(alpha: 0.35),
                               blurRadius: 16,
                               offset: const Offset(0, 6),
                             ),
@@ -441,7 +445,7 @@ class _AdminFeatureCardState extends State<AdminFeatureCard> {
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: _pressed
-                              ? widget.tagColor.withOpacity(0.1)
+                              ? widget.tagColor.withValues(alpha: 0.1)
                               : kLSurface2,
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -483,10 +487,10 @@ class _AdminFeatureCardState extends State<AdminFeatureCard> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: widget.tagColor.withOpacity(0.08),
+                          color: widget.tagColor.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: widget.tagColor.withOpacity(0.2),
+                            color: widget.tagColor.withValues(alpha: 0.2),
                           ),
                         ),
                         child: Text(

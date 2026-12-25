@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class AddUserButton extends StatefulWidget {
@@ -43,7 +43,7 @@ class _AddUserButtonState extends State<AddUserButton>
       },
       child: AnimatedBuilder(
         animation: _rotation,
-        builder: (_, __) => Container(
+        builder: (_, _) => Container(
           width: 40,
           height: 40,
           decoration: BoxDecoration(
@@ -51,7 +51,7 @@ class _AddUserButtonState extends State<AddUserButton>
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: kPrimary.withOpacity(0.4),
+                color: kPrimary.withValues(alpha: 0.4),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),

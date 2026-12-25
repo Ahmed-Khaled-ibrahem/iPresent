@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/profile.dart';
@@ -45,9 +45,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
   Future<void> checkLoginStatus() async {
     await Future.delayed(const Duration(seconds: 3));
+    if (!mounted) return;
 
     try {
       final rememberMe = await ref.read(rememberMeProvider.future);
+      if (!mounted) return;
 
       if (!rememberMe) {
         _goToRoleSelection();
@@ -62,6 +64,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       }
 
       final profile = await readProfileFromFirebase(user.uid);
+      if (!mounted) return;
 
       if (profile == null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -77,6 +80,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
       final phoneId = await readPhoneId();
       final phoneModel = await readPhoneModel();
+      if (!mounted) return;
 
       if (phoneId == null) {
         return;
@@ -89,9 +93,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       }
 
       await NotificationService.getToken();
+      if (!mounted) return;
 
       _goToHome(profile.role);
     } catch (e) {
+      if (!mounted) return;
       _goToRoleSelection();
     }
   }

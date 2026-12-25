@@ -1,5 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/profile.dart';
 import '../../../providers/profile.dart';
@@ -118,10 +118,10 @@ class _RelinkPhoneScreenState extends ConsumerState<RelinkPhoneScreen>
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFF4444).withOpacity(0.07),
+                  color: const Color(0xFFFF4444).withValues(alpha: 0.07),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: const Color(0xFFFF4444).withOpacity(0.4),
+                    color: const Color(0xFFFF4444).withValues(alpha: 0.4),
                   ),
                 ),
                 child: Column(
@@ -330,7 +330,7 @@ class _RelinkPhoneScreenState extends ConsumerState<RelinkPhoneScreen>
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
+                              color: Colors.black.withValues(alpha: 0.1),
                               blurRadius: 15,
                               offset: const Offset(0, 8),
                             ),
@@ -430,7 +430,7 @@ class _RelinkPhoneScreenState extends ConsumerState<RelinkPhoneScreen>
                                         decoration: BoxDecoration(
                                           color: const Color(
                                             0xFF5B5BD6,
-                                          ).withOpacity(0.08),
+                                          ).withValues(alpha: 0.08),
                                           shape: BoxShape.circle,
                                         ),
                                         child: const Icon(
@@ -458,10 +458,10 @@ class _RelinkPhoneScreenState extends ConsumerState<RelinkPhoneScreen>
                                 iconColor: const Color(0xFF5B5BD6),
                                 borderColor: const Color(
                                   0xFF5B5BD6,
-                                ).withOpacity(0.35),
+                                ).withValues(alpha: 0.35),
                                 backgroundColor: const Color(
                                   0xFF5B5BD6,
-                                ).withOpacity(0.05),
+                                ).withValues(alpha: 0.05),
                               ),
 
                               const SizedBox(height: 24),
@@ -600,7 +600,7 @@ class _PhoneCompareCard extends StatelessWidget {
             width: 46,
             height: 46,
             decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.1),
+              color: iconColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: iconColor, size: 24),

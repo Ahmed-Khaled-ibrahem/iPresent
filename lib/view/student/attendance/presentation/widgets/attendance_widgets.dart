@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
 import 'package:ipresent/view/student/widgets/student_widgets.dart';
 
@@ -20,7 +20,7 @@ class AttendanceHeader extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: kPrimary.withOpacity(0.3),
+            color: kPrimary.withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -74,9 +74,9 @@ class _HeaderChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.15),
+        color: Colors.white.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -169,7 +169,7 @@ class AttendanceCourseCard extends StatelessWidget {
                         Text(
                           '$sessionsLength Sessions',
                           style: TextStyle(
-                            color: kLTextSecondary.withOpacity(0.7),
+                            color: kLTextSecondary.withValues(alpha: 0.7),
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                           ),
@@ -179,7 +179,7 @@ class AttendanceCourseCard extends StatelessWidget {
                   ),
                   Icon(
                     Icons.chevron_right_rounded,
-                    color: kLTextHint.withOpacity(0.5),
+                    color: kLTextHint.withValues(alpha: 0.5),
                   ),
                 ],
               ),
@@ -190,7 +190,7 @@ class AttendanceCourseCard extends StatelessWidget {
                   Text(
                     'Absence Progress',
                     style: TextStyle(
-                      color: kLTextSecondary.withOpacity(0.8),
+                      color: kLTextSecondary.withValues(alpha: 0.8),
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -212,7 +212,7 @@ class AttendanceCourseCard extends StatelessWidget {
                     height: 8,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: kLBorder.withOpacity(0.3),
+                      color: kLBorder.withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -223,12 +223,12 @@ class AttendanceCourseCard extends StatelessWidget {
                       width: constraints.maxWidth * progress,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [color.withOpacity(0.6), color],
+                          colors: [color.withValues(alpha: 0.6), color],
                         ),
                         borderRadius: BorderRadius.circular(4),
                         boxShadow: [
                           BoxShadow(
-                            color: color.withOpacity(0.3),
+                            color: color.withValues(alpha: 0.3),
                             blurRadius: 6,
                           ),
                         ],
@@ -311,7 +311,7 @@ class AbsenceProgressCard extends StatelessWidget {
                 height: 10,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
+                  color: Colors.white.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(5),
                 ),
               ),
@@ -325,7 +325,7 @@ class AbsenceProgressCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(5),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.white.withOpacity(0.3),
+                        color: Colors.white.withValues(alpha: 0.3),
                         blurRadius: 10,
                       ),
                     ],

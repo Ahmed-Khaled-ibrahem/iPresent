@@ -1,5 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
@@ -57,7 +57,7 @@ class TeacherProfileScreen extends ConsumerWidget {
                     Text(
                       'App Version 1.0.0 (Teacher)',
                       style: TextStyle(
-                        color: kLTextSecondary.withOpacity(0.5),
+                        color: kLTextSecondary.withValues(alpha: 0.5),
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -108,7 +108,7 @@ class TeacherProfileScreen extends ConsumerWidget {
 
   Widget get _divider => Divider(
     height: 1,
-    color: kLBorder.withOpacity(0.5),
+    color: kLBorder.withValues(alpha: 0.5),
     indent: 56,
     endIndent: 16,
   );
@@ -148,7 +148,7 @@ class _ProfileHeader extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: kPrimary.withOpacity(0.3),
+            color: kPrimary.withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -167,7 +167,7 @@ class _ProfileHeader extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: Colors.white,
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     width: 4,
                   ),
                 ),
@@ -195,7 +195,7 @@ class _ProfileHeader extends StatelessWidget {
               Text(
                 'Department of Computer Science',
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.7),
+                  color: Colors.white.withValues(alpha: 0.7),
                   fontWeight: FontWeight.w500,
                   fontSize: 13,
                 ),

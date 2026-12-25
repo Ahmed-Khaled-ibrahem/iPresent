@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
 import 'package:ipresent/providers/profile.dart';
 import 'package:ipresent/providers/courses_provider.dart';
 import 'package:ipresent/models/course_model.dart';
-import '../../../../../providers/groups_provider.dart';
 import 'course_management_screen.dart';
 
 class TeacherCoursesScreen extends ConsumerWidget {
@@ -92,7 +91,7 @@ class TeacherCoursesScreen extends ConsumerWidget {
               Text(
                 'Manage your assigned curriculum',
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha: 0.8),
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
@@ -112,7 +111,7 @@ class TeacherCoursesScreen extends ConsumerWidget {
           Icon(
             Icons.menu_book_rounded,
             size: 64,
-            color: kLTextHint.withOpacity(0.4),
+            color: kLTextHint.withValues(alpha: 0.4),
           ),
           const SizedBox(height: 16),
           const Text(

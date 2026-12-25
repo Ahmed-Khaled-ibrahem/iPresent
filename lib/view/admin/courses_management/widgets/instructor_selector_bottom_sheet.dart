@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/light_theme.dart';
 import '../../../../providers/users_provider.dart';
@@ -122,7 +122,7 @@ class _InstructorSelectorBottomSheetState
                         Icon(
                           Icons.person_off_rounded,
                           size: 48,
-                          color: kLTextSecondary.withOpacity(0.3),
+                          color: kLTextSecondary.withValues(alpha: 0.3),
                         ),
                         const SizedBox(height: 16),
                         const Text(
@@ -159,7 +159,7 @@ class _InstructorSelectorBottomSheetState
                             children: [
                               CircleAvatar(
                                 radius: 22,
-                                backgroundColor: kPrimary.withOpacity(0.1),
+                                backgroundColor: kPrimary.withValues(alpha: 0.1),
                                 child: Text(
                                   fullName.isNotEmpty ? fullName[0].toUpperCase() : '?',
                                   style: const TextStyle(

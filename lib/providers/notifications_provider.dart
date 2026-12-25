@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/helpers/logs/log_app.dart';
 import '../core/services/notification_service.dart';
 import '../models/notification_model.dart';
 
@@ -30,7 +31,7 @@ final notificationsStreamProvider = StreamProvider<List<NotificationModel>>((
             snap.docs.map((d) => NotificationModel.fromFirebase(d)).toList(),
       )
       .handleError((error) {
-        print('Error in notifications stream: $error');
+        logApp('Error in notifications stream: $error');
       });
 });
 

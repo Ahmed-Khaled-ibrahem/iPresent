@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../login/login_screen.dart';
 
 class RoleSelectionScreen extends StatefulWidget {
@@ -65,7 +65,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
               height: 220,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF7B84E8).withOpacity(0.15),
+                color: const Color(0xFF7B84E8).withValues(alpha: 0.15),
               ),
             ),
           ),
@@ -77,7 +77,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
               height: 280,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF5864D8).withOpacity(0.08),
+                color: const Color(0xFF5864D8).withValues(alpha: 0.08),
               ),
             ),
           ),
@@ -115,7 +115,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
                     Text(
                       "Select your role to continue",
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.75),
+                        color: Colors.white.withValues(alpha: 0.75),
                         fontSize: 14,
                         fontWeight: FontWeight.w400,
                       ),
@@ -270,12 +270,12 @@ class _RoleCardState extends State<_RoleCard>
             borderRadius: BorderRadius.circular(28),
             boxShadow: [
               BoxShadow(
-                color: widget.accentColor.withOpacity(0.18),
+                color: widget.accentColor.withValues(alpha: 0.18),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               ),
               BoxShadow(
-                color: Colors.black.withOpacity(0.04),
+                color: Colors.black.withValues(alpha: 0.04),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               ),
@@ -309,7 +309,7 @@ class _RoleCardState extends State<_RoleCard>
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
-                              color: widget.accentColor.withOpacity(0.35),
+                              color: widget.accentColor.withValues(alpha: 0.35),
                               blurRadius: 14,
                               offset: const Offset(0, 6),
                             ),
@@ -326,7 +326,7 @@ class _RoleCardState extends State<_RoleCard>
                                 height: 40,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Colors.white.withOpacity(0.1),
+                                  color: Colors.white.withValues(alpha: 0.1),
                                 ),
                               ),
                             ),
@@ -369,8 +369,8 @@ class _RoleCardState extends State<_RoleCard>
                                       vertical: 3,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: widget.accentColor.withOpacity(
-                                        0.10,
+                                      color: widget.accentColor.withValues(
+                                        alpha: 0.10,
                                       ),
                                       borderRadius: BorderRadius.circular(20),
                                     ),
@@ -410,7 +410,7 @@ class _RoleCardState extends State<_RoleCard>
                         width: 34,
                         height: 34,
                         decoration: BoxDecoration(
-                          color: widget.accentColor.withOpacity(0.08),
+                          color: widget.accentColor.withValues(alpha: 0.08),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(

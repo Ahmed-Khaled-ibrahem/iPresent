@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -25,15 +24,12 @@ class MeetingAttendanceResult {
 }
 
 Future<MeetingAttendanceResult?> pickAndParseMeetingCSV() async {
-  final result = await FilePicker.platform.pickFiles(
+  final file = await FilePicker.pickFile(
     type: FileType.custom,
     allowedExtensions: ['csv'],
-    withData: true,
   );
-  print('#### Selected file: ${result?.files.first.path}');
-  if (result == null || result.files.isEmpty) return null;
-  final bytes = result.files.first.bytes;
-  if (bytes == null) return null;
+  if (file == null) return null;
+  final bytes = await file.readAsBytes();
 
   // final file = File(
   //   "/data/user/0/com.example.ipresent/cache/file_picker/1777376401010/Attendance.csv",
@@ -56,7 +52,6 @@ Future<MeetingAttendanceResult?> pickAndParseMeetingCSV() async {
   } catch (_) {
     content = String.fromCharCodes(bytes);
   }
-  print('#### Content: $content');
 
   // 3. Split into lines
   final lines = content

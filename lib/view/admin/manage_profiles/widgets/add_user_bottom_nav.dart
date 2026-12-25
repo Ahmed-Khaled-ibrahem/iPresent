@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/light_theme.dart';
 
 class AddUserBottomNav extends StatelessWidget {
@@ -30,10 +30,10 @@ class AddUserBottomNav extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: kLSurface,
-        border: Border(top: BorderSide(color: kLBorder.withOpacity(0.5))),
+        border: Border(top: BorderSide(color: kLBorder.withValues(alpha: 0.5))),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, -5),
           ),

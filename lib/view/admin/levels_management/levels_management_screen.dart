@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:ipresent/models/university_data_model.dart';
@@ -197,7 +197,7 @@ class _GroupsEmptyState extends StatelessWidget {
           Text(
             'Add your first level in Firestore (`groups`).',
             style: TextStyle(
-              color: kLTextSecondary.withOpacity(0.9),
+              color: kLTextSecondary.withValues(alpha: 0.9),
               fontSize: 13,
               height: 1.5,
             ),
@@ -232,7 +232,7 @@ class _GroupTile extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: kPrimaryGradient,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kPrimary.withOpacity(0.25)),
+              border: Border.all(color: kPrimary.withValues(alpha: 0.25)),
             ),
             child: const Icon(Icons.school_rounded, color: kPrimary, size: 20),
           ),
@@ -258,7 +258,7 @@ class _GroupTile extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: kLTextSecondary.withOpacity(0.95),
+                    color: kLTextSecondary.withValues(alpha: 0.95),
                     fontWeight: FontWeight.w600,
                     fontSize: 12,
                     height: 1.35,
@@ -373,7 +373,7 @@ class _AddEditGroupDialogState extends State<_AddEditGroupDialog> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: kPrimary.withOpacity(0.12),
+              color: kPrimary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
@@ -500,7 +500,7 @@ class _ConfirmDeleteDialog extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: kDanger.withOpacity(0.14),
+              color: kDanger.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(Icons.warning_rounded, color: kDanger, size: 22),
@@ -527,7 +527,7 @@ class _ConfirmDeleteDialog extends StatelessWidget {
         ),
         Container(
           decoration: BoxDecoration(
-            color: kDanger.withOpacity(0.14),
+            color: kDanger.withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(10),
           ),
           child: TextButton(

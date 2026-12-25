@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 
 class GradientButton extends StatelessWidget {
@@ -26,12 +26,12 @@ class GradientButton extends StatelessWidget {
         height: 52,
         decoration: BoxDecoration(
           gradient: color != null
-              ? LinearGradient(colors: [color!, color!.withOpacity(0.8)])
+              ? LinearGradient(colors: [color!, color!.withValues(alpha: 0.8)])
               : kPrimaryGradient,
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: (color ?? kPrimary).withOpacity(0.4),
+              color: (color ?? kPrimary).withValues(alpha: 0.4),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),

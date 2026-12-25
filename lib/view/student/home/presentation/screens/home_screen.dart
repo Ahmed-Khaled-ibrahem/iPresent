@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -47,7 +47,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
               ),
               bottom: autoAttendance.when(
                 data: (isConnected) => BleScannerWidget(),
-                error: (_, __) => const SizedBox(),
+                error: (_, _) => const SizedBox(),
                 loading: () => const LinearProgressIndicator(),
               ),
             ),
@@ -91,7 +91,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                                   )) {
                                     // Filter by section
                                     final studentSections =
-                                        profile.sectionNames ?? [];
+                                        profile.sectionNames;
                                     if (session.section.isEmpty ||
                                         studentSections
                                             .contains(session.section)) {
@@ -133,7 +133,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
             Icon(
               Icons.event_busy_rounded,
               size: 48,
-              color: kLTextHint.withOpacity(0.5),
+              color: kLTextHint.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 16),
             const Text(

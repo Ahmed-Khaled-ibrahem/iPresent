@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
@@ -130,8 +130,9 @@ class _PendingExcusesTab extends ConsumerWidget {
 
     return pendingExcusesAsync.when(
       data: (excuses) {
-        if (excuses.isEmpty)
+        if (excuses.isEmpty) {
           return _buildEmptyState('No pending excuses at the moment.');
+        }
 
         return ListView.builder(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
@@ -156,7 +157,7 @@ class _PendingExcusesTab extends ConsumerWidget {
           Icon(
             Icons.task_alt_rounded,
             size: 64,
-            color: kSuccess.withOpacity(0.3),
+            color: kSuccess.withValues(alpha: 0.3),
           ),
           const SizedBox(height: 16),
           const Text(
@@ -223,7 +224,7 @@ class _PreviousExcusesTab extends ConsumerWidget {
           Icon(
             Icons.history_rounded,
             size: 64,
-            color: kPrimary.withOpacity(0.3),
+            color: kPrimary.withValues(alpha: 0.3),
           ),
           const SizedBox(height: 16),
           const Text(
@@ -298,7 +299,7 @@ class _TeacherExcuseCard extends ConsumerWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.1),
+                    color: statusColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -350,7 +351,7 @@ class _TeacherExcuseCard extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 30),
             child: Divider(
-              color: kLTextSecondary.withOpacity(0.3),
+              color: kLTextSecondary.withValues(alpha: 0.3),
               thickness: 1,
             ),
           ),
@@ -394,7 +395,7 @@ class _TeacherExcuseCard extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: kLBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: kLBorder.withOpacity(0.5)),
+                border: Border.all(color: kLBorder.withValues(alpha: 0.5)),
               ),
               child: info.attendance.excuseType == ExcuseType.file
                   ? InkWell(
@@ -403,12 +404,13 @@ class _TeacherExcuseCard extends ConsumerWidget {
                         if (url != null && await canLaunchUrl(Uri.parse(url))) {
                           await launchUrl(Uri.parse(url));
                         } else {
-                          if (context.mounted)
+                          if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text('Could not open file URL'),
                               ),
                             );
+                          }
                         }
                       },
                       borderRadius: BorderRadius.circular(8),
@@ -436,7 +438,7 @@ class _TeacherExcuseCard extends ConsumerWidget {
                             Icon(
                               Icons.open_in_new_rounded,
                               size: 18,
-                              color: kLTextSecondary.withOpacity(0.5),
+                              color: kLTextSecondary.withValues(alpha: 0.5),
                             ),
                           ],
                         ),
@@ -519,9 +521,9 @@ class _TeacherExcuseCard extends ConsumerWidget {
   Widget _buildInfoBadge(IconData icon, String label, Color color, {double? padding}) {
     return Container(
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.2)),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: padding ?? 0),

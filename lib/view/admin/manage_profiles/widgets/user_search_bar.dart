@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../providers/users_provider.dart';
@@ -35,7 +35,7 @@ class _UserSearchBarState extends ConsumerState<UserSearchBar> {
         border: Border.all(color: Color(0xFFE0E0E0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -66,7 +66,7 @@ class _UserSearchBarState extends ConsumerState<UserSearchBar> {
                         boxShadow: selected
                             ? [
                                 BoxShadow(
-                                  color: kPrimary.withOpacity(0.4),
+                                  color: kPrimary.withValues(alpha: 0.4),
                                   blurRadius: 8,
                                 )
                               ]

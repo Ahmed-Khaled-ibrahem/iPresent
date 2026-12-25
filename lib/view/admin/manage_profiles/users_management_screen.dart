@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/light_theme.dart';
@@ -176,8 +176,8 @@ class UsersManagementScreen extends ConsumerWidget {
 
   PageRoute _slideRoute(Widget page) {
     return PageRouteBuilder(
-      pageBuilder: (_, anim, __) => page,
-      transitionsBuilder: (_, anim, __, child) => SlideTransition(
+      pageBuilder: (_, anim, _) => page,
+      transitionsBuilder: (_, anim, _, child) => SlideTransition(
         position: Tween<Offset>(
           begin: const Offset(1, 0),
           end: Offset.zero,

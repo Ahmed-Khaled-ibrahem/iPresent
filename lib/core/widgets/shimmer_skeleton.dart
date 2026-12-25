@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ShimmerSkeleton extends StatefulWidget {
   final double height;
@@ -43,15 +43,15 @@ class _ShimmerSkeletonState extends State<ShimmerSkeleton>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _shimmer,
-      builder: (_, __) => Column(
+      builder: (_, _) => Column(
         children: List.generate(
           widget.itemCount,
           (i) => Container(
             margin: const EdgeInsets.only(bottom: 10),
             height: widget.height,
             decoration: BoxDecoration(
-              color: (widget.color ?? const Color(0xFFF0F0F0)).withOpacity(
-                _shimmer.value,
+              color: (widget.color ?? const Color(0xFFF0F0F0)).withValues(
+                alpha: _shimmer.value,
               ),
               borderRadius: BorderRadius.circular(widget.borderRadius),
             ),

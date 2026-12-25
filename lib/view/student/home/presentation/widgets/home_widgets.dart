@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:ipresent/core/theme/light_theme.dart';
 import 'package:ipresent/view/student/widgets/student_widgets.dart';
@@ -33,7 +33,7 @@ class StudentHeader extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: kPrimary.withOpacity(0.3),
+            color: kPrimary.withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -65,7 +65,7 @@ class StudentHeader extends StatelessWidget {
                         Text(
                           universityId!,
                           style: TextStyle(
-                            color: Colors.white.withOpacity(0.8),
+                            color: Colors.white.withValues(alpha: 0.8),
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                           ),
@@ -103,9 +103,9 @@ class _NotificationButton extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
+              color: Colors.white.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withOpacity(0.2)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
             ),
             child: const Icon(
               Icons.notifications_active_rounded,
@@ -152,9 +152,9 @@ class BleStatusCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.12),
+        color: Colors.white.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
@@ -162,7 +162,7 @@ class BleStatusCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
+              color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -187,7 +187,7 @@ class BleStatusCard extends StatelessWidget {
                 Text(
                   isConnected ? 'Active Tracking' : 'Looking for receiver...',
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.7),
+                    color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
@@ -266,7 +266,7 @@ class WeekDatePicker extends StatelessWidget {
                         : (isToday ? kPrimaryGlow : Colors.transparent),
                     borderRadius: BorderRadius.circular(14),
                     border: isToday && !isSelected
-                        ? Border.all(color: kPrimary.withOpacity(0.3))
+                        ? Border.all(color: kPrimary.withValues(alpha: 0.3))
                         : null,
                   ),
                   child: Column(
@@ -339,7 +339,7 @@ class StudentClassCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: session.status == SessionStatus.cancelled
-                          ? kDanger.withOpacity(0.1)
+                          ? kDanger.withValues(alpha: 0.1)
                           : kPrimaryGlow,
                       borderRadius: BorderRadius.circular(20),
                     ),
@@ -387,9 +387,9 @@ class StudentClassCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: kPrimary.withOpacity(0.1),
+                          color: kPrimary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: kPrimary.withOpacity(0.2)),
+                          border: Border.all(color: kPrimary.withValues(alpha: 0.2)),
                         ),
                         child: Row(
                           children: [
@@ -418,9 +418,9 @@ class StudentClassCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.orange.withOpacity(0.1),
+                        color: Colors.orange.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: Colors.orange.withOpacity(0.3)),
+                        border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
                       ),
                       child: Row(
                         children: [

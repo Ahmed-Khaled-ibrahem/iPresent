@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ipresent/providers/users_provider.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -20,7 +20,7 @@ class HeroStatsSection extends ConsumerWidget {
         border: Border.all(color: Color(0xFFE0E0E0)),
         boxShadow: [
           BoxShadow(
-            color: kPrimary.withOpacity(0.1),
+            color: kPrimary.withValues(alpha: 0.1),
             blurRadius: 40,
             offset: const Offset(0, 10),
           ),
@@ -39,7 +39,7 @@ class HeroStatsSection extends ConsumerWidget {
                   gradient: kPrimaryGradient,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
-                    BoxShadow(color: kPrimary.withOpacity(0.4), blurRadius: 12),
+                    BoxShadow(color: kPrimary.withValues(alpha: 0.4), blurRadius: 12),
                   ],
                 ),
                 child: const Icon(
@@ -115,12 +115,12 @@ class _LiveBadgeState extends State<_LiveBadge>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _pulse,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: kStudentColor.withOpacity(0.1),
+          color: kStudentColor.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: kStudentColor.withOpacity(_pulse.value)),
+          border: Border.all(color: kStudentColor.withValues(alpha: _pulse.value)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -130,10 +130,10 @@ class _LiveBadgeState extends State<_LiveBadge>
               height: 7,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: kStudentColor.withOpacity(_pulse.value),
+                color: kStudentColor.withValues(alpha: _pulse.value),
                 boxShadow: [
                   BoxShadow(
-                    color: kStudentColor.withOpacity(0.5),
+                    color: kStudentColor.withValues(alpha: 0.5),
                     blurRadius: 6,
                   ),
                 ],
@@ -232,9 +232,9 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.2)),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
       child: isRow
           ? Row(
@@ -263,7 +263,7 @@ class _StatCard extends StatelessWidget {
               label,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: color.withOpacity(0.8),
+                color: color.withValues(alpha: 0.8),
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
               ),
@@ -292,7 +292,7 @@ class _StatCard extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    color: color.withOpacity(0.8),
+                    color: color.withValues(alpha: 0.8),
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
@@ -361,7 +361,7 @@ class _AnimatedCountState extends State<_AnimatedCount>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _anim,
-      builder: (_, __) => Text(
+      builder: (_, _) => Text(
         _anim.value.round().toString(),
         style: TextStyle(
           color: widget.color,
